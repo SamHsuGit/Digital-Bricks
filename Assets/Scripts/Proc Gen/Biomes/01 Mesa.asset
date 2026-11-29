@@ -85,9 +85,9 @@ MonoBehaviour:
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  - name: Light Brick
+  - name: Crystal Green
     floraIndex: 16
-    blockID: 55
+    blockID: 22
     floraZoneScale: 1.3
     floraZoneThreshold: 0.6
     floraPlacementScale: 15
