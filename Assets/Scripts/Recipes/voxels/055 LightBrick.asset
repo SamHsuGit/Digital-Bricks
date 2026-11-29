@@ -15,46 +15,42 @@ MonoBehaviour:
   isPlacedBrick: 0
   pickupSound: {fileID: 8300000, guid: ba465a935142c4ff6b706217e9b99988, type: 3}
   recipeShapes:
-  - is2x2: 0
-    slot1: 4
-    slot2: 4
+  - slot1: 38
+    slot2: 38
     slot3: 0
-    slot4: 4
-    slot5: 4
+    slot4: 38
+    slot5: 38
     slot6: 0
     slot7: 0
     slot8: 0
     slot9: 0
-  - is2x2: 0
-    slot1: 0
-    slot2: 4
-    slot3: 4
+  - slot1: 0
+    slot2: 38
+    slot3: 38
     slot4: 0
-    slot5: 4
-    slot6: 4
+    slot5: 38
+    slot6: 38
     slot7: 0
     slot8: 0
     slot9: 0
-  - is2x2: 0
-    slot1: 0
+  - slot1: 0
     slot2: 0
     slot3: 0
-    slot4: 4
-    slot5: 4
+    slot4: 38
+    slot5: 38
     slot6: 0
-    slot7: 4
-    slot8: 4
+    slot7: 38
+    slot8: 38
     slot9: 0
-  - is2x2: 0
-    slot1: 0
+  - slot1: 0
     slot2: 0
     slot3: 0
     slot4: 0
-    slot5: 4
-    slot6: 4
+    slot5: 38
+    slot6: 38
     slot7: 0
-    slot8: 4
-    slot9: 4
+    slot8: 38
+    slot9: 38
   outputID: 55
   outputPlacedBrickName: 0
   outputQty: 4
