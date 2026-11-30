@@ -1039,14 +1039,6 @@ public class World : MonoBehaviour
         if (yGlobalPos == 1)
             return 36; // lava level
 
-        if (yGlobalPos == 2)
-        {
-            if(Noise.Get2DPerlin(xzCoords, 1234, 0.8f) > 0.3f)
-                return 31; // bedrock
-            else
-                return 0; // air
-        }
-
         //// LARGE 3D NOISE PASS (affects all height levels, breaks strata, already done by isAir so was commented out)
         //weirdnessLarge = Noise.Get2DPerlin(xzCoords, 0, 0.08f);
         //if (weirdnessLarge > 0.6f && yGlobalPos > 9 && continentalness > 0.5f) // quick check to see if should carve out large areas of air using 3D noise, should be rather rare
@@ -1105,11 +1097,20 @@ public class World : MonoBehaviour
         if (yGlobalPos > terrainHeight && yGlobalPos < VoxelData.ChunkHeight)
         {
             voxelValue = 0; // air above terrain
+            bool inBox = false;
+
+            if (yGlobalPos == VoxelData.ChunkHeight - 5)
+            {
+                if (globalPos.x == defaultSpawnPosition.x - 8 && globalPos.z == defaultSpawnPosition.z - 8) // fill entire first chunk
+                    modifications.Enqueue(Structure.GenerateSurfaceOb(24, globalPos, 1, 4, 1, 15, fertility, isEarth, 4)); // test area
+                if (globalPos.x > 0 && globalPos.x < 16 && globalPos.z > 0 && globalPos.z < 16)
+                    inBox = true;
+            }
 
             //// Attempt to calculate all air blocks as voxelValue 0 since there are a lot of these and we want to return these quickly
             /* CLOUD PASS */
             percolation = Noise.Get2DPerlin(xzCoords, 2315, .9f); // determines cloud density and surface ob type
-            if (biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 2) // determines cloud altitude
+            if (!inBox && biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 2) // determines cloud altitude
             {
                 //if (temperature < 0.75f && humidity > 0.25f && percolation > 0.5f) // low temp and high humidity ensure clouds only form in certain biomes, percolation creates scattered shape
                 //if (percolation > 0.5f && yGlobalPos == VoxelData.ChunkHeight - 2)
@@ -1119,22 +1120,6 @@ public class World : MonoBehaviour
                 else
                     return 0;
             }
-
-            // if(yGlobalPos == VoxelData.ChunkHeight - 15)//&& yGlobalPos <= VoxelData.ChunkHeight - 5) 
-            // {
-            //     // int size = 5;
-            //     // if(globalPos.x >= defaultSpawnPosition.x && globalPos.x < defaultSpawnPosition.x + size && globalPos.z >= defaultSpawnPosition.z && globalPos.z < defaultSpawnPosition.z + size)
-            //     // {
-            //     //     if(yGlobalPos == VoxelData.ChunkHeight - 5)
-            //     //         return 0;
-            //     //     else
-            //     //         return 2;
-            //     // }
-
-            //     if(globalPos.x == defaultSpawnPosition.x && globalPos.z == defaultSpawnPosition.z)
-            //         return 2;
-            //         //modifications.Enqueue(Structure.GenerateSurfaceOb(24, globalPos, 1, 5, 1, 5, fertility, isEarth, 5));
-            // }
 
             // UPPER TERRAIN HEIGHT PASS
             if (yGlobalPos <= upperTerrainHeight + 5 && continentalness > 0.6f)
@@ -1197,11 +1182,19 @@ public class World : MonoBehaviour
             ///* BELOW TERRAIN HEIGHT *///
             if (yGlobalPos < terrainHeight && yGlobalPos > 0)
             {
-                undergroundTerrainHeight = 3; // terrainHeight - 30;
+                undergroundTerrainHeight = 2;
                 if (yGlobalPos == undergroundTerrainHeight && yGlobalPos > 0)
                 {
                     if (drawSurfaceObjects && worldData.isAlive)
                         UndergroundStructures(globalPos, yGlobalPos, xzCoords); // underground crystals and mushrooms
+                }
+
+                if (yGlobalPos == 2)
+                {
+                    if (Noise.Get2DPerlin(xzCoords, 1234, 0.8f) > 0.3f)
+                        return 31; // bedrock
+                    else
+                        return 0; // air
                 }
 
                 // // ceilings to separate rock layers for progression (5% of blocks underground) // commented out as makes large caves too small?
@@ -1295,7 +1288,7 @@ public class World : MonoBehaviour
     {
         if (fertility > 0 && fertility <= 0.25f)
         {
-            int i = 0; // crystals
+            int i = 0; // crystal growths (rare)
             if (Noise.Get2DPerlin(xzCoords, biome.undergroundStructures[i].placementOffset, biome.undergroundStructures[i].floraPlacementScale) > biome.undergroundStructures[i].floraPlacementThreshold)
             {
                 if (biome.undergroundStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
@@ -1307,7 +1300,7 @@ public class World : MonoBehaviour
         }
         if (fertility > 0.25f && fertility <= 0.5f)
         {
-            int i = 1; // mushrooms
+            int i = 1; // crystal light sources
             if (Noise.Get2DPerlin(xzCoords, biome.undergroundStructures[i].placementOffset, biome.undergroundStructures[i].floraPlacementScale) > biome.undergroundStructures[i].floraPlacementThreshold)
             {
                 if (biome.undergroundStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
@@ -1319,7 +1312,7 @@ public class World : MonoBehaviour
         }
         if(fertility > 0.5f)
         {
-            int i = 2; // dungeons
+            int i = 2; // dungeons (rare)
             if (Noise.Get2DPerlin(xzCoords, biome.undergroundStructures[i].placementOffset, biome.undergroundStructures[i].floraPlacementScale) > biome.undergroundStructures[i].floraPlacementThreshold)
             {
                 if (biome.undergroundStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
