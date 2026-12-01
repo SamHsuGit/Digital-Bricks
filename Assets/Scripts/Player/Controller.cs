@@ -1768,7 +1768,7 @@ public class Controller : NetworkBehaviour
         holdingBuild = false;
         reticle.SetActive(true);
 
-        if (!toolbar.slots[toolbar.slotIndex].itemSlot.HasItem) // cannot do this if no items in slot
+        if (!toolbar.slots[toolbar.slotIndex].itemSlot.HasItem && placedBrickName != 9999) // do not continue if placedBrick is not 9999 and no items in slot
         {
             // remove temp piece
             if (!heldObjectIsBrick)
@@ -1784,25 +1784,99 @@ public class Controller : NetworkBehaviour
         int brickMaterialIndex = System.Convert.ToInt32(blockID);
         SetCurrentBrickMaterialIndex(brickMaterialIndex, brickMaterialIndex);
 
-        if (blockID < 2 || blockID > 11) // cannot use bricks using voxels outside the defined color range
-        {
-            // remove temp piece
-            if (!heldObjectIsBrick)
-                Destroy(placedBrick);
-            heldObjectIsBrick = false;
-            placedBrick = null;
-            blockID = 0;
-            return;
-        }
+        //// handled via recipes that only allow certain blockIDs to craft placedBricks
+        //if (blockID < 2 || blockID == 12) //> 11) // cannot use bricks using voxels outside the defined color range
+        //{
+        //    // remove temp piece
+        //    if (!heldObjectIsBrick)
+        //        Destroy(placedBrick);
+        //    heldObjectIsBrick = false;
+        //    placedBrick = null;
+        //    blockID = 0;
+        //    return;
+        //}
 
         // when released, change material to voxelID from slot and stop moving part
         brickPlaceDown.Play();
         ResetPlacedBrickMaterialsAndBoxColliders(currentBrickMaterialIndex); // bug, does not reset material after rotating... so don't turn rotated brick Blue
 
+        if (heldObjectIsBrick && placedBrick != null && placedBrickName == 9999)
+        {
+            Destroy(placedBrick);
+            // spawn a panel with zero rotatoin and zero position offset
+            SpawnSpecificBrick("59349", brickMaterialIndex, new Vector3Int(0, 1, 0), 0); // brickMaterialIndex only works for stone 3 and wood 6
+        }
+
         // reset values
         heldObjectIsBrick = false;
         placedBrick = null;
         blockID = 0;
+    }
+
+    void SpawnSpecificBrick(string placedBrickNameNoSuffix, int _materialIndex, Vector3Int _position, int _rotation)
+    {
+        // default values overridden by match
+        currentBrickType = 0;
+        currentBrickIndex = 0;
+
+        for (int j = 0; j < currentLDrawPartsListStringArray.Length; j++)
+        {
+            //Debug.Log("checking match for " + currentLDrawPartsListStringArray[i]);
+            //Debug.Log("checking if " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
+            if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix)
+            {
+                //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
+                currentBrickType = 0; // set as 0 for long list of imported bricks
+                currentBrickIndex = j; // set current brick as the one that matches
+            }
+            else if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix + ".dat") // in case suffix was omitted
+            {
+                //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
+                currentBrickType = 0; // set as 0 for long list of imported bricks
+                currentBrickIndex = j; // set current brick as the one that matches
+            }
+            else
+            {
+                // Debug.Log("no matching placedBrickID found for: " + 
+                // toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID + 
+                // " try adding brickID to 000 - placedBricks.txt");
+                // Debug.Log("number of imported parts = " + currentLDrawPartsListStringArray.Length);
+            }
+        }
+
+        Quaternion rot = GetBrickRotQuaternion(_rotation);
+
+        string color = _materialIndex.ToString(); // spawns objects with brown for temp color
+        string x = "0.000000"; // position x
+        string y = "0.000000"; // position y
+        string z = "0.000000"; // position z
+        string a = "1.000000";
+        string b = "0.000000";
+        string c = "0.000000";
+        string d = "0.000000";
+        string e = "1.000000";
+        string f = "0.000000";
+        string g = "0.000000";
+        string h = "0.000000";
+        string i = "1.000000";
+
+        string partName = ldrawPartsTypes[currentBrickType][currentBrickIndex];
+
+        string nameToParse = partName;
+        if (nameToParse.Contains("."))
+            nameToParse = nameToParse.Substring(0, nameToParse.IndexOf("."));
+
+        int partNameInt = 0;
+        if (Int32.TryParse(nameToParse, out partNameInt))
+        {
+            Vector3 pos = _position; //new Vector3(0, 1, 0);
+            string cmdstr = "1" + " " + color + " " + x + " " + y + " " + z + " " + a + " " + b + " " + c + " " + d + " " + e + " " + f + " " + g + " " + h + " " + i + " " + partName;
+
+            if (!Settings.OnlinePlay || (Settings.OnlinePlay && holdingBuild) || (Settings.OnlinePlay && holdingGrab)) // if online and holding build or use, only spawn local temp brick, not on server
+                PlaceBrick(false, partNameInt, cmdstr, _materialIndex, pos, rot); // spawn with transparent "temp" material
+            else if (Settings.OnlinePlay && hasAuthority)
+                CmdPlaceBrick(false, partNameInt, cmdstr, _materialIndex, pos, rot); // spawn with transparent "temp" material (HOST SPAWNS OBJECT ON CLIENT MACHINES)
+        }
     }
 
     void SpawnVoxelRbFromWorld(Vector3 position, byte blockID)
