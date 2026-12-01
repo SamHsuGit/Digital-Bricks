@@ -1839,6 +1839,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b521330dbdc893842b4dfaf2044371cf, type: 2}
   - {fileID: 11400000, guid: cb3787004f8df4c538829e195e8fcd47, type: 2}
   - {fileID: 11400000, guid: 6fb5828f1fdc4ee4bb9c1180a4912e05, type: 2}
+  - {fileID: 11400000, guid: 88c7a532462de5a478d75cc9808ed1a1, type: 2}
+  - {fileID: 11400000, guid: 5f2a05ce96656fa4bacd6e3550f31aef, type: 2}
   uiMenus:
   - {fileID: 1459825749197423707}
   - {fileID: 7700088744635102066}

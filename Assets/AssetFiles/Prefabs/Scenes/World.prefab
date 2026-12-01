@@ -225,8 +225,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6d42a45ae526f164fa845891a9a2d133, type: 2}
   - {fileID: 11400000, guid: 6b136c79004290c498facb28ed6fddc4, type: 2}
   - {fileID: 11400000, guid: 58862d047187d47849329efb9f763578, type: 2}
-  - {fileID: 11400000, guid: c5b500284b92a8048a4c208184cc065c, type: 2}
-  - {fileID: 11400000, guid: 98d86970cebc6c54286778c891f99c99, type: 2}
   voxelPrefabs: []
   voxelBitPrefabs: []
   placedBricks:
@@ -284,6 +282,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e2f87ef2666e42c4b6f7c7149015796, type: 2}
   - {fileID: 11400000, guid: 8e2f87ef2666e42c4b6f7c7149015796, type: 2}
   - {fileID: 11400000, guid: d58c55f5707c2454fa6dce268ee46f04, type: 2}
+  - {fileID: 11400000, guid: b290716c7e552b640bd26a5f1b5c4f9a, type: 2}
   chunkLoadSound: {fileID: 6273157275290195825}
   singleChunk: 0
   drawVBO: 0

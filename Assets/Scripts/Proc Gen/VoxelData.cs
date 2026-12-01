@@ -15,13 +15,13 @@ public static class VoxelData
     public static float maxLightLevel = 1f;
 	public static float lightFalloff = 0.08f;
 
-	public static float unitOfLight {
+	//public static float unitOfLight {
 
-       // Light is handled as float (0-1) but Minecraft stores light as a byte (0-15), so we need to how much
-       // of that float a single light level represents.
-       get { return 1f / 16f; }
+ //      // Light is handled as float (0-1) but Minecraft stores light as a byte (0-15), so we need to how much
+ //      // of that float a single light level represents.
+ //      get { return 1f / 16f; }
 
-    }
+ //   }
 
 	// get this value from Settings instead of setting a static readonly int
 	// Lego Worlds "Medium" world size = 100x100 chunks, 5000x16 = 80,000 bricks (meters) long / 25 mps = 3,200s to fly across world (1,600s from center to border)
