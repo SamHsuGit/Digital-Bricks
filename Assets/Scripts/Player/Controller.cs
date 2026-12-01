@@ -1804,7 +1804,25 @@ public class Controller : NetworkBehaviour
         {
             Destroy(placedBrick);
             // spawn a panel with zero rotatoin and zero position offset
-            SpawnSpecificBrick("59349", brickMaterialIndex, new Vector3Int(0, 1, 0), 0); // brickMaterialIndex only works for stone 3 and wood 6
+
+
+            // string cmdstr = "1" + " " + color + " " + x + " " + y + " " + z + " " + a + " " + b + " " + c + " " + d + " " + e + " " + f + " " + g + " " + h + " " + i + " " + partName;
+            //1 6 0 0 0 - 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 - 1.000000 41539.dat
+            //1 6 0 - 120 70 - 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 - 1.000000 59349.dat
+            //1 6 70 - 120 0 0.000000 0.000000 - 1.000000 0.000000 1.000000 0.000000 1.000000 0.000000 0.000000 59349.dat
+            //1 6 0 - 120 - 70 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 59349.dat
+            //1 6 - 70 - 120 0 0.000000 0.000000 1.000000 0.000000 1.000000 0.000000 - 1.000000 0.000000 0.000000 59349.dat
+            //1 6 0 - 128 0 - 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 - 1.000000 41539.dat
+
+            Vector3 camPos = playerCamera.transform.position + playerCamera.transform.forward * cc.radius * 8;
+
+            // brickMaterialIndex only works for stone 3 and wood 6
+            SpawnSpecificBrick("41539", 6, camPos, new Vector3(0, -0.2f, 0), 0);
+            SpawnSpecificBrick("59349", 5, camPos, new Vector3(0, 3.2f, 0), 0);
+            //SpawnSpecificBrick("59349", 9, camPos, new Vector3(0, 0, 0), 1);
+            //SpawnSpecificBrick("59349", 8, camPos, new Vector3(0, 0, 0), 2);
+            //SpawnSpecificBrick("59349", 4, camPos, new Vector3(0, 0, 0), 3);
+            SpawnSpecificBrick("41539", 3, camPos, new Vector3(0, 0.1f, 0), 0);
         }
 
         // reset values
@@ -1813,43 +1831,43 @@ public class Controller : NetworkBehaviour
         blockID = 0;
     }
 
-    void SpawnSpecificBrick(string placedBrickNameNoSuffix, int _materialIndex, Vector3Int _position, int _rotation)
+    void SpawnSpecificBrick(string placedBrickNameNoSuffix, int _materialIndex, Vector3 _camPos, Vector3 _position, int _rotation)
     {
-        // default values overridden by match
-        currentBrickType = 0;
-        currentBrickIndex = 0;
+        //// default values overridden by match
+        //currentBrickType = 0;
+        //currentBrickIndex = 0;
 
-        for (int j = 0; j < currentLDrawPartsListStringArray.Length; j++)
-        {
-            //Debug.Log("checking match for " + currentLDrawPartsListStringArray[i]);
-            //Debug.Log("checking if " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
-            if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix)
-            {
-                //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
-                currentBrickType = 0; // set as 0 for long list of imported bricks
-                currentBrickIndex = j; // set current brick as the one that matches
-            }
-            else if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix + ".dat") // in case suffix was omitted
-            {
-                //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
-                currentBrickType = 0; // set as 0 for long list of imported bricks
-                currentBrickIndex = j; // set current brick as the one that matches
-            }
-            else
-            {
-                // Debug.Log("no matching placedBrickID found for: " + 
-                // toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID + 
-                // " try adding brickID to 000 - placedBricks.txt");
-                // Debug.Log("number of imported parts = " + currentLDrawPartsListStringArray.Length);
-            }
-        }
+        //for (int j = 0; j < currentLDrawPartsListStringArray.Length; j++)
+        //{
+        //    //Debug.Log("checking match for " + currentLDrawPartsListStringArray[i]);
+        //    //Debug.Log("checking if " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
+        //    if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix)
+        //    {
+        //        //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
+        //        currentBrickType = 0; // set as 0 for long list of imported bricks
+        //        currentBrickIndex = j; // set current brick as the one that matches
+        //    }
+        //    else if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix + ".dat") // in case suffix was omitted
+        //    {
+        //        //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
+        //        currentBrickType = 0; // set as 0 for long list of imported bricks
+        //        currentBrickIndex = j; // set current brick as the one that matches
+        //    }
+        //    else
+        //    {
+        //        // Debug.Log("no matching placedBrickID found for: " + 
+        //        // toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID + 
+        //        // " try adding brickID to 000 - placedBricks.txt");
+        //        // Debug.Log("number of imported parts = " + currentLDrawPartsListStringArray.Length);
+        //    }
+        //}
 
         Quaternion rot = GetBrickRotQuaternion(_rotation);
 
         string color = _materialIndex.ToString(); // spawns objects with brown for temp color
-        string x = "0.000000"; // position x
-        string y = "0.000000"; // position y
-        string z = "0.000000"; // position z
+        string x = "0.000000"; //_position.x.ToString(); // position x
+        string y = "0.000000"; //_position.y.ToString(); // position y
+        string z = "0.000000"; //_position.z.ToString(); // position z
         string a = "1.000000";
         string b = "0.000000";
         string c = "0.000000";
@@ -1860,7 +1878,7 @@ public class Controller : NetworkBehaviour
         string h = "0.000000";
         string i = "1.000000";
 
-        string partName = ldrawPartsTypes[currentBrickType][currentBrickIndex];
+        string partName = placedBrickNameNoSuffix + ".dat"; // ldrawPartsTypes[currentBrickType][currentBrickIndex];
 
         string nameToParse = partName;
         if (nameToParse.Contains("."))
@@ -1869,13 +1887,15 @@ public class Controller : NetworkBehaviour
         int partNameInt = 0;
         if (Int32.TryParse(nameToParse, out partNameInt))
         {
-            Vector3 pos = _position; //new Vector3(0, 1, 0);
+            Vector3 pos = _camPos; //new Vector3(0, 1, 0);
+            pos = GetGridPos(pos); // snap to nearest grid position
+            pos = pos + _position;
             string cmdstr = "1" + " " + color + " " + x + " " + y + " " + z + " " + a + " " + b + " " + c + " " + d + " " + e + " " + f + " " + g + " " + h + " " + i + " " + partName;
 
             if (!Settings.OnlinePlay || (Settings.OnlinePlay && holdingBuild) || (Settings.OnlinePlay && holdingGrab)) // if online and holding build or use, only spawn local temp brick, not on server
-                PlaceBrick(false, partNameInt, cmdstr, _materialIndex, pos, rot); // spawn with transparent "temp" material
+                PlaceBrick(true, partNameInt, cmdstr, _materialIndex, pos, rot); // spawn with transparent "temp" material
             else if (Settings.OnlinePlay && hasAuthority)
-                CmdPlaceBrick(false, partNameInt, cmdstr, _materialIndex, pos, rot); // spawn with transparent "temp" material (HOST SPAWNS OBJECT ON CLIENT MACHINES)
+                CmdPlaceBrick(true, partNameInt, cmdstr, _materialIndex, pos, rot); // spawn with transparent "temp" material (HOST SPAWNS OBJECT ON CLIENT MACHINES)
         }
     }
 
