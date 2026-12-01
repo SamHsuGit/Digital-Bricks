@@ -15,9 +15,9 @@ MonoBehaviour:
   isPlacedBrick: 0
   pickupSound: {fileID: 8300000, guid: ba465a935142c4ff6b706217e9b99988, type: 3}
   recipeShapes:
-  - slot1: 51
-    slot2: 51
-    slot3: 51
+  - slot1: 28
+    slot2: 28
+    slot3: 28
     slot4: 0
     slot5: 56
     slot6: 0

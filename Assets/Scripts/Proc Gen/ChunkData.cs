@@ -145,7 +145,7 @@ public class ChunkData
                 }
             }
         }
-        LightingCrossChunk.RecalculateNaturaLight(this);
+        //LightingCrossChunk.RecalculateNaturaLight(this);
         World.Instance.StopProfileMarker();
     }
 

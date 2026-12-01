@@ -101,6 +101,7 @@ public class World : MonoBehaviour
     private float step;
     //private int upperWorldLimit;
     //private int lowerWorldLimit;
+    private float cloudHeightPercent;
     private int upperTerrainHeight;
     private int undergroundTerrainHeight;
     private int numberOfBiomes;
@@ -153,7 +154,6 @@ public class World : MonoBehaviour
     // hard coded values
     //private const int airBorderInChunks = 2;
     private const float seaLevelPercentChunk = 0.24f;
-    private const float cloudHeightPercent = 0.76f;
     private const float mainlandElevationPercent = 0.05f;
     private const float plateauElevationPercent = 0.25f;
     private const float continentalnessAmplitudeA = 0.4f; // heights of peaks (higher = higher)
@@ -1110,6 +1110,11 @@ public class World : MonoBehaviour
             //// Attempt to calculate all air blocks as voxelValue 0 since there are a lot of these and we want to return these quickly
             /* CLOUD PASS */
             percolation = Noise.Get2DPerlin(xzCoords, 2315, .9f); // determines cloud density and surface ob type
+            if (continentalness < 0.5f)
+                cloudHeightPercent = 0.60f;
+            else
+                cloudHeightPercent = 0.80f;
+
             if (!inBox && biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 2) // determines cloud altitude
             {
                 //if (temperature < 0.75f && humidity > 0.25f && percolation > 0.5f) // low temp and high humidity ensure clouds only form in certain biomes, percolation creates scattered shape
@@ -1144,10 +1149,32 @@ public class World : MonoBehaviour
                    // BELOW UPPER TERRAIN HEIGHT
                    else if(yGlobalPos < upperTerrainHeight)
                     {
-                        if (yGlobalPos < upperTerrainHeight - 3)
+                        isAir = GetIsAir(globalPos); // base terrain generation used to determine how much 3d noise should be used to carve out terrain (higher density at lower elevations)
+                        if (isAir && yGlobalPos < upperTerrainHeight - 10)
+                            voxelValue = 0;
+                        else if (yGlobalPos < upperTerrainHeight - 3)
                             voxelValue = biome.subsurfaceBlock;
                         else
                             voxelValue = biome.soilBlock;
+
+                        /* CAVE PASS */// (20% of blocks underground?)
+                        //3D noise used for caves
+                        // weirdness varies size of caves
+                        if (yGlobalPos < upperTerrainHeight - 10) // checks to keep caves underground to keep caves dark
+                        {
+                            // STRATA PASS // (25% of blocks underground)
+                            //if (yGlobalPos < Mathf.FloorToInt(terrainHeight / 2))
+                            //    voxelValue = 31; // dark grey core for all worlds
+                            //if (yGlobalPos < Mathf.FloorToInt(upperTerrainHeight / 3))
+                            //    voxelValue = 31; // fill with dark grey stone as default (isAir carves first, then these caves)
+
+                            //if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
+                            //    voxelValue = 0;
+                            //if (yGlobalPos < upperTerrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.01f, 0.6f + 0.1f * weirdness)) // medium cave (somewhat rare)
+                            //    voxelValue = 0;
+                            if (Noise.Get3DPerlin(globalPos, 30, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
+                                voxelValue = 0;
+                        }
 
                         if (drawLodes && voxelValue != 0)
                         {

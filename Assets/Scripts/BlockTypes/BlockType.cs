@@ -19,7 +19,7 @@ public class BlockType : ScriptableObject
     public float hardness;
     //public VoxelMeshData standardMeshData;
     //public VoxelMeshData studsMeshData;
-    public byte opacity;
+    //public byte opacity;
     public float baseLightLevel;
     public Sprite icon;
     public string colorHexValue;

@@ -65,7 +65,6 @@ MonoBehaviour:
   components:
   - {fileID: 5295444014468526205}
   - {fileID: 3588237013449856115}
-  - {fileID: 4513745879303092326}
   - {fileID: -20710423952709195}
 --- !u!114 &3588237013449856115
 MonoBehaviour:

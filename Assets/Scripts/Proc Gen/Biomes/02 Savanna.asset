@@ -117,10 +117,10 @@ MonoBehaviour:
     scale: 1
     threshold: 0.56
     noiseOffset: 19
-  - nodeName: Ore Crystal light green
-    blockID: 16
+  - nodeName: Crystal light green
+    blockID: 22
     minHeight: 9
-    maxHeight: 12
+    maxHeight: 128
     scale: 1
     threshold: 0.57
     noiseOffset: 16
@@ -136,28 +136,28 @@ MonoBehaviour:
     minHeight: 1
     maxHeight: 9
     scale: 1
-    threshold: 0.56
+    threshold: 0.585
     noiseOffset: 123
   - nodeName: Ore Crystal blue
     blockID: 25
     minHeight: 1
     maxHeight: 9
     scale: 1
-    threshold: 0.56
+    threshold: 0.586
     noiseOffset: 225
   - nodeName: Ore Crystal orange
     blockID: 27
     minHeight: 1
     maxHeight: 9
     scale: 1
-    threshold: 0.56
+    threshold: 0.587
     noiseOffset: 327
   - nodeName: Ore Crystal red
     blockID: 29
     minHeight: 1
     maxHeight: 9
     scale: 1
-    threshold: 0.56
+    threshold: 0.588
     noiseOffset: 429
   - nodeName: Lava
     blockID: 36
@@ -167,7 +167,7 @@ MonoBehaviour:
     threshold: 0.58
     noiseOffset: 5
   - nodeName: Water
-    blockID: 9
+    blockID: 37
     minHeight: 1
     maxHeight: 256
     scale: 1
