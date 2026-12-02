@@ -269,8 +269,8 @@ public class World : MonoBehaviour
             new Vector2(0.59f, 0.00f),
             new Vector2(0.60f, 0.05f),
             new Vector2(0.89f, 0.10f),
-            new Vector2(0.90f, 0.20f),
-            new Vector2(1.00f, 0.30f),
+            new Vector2(0.90f, 0.50f),
+            new Vector2(1.00f, 0.90f),
         };
 
         // weirdness - exposes 3d noise above terrain elevation
@@ -1113,9 +1113,9 @@ public class World : MonoBehaviour
             if (continentalness < 0.5f)
                 cloudHeightPercent = 0.60f;
             else
-                cloudHeightPercent = 0.80f;
+                cloudHeightPercent = 0.90f;
 
-            if (!inBox && biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 2) // determines cloud altitude
+            if (!inBox && biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 4) // determines cloud altitude
             {
                 //if (temperature < 0.75f && humidity > 0.25f && percolation > 0.5f) // low temp and high humidity ensure clouds only form in certain biomes, percolation creates scattered shape
                 //if (percolation > 0.5f && yGlobalPos == VoxelData.ChunkHeight - 2)
@@ -1464,7 +1464,7 @@ public class World : MonoBehaviour
         //terrainHeightPercentChunk = Mathf.Clamp(Mathf.Abs(continentalnessFactor), 0, 0.99f); // for testing
         int _terrainHeightVoxels;
         // multiplies by number of voxels to get height in voxels
-        int maxHeight = VoxelData.ChunkHeight - 1;
+        int maxHeight = VoxelData.ChunkHeight - 2;
         _terrainHeightVoxels = Mathf.Clamp(Mathf.FloorToInt(maxHeight * terrainHeightPercentChunk - 0), 0, maxHeight);
 
         return _terrainHeightVoxels;
