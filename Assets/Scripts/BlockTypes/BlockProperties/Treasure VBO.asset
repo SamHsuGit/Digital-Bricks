@@ -21,7 +21,7 @@ MonoBehaviour:
   standardMeshData: {fileID: 11400000, guid: 8d770984d0db0f84d9032ce35fd6d89f, type: 2}
   studsMeshData: {fileID: 11400000, guid: dceeca66f46d5d74fafb1d623da1bcb0, type: 2}
   blockSounds:
-  - {fileID: 8300000, guid: 67161a3642c04fe4783ba53d77f4345f, type: 3}
-  - {fileID: 8300000, guid: 67161a3642c04fe4783ba53d77f4345f, type: 3}
-  - {fileID: 8300000, guid: 67161a3642c04fe4783ba53d77f4345f, type: 3}
+  - {fileID: 8300000, guid: 6db0f082744944c72acd64a0da608860, type: 3}
+  - {fileID: 8300000, guid: 6db0f082744944c72acd64a0da608860, type: 3}
+  - {fileID: 8300000, guid: 6db0f082744944c72acd64a0da608860, type: 3}
   pickupSound: {fileID: 8300000, guid: 6db0f082744944c72acd64a0da608860, type: 3}

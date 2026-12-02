@@ -1802,27 +1802,8 @@ public class Controller : NetworkBehaviour
 
         if (heldObjectIsBrick && placedBrick != null && placedBrickName == 9999)
         {
-            Destroy(placedBrick);
-            // spawn a panel with zero rotatoin and zero position offset
-
-
-            // string cmdstr = "1" + " " + color + " " + x + " " + y + " " + z + " " + a + " " + b + " " + c + " " + d + " " + e + " " + f + " " + g + " " + h + " " + i + " " + partName;
-            //1 6 0 0 0 - 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 - 1.000000 41539.dat
-            //1 6 0 - 120 70 - 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 - 1.000000 59349.dat
-            //1 6 70 - 120 0 0.000000 0.000000 - 1.000000 0.000000 1.000000 0.000000 1.000000 0.000000 0.000000 59349.dat
-            //1 6 0 - 120 - 70 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 59349.dat
-            //1 6 - 70 - 120 0 0.000000 0.000000 1.000000 0.000000 1.000000 0.000000 - 1.000000 0.000000 0.000000 59349.dat
-            //1 6 0 - 128 0 - 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 - 1.000000 41539.dat
-
-            Vector3 camPos = playerCamera.transform.position + playerCamera.transform.forward * cc.radius * 8;
-
-            // brickMaterialIndex only works for stone 3 and wood 6
-            SpawnSpecificBrick("41539", 6, camPos, new Vector3(0, -0.2f, 0), 0);
-            SpawnSpecificBrick("59349", 5, camPos, new Vector3(0, 3.2f, 0), 0);
-            //SpawnSpecificBrick("59349", 9, camPos, new Vector3(0, 0, 0), 1);
-            //SpawnSpecificBrick("59349", 8, camPos, new Vector3(0, 0, 0), 2);
-            //SpawnSpecificBrick("59349", 4, camPos, new Vector3(0, 0, 0), 3);
-            SpawnSpecificBrick("41539", 3, camPos, new Vector3(0, 0.1f, 0), 0);
+            Destroy(placedBrick); // get rid of held brick
+            SpawnFrame(brickMaterialIndex); // spawn a frame at location
         }
 
         // reset values
@@ -1831,37 +1812,25 @@ public class Controller : NetworkBehaviour
         blockID = 0;
     }
 
+    void SpawnFrame(int _brickMaterialIndex)
+    {
+        Vector3 camPos = playerCamera.transform.position + playerCamera.transform.forward * cc.radius * 8;
+        camPos = GetGridPosVoxel(camPos); // snap to nearest grid position
+        // brickMaterialIndex only works for stone 3 and wood 6
+        SpawnSpecificBrick("41539", _brickMaterialIndex, camPos, new Vector3(0, -3.4f, 0), 0);
+        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, 1.75f), 0);
+        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 0), 1);
+        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, -1.75f), 2);
+        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 0), 3);
+        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, -1.75f), 3);
+        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 1.75f), 3);
+        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 1.75f), 3);
+        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, -1.75f), 3);
+        SpawnSpecificBrick("41539", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, 0), 0);
+    }
+
     void SpawnSpecificBrick(string placedBrickNameNoSuffix, int _materialIndex, Vector3 _camPos, Vector3 _position, int _rotation)
     {
-        //// default values overridden by match
-        //currentBrickType = 0;
-        //currentBrickIndex = 0;
-
-        //for (int j = 0; j < currentLDrawPartsListStringArray.Length; j++)
-        //{
-        //    //Debug.Log("checking match for " + currentLDrawPartsListStringArray[i]);
-        //    //Debug.Log("checking if " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
-        //    if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix)
-        //    {
-        //        //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
-        //        currentBrickType = 0; // set as 0 for long list of imported bricks
-        //        currentBrickIndex = j; // set current brick as the one that matches
-        //    }
-        //    else if (currentLDrawPartsListStringArray[j] == placedBrickNameNoSuffix + ".dat") // in case suffix was omitted
-        //    {
-        //        //Debug.Log("found " + currentLDrawPartsListStringArray[i] + " matches " + toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID);
-        //        currentBrickType = 0; // set as 0 for long list of imported bricks
-        //        currentBrickIndex = j; // set current brick as the one that matches
-        //    }
-        //    else
-        //    {
-        //        // Debug.Log("no matching placedBrickID found for: " + 
-        //        // toolbar.slots[toolbar.slotIndex].itemSlot.stack.placedBrickID + 
-        //        // " try adding brickID to 000 - placedBricks.txt");
-        //        // Debug.Log("number of imported parts = " + currentLDrawPartsListStringArray.Length);
-        //    }
-        //}
-
         Quaternion rot = GetBrickRotQuaternion(_rotation);
 
         string color = _materialIndex.ToString(); // spawns objects with brown for temp color
@@ -1887,9 +1856,7 @@ public class Controller : NetworkBehaviour
         int partNameInt = 0;
         if (Int32.TryParse(nameToParse, out partNameInt))
         {
-            Vector3 pos = _camPos; //new Vector3(0, 1, 0);
-            pos = GetGridPos(pos); // snap to nearest grid position
-            pos = pos + _position;
+            Vector3 pos = _camPos + _position; //new Vector3(0, 1, 0);
             string cmdstr = "1" + " " + color + " " + x + " " + y + " " + z + " " + a + " " + b + " " + c + " " + d + " " + e + " " + f + " " + g + " " + h + " " + i + " " + partName;
 
             if (!Settings.OnlinePlay || (Settings.OnlinePlay && holdingBuild) || (Settings.OnlinePlay && holdingGrab)) // if online and holding build or use, only spawn local temp brick, not on server
@@ -2429,12 +2396,18 @@ public class Controller : NetworkBehaviour
     public void MoveBrickToCursor(GameObject ob)
     {
         Vector3 pos = playerCamera.transform.position + playerCamera.transform.forward * cc.radius * 8;
-        pos = GetGridPos(pos); // snap to grid
+
+        if (heldObjectIsBrick && placedBrick != null && placedBrickName == 9999)
+            pos = GetGridPosVoxel(pos); // snap to large grid
+        else
+            pos = GetGridPosStud(pos); // snap to grid
         ob.transform.position = pos; // throws error when build is released on host machine
     }
 
-    public Vector3 GetGridPos(Vector3 pos)
+    public Vector3 GetGridPosStud(Vector3 pos)
     {
+        // default value for size is 0.25f for stud grid
+
         Vector3 returnPos = Vector3.zero;
 
         float xOffset = 0f;
@@ -2476,6 +2449,56 @@ public class Controller : NetworkBehaviour
         //FORCES BRICKS TO SNAP TO GRID BASED ON BRICK PROPORTIONS
         // 1 stud is 1/2 the width of a voxel and one stud is 1/5 the height of a voxel
         returnPos = new Vector3((Mathf.Ceil(pos.x * 2) / 2) + xOffset, Mathf.Ceil(pos.y * 5) / 5 + yOffset, (Mathf.Ceil(pos.z * 2) / 2) + zOffset); // snap position to nearest voxel grid
+
+        return returnPos; // round to the nearest grid position
+    }
+
+    public Vector3 GetGridPosVoxel(Vector3 pos)
+    {
+        // default value for size is 0.25f for stud grid
+
+        Vector3 returnPos = Vector3.zero;
+
+        float xOffset = 0f;
+        float yOffset = 0f;
+        float zOffset = 0f;
+        if (placedBrick != null)
+        {
+            if (placedBrick.GetComponent<BoxCollider>() != null)
+            {
+                BoxCollider bc = placedBrick.GetComponent<BoxCollider>();
+                int bcsx = Mathf.RoundToInt(bc.size.x); // eliminate rounding errors
+                int bcsz = Mathf.RoundToInt(bc.size.z); // eliminate rounding errors
+                if (currentBrickRotation % 2 == 0) // if current rotation index is even
+                {
+                    if (bcsx % 40 != 0) // if stud width is odd
+                    {
+                        xOffset = 0.25f; // offset in that direction to align with stud grid
+                    }
+                    if (bcsz % 40 != 0) // if stud width is odd
+                    {
+                        zOffset = 0.25f; // offset in that direction to align with stud grid
+                    }
+                }
+                else if (currentBrickRotation % 2 != 0) // if current rotation index is odd
+                {
+                    if (bcsx % 40 != 0) // if stud width is odd
+                    {
+                        zOffset = 0.25f; // offset other direction since rotated
+                    }
+                    if (bcsz % 40 != 0) // if stud width is odd
+                    {
+                        xOffset = 0.25f; // offset other direction since rotated
+                    }
+                }
+                yOffset = bc.size.y / 40; // move bottom of part to voxel grid
+            }
+        }
+
+        //FORCES BRICKS TO SNAP TO GRID BASED ON BRICK PROPORTIONS
+        // 4 stud is 4x the width of a voxel and one voxel is 1/1 the height of a voxel
+        //returnPos = new Vector3((Mathf.Ceil(pos.x * 2) / 2) + xOffset, Mathf.Ceil(pos.y * 5) / 5 + yOffset, (Mathf.Ceil(pos.z * 2) / 2) + zOffset); // snap position to nearest voxel grid
+        returnPos = new Vector3((Mathf.Ceil(pos.x * 1) / 1) + xOffset, Mathf.Ceil(pos.y * 1) / 1 + yOffset, (Mathf.Ceil(pos.z * 1) / 1) + zOffset); // snap position to nearest voxel grid
 
         return returnPos; // round to the nearest grid position
     }
@@ -2531,7 +2554,7 @@ public class Controller : NetworkBehaviour
         if (!fromFile)
         {
             pos = playerCamera.transform.position + playerCamera.transform.forward * cc.radius * 8;
-            pos = GetGridPos(pos); // snap to grid
+            pos = GetGridPosStud(pos); // snap to grid
         }
 
         var model = LDrawModelRuntime.Create(cmdstr, cmdstr, false);
