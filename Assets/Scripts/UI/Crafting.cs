@@ -199,14 +199,18 @@ public class Crafting : MonoBehaviour
                         outputID = recipe.outputID;
                     //Debug.Log("MATCH FOUND! " + craftSlotString + " matches recipe " + recipe.name + " " + recipeString + " which outputs " + recipe.outputID);
 
+                    int outputQty = recipe.outputQty;
+                    if (gameMenu.controller.hasCraftingBoost)
+                        outputQty = outputQty * 2; // double crafting output qty if has certain item
+
                     // Override for crafting a voxel
                     if (recipe.outputPlacedBrickName == 1)
                     {
                         //Debug.Log("Crafting back into voxel with color " + outputID);
-                        PutInOutputSlot(outputID, 0, false, recipe.outputQty); // force slot to turn into voxel by setting isPlacedBrick flag to false
+                        PutInOutputSlot(outputID, 0, false, outputQty); // force slot to turn into voxel by setting isPlacedBrick flag to false
                     }
                     else
-                        PutInOutputSlot(outputID, recipe.outputPlacedBrickName, recipe.isPlacedBrick, recipe.outputQty);
+                        PutInOutputSlot(outputID, recipe.outputPlacedBrickName, recipe.isPlacedBrick, outputQty);
                     return;
                 }
             }

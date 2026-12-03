@@ -2,8 +2,9 @@
 
 public class VoxelCollider : MonoBehaviour
 {
-    public float baseWalkSpeed;
-    public float baseSprintSpeed;
+    [HideInInspector] public float walkSpeed = 5;
+    [HideInInspector] public float defaultWalkSpeed = 5;
+    [HideInInspector] public float baseSprintSpeed;
     public float baseJumpForce = 15f;
     public bool isMoving = false;
     public bool isGrounded = false;
@@ -46,6 +47,9 @@ public class VoxelCollider : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        defaultWalkSpeed = walkSpeed;
+        baseSprintSpeed = 2 * walkSpeed;
+
         waterBlockID = World.Instance.worldData.blockIDwater;
         roadBlockID = World.Instance.worldData.blockIDsubsurface;
 
@@ -118,9 +122,9 @@ public class VoxelCollider : MonoBehaviour
             if (isGrounded || (isPlayer && controller.isGrounded) || PlayerIsTouchingBlockID(waterBlockID))
                 currentJumps = 0;
 
-            ////can jump off sides of objects
-            //if (isPlayer && (front || back || left || right))
-            //    currentJumps = 0;
+            //can jump off sides of objects
+            if (controller.hasJumpBoost && isPlayer && (front || back || left || right))
+                currentJumps = 0;
 
             // apply jump force
             if (jumpRequest && currentJumps < maxJumps)
@@ -147,7 +151,7 @@ public class VoxelCollider : MonoBehaviour
             roadFactor = 1;
 
         if (SettingsStatic.LoadedSettings.developerMode)
-            baseSprintSpeed = baseWalkSpeed * 4; // faster speed for developer mode
+            baseSprintSpeed = walkSpeed * 4; // faster speed for developer mode
 
         // if we're sprinting, use the sprint multiplier
         if(!Settings.WebGL && SettingsStatic.LoadedSettings.developerMode)
@@ -155,7 +159,7 @@ public class VoxelCollider : MonoBehaviour
         else if (isSprinting)
             velocityPlayer = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * baseSprintSpeed * roadFactor;
         else
-            velocityPlayer = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * baseWalkSpeed * roadFactor;
+            velocityPlayer = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * walkSpeed * roadFactor;
 
         if (Settings.WebGL || !SettingsStatic.LoadedSettings.developerMode)
         {
@@ -228,7 +232,7 @@ public class VoxelCollider : MonoBehaviour
         if (isSprinting)
             velocityCamera = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * baseSprintSpeed;
         else
-            velocityCamera = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * baseWalkSpeed;
+            velocityCamera = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * walkSpeed;
 
         {
             isGrounded = CheckGrounded(velocityCamera.y);

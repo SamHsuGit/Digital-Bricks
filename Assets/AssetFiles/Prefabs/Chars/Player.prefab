@@ -882,6 +882,9 @@ MonoBehaviour:
   camMode: 1
   toggleCamMode: 0
   inventoryUIMode: 0
+  hasCraftingBoost: 0
+  hasJumpBoost: 0
+  hasGrabBlocks: 0
   lookVelocity: 1
   lookSpeed: 0.1
   invertY: 0
@@ -1045,8 +1048,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8eec174fdbab234c947e7a2280a2e5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseWalkSpeed: 1
-  baseSprintSpeed: 2
+  walkSpeed: 5
+  defaultWalkSpeed: 5
+  baseSprintSpeed: 10
   baseJumpForce: 12
   isMoving: 0
   isGrounded: 0

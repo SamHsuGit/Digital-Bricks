@@ -63,6 +63,9 @@ public class Controller : NetworkBehaviour
     public int camMode;
     public bool toggleCamMode = false;
     public int inventoryUIMode = 0;
+    public bool hasCraftingBoost = false;
+    public bool hasJumpBoost = false;
+    public bool hasGrabBlocks = false;
 
     public float lookVelocity = 0.1f;
     public float lookSpeed = 0.1f;
@@ -155,6 +158,7 @@ public class Controller : NetworkBehaviour
     private Transform placePos;
     private Transform holdPos;
     private GameObject grabbedPrefab;
+    private UIItemSlot[] inventorySlots;
 
     //Components
     private GameManagerScript gameManager;
@@ -259,6 +263,7 @@ public class Controller : NetworkBehaviour
         playerCameraBoxCollider = playerCamera.GetComponent<BoxCollider>();
         playerCameraVoxelCollider = playerCamera.GetComponent<VoxelCollider>();
         charController = GetComponent<CharacterController>();
+        inventorySlots = dragAndDropHandler.inventory.inventorySlots;
 
         health.isAlive = true;
 
@@ -981,6 +986,8 @@ public class Controller : NetworkBehaviour
                     DropItemInSlot();
             }
 
+            CheckInventorySlotsForUpgrades();
+
             switch (camMode)
             {
                 case 1: // FIRST PERSON CAMERA
@@ -1086,6 +1093,39 @@ public class Controller : NetworkBehaviour
             blockID = toolbar.slots[toolbar.slotIndex].itemSlot.stack.id;
 
         // insert code for setting tool based on certain block (item id)
+    }
+
+    void CheckInventorySlotsForUpgrades()
+    {
+        int slotsFilled = 0;
+        for (int i = 0; i < inventorySlots.Length; i++) // create inventory linked item slots
+        {
+            if (!inventorySlots[i].itemSlot.HasItem)
+                continue;
+
+            slotsFilled++;
+
+            switch(inventorySlots[i].itemSlot.stack.id)
+            {
+                case 61: // green pickaxe
+                    {
+                        hasCraftingBoost = true;
+                        break;
+                    }
+                case 62: // blue pickaxe
+                    {
+                        hasJumpBoost = true;
+                        break;
+                    }
+                //case 11:
+                //    {
+                //        hasGrabBlocks = true;
+                //        break;
+                //    }
+            }
+        }
+
+        voxelCollider.walkSpeed = voxelCollider.defaultWalkSpeed * slotsFilled / inventorySlots.Length; // walk speed is set as percentage of total slots filled
     }
 
     void CheckWorldInteract()
@@ -2295,7 +2335,7 @@ public class Controller : NetworkBehaviour
             if(iteration == 0)
                 slotsToCheck = toolbar.slots;
             else
-                slotsToCheck = gameMenu.GetComponent<DragAndDropHandler>().inventory.inventorySlots;
+                slotsToCheck = inventorySlots;
 
             if (_blockID != 0 && _blockID != 1) // if block is not air or barrier block
             {
@@ -2635,6 +2675,9 @@ public class Controller : NetworkBehaviour
             case 0: // IF VOXEL
                 {
                     byte dropID = World.Instance.blockTypes[id].dropID;
+                    if (toolID == 7) // toolID 7 = orange pickaxe
+                        dropID = World.Instance.blockTypes[id].id;
+                    
                     sceneObject.SetEquippedItem(type, dropID); // set the child object on the server
                     sceneObject.typeVoxel = dropID; // set the SyncVar on the scene object for clients
                     BoxCollider VoxelBc = ob.AddComponent<BoxCollider>();

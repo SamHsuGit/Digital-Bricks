@@ -78,9 +78,8 @@ public class Health : NetworkBehaviour
 
         if (isAlive)
         {
-            voxelCollider.baseWalkSpeed = CalculateBaseMoveSpeed(hpMax); // calculate base move speed based on # pieces (already counted in health hpMax)
+            //voxelCollider.walkSpeed = CalculateBaseMoveSpeed(hpMax); // calculate base move speed based on # pieces (already counted in health hpMax)
             controller.baseAnimRate = 9f; // animation speed is fixed regardless of # of pieces
-            voxelCollider.baseSprintSpeed = 2 * voxelCollider.baseWalkSpeed;
             lastPlayerPos = Mathf.FloorToInt(gameObject.transform.position.magnitude);
         }
     }
@@ -125,27 +124,27 @@ public class Health : NetworkBehaviour
         }
     }
 
-    public float CalculateBaseMoveSpeed(int pieces)
-    {
-        //return maxBaseMoveSpeed; // override to make all objects move the same speed (max speed)
+    //public float CalculateBaseMoveSpeed(int pieces)
+    //{
+    //    //return maxBaseMoveSpeed; // override to make all objects move the same speed (max speed)
 
-        float moveSpeed;
+    //    float moveSpeed;
 
-        if (pieces > maxPieces)
-            pieces = maxPieces;
-        else if (pieces < minPieces)
-            pieces = minPieces;
+    //    if (pieces > maxPieces)
+    //        pieces = maxPieces;
+    //    else if (pieces < minPieces)
+    //        pieces = minPieces;
 
-        if (Settings.WebGL || !SettingsStatic.LoadedSettings.developerMode)
-            moveSpeed = 1 * (float)(maxBaseMoveSpeed - minBaseMoveSpeed) / (maxPieces - minPieces) * pieces + minBaseMoveSpeed; // positive slope (y intercept min speed) more pieces more speed
-        else
-            moveSpeed = maxBaseMoveSpeed; // if flight enabled, use max speed
+    //    if (Settings.WebGL || !SettingsStatic.LoadedSettings.developerMode)
+    //        moveSpeed = 1 * (float)(maxBaseMoveSpeed - minBaseMoveSpeed) / (maxPieces - minPieces) * pieces + minBaseMoveSpeed; // positive slope (y intercept min speed) more pieces more speed
+    //    else
+    //        moveSpeed = maxBaseMoveSpeed; // if flight enabled, use max speed
 
-        if (moveSpeed < 0)
-            moveSpeed = minBaseMoveSpeed;
+    //    if (moveSpeed < 0)
+    //        moveSpeed = minBaseMoveSpeed;
 
-        return moveSpeed;
-    }
+    //    return moveSpeed;
+    //}
 
     private void FixedUpdate()
     {
