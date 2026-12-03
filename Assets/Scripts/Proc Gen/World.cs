@@ -270,6 +270,8 @@ public class World : MonoBehaviour
             new Vector2(0.60f, 0.05f),
             new Vector2(0.89f, 0.10f),
             new Vector2(0.90f, 0.50f),
+            // new Vector2(0.91f, -0.90f), // test
+            // new Vector2(0.95f, 0.50f), // test
             new Vector2(1.00f, 0.90f),
         };
 
