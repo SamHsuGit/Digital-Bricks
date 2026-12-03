@@ -248,8 +248,9 @@ public class World : MonoBehaviour
             new Vector2(0.490f, seaLevelPercentChunk - 0.05f), // ocean
             new Vector2(0.500f, seaLevelPercentChunk), // mainland height
             new Vector2(0.599f, seaLevelPercentChunk + step * 4),
-            new Vector2(0.600f, seaLevelPercentChunk + plateauElevationPercent), // plateau
-            new Vector2(1.000f, seaLevelPercentChunk + plateauElevationPercent + step),
+            new Vector2(0.800f, seaLevelPercentChunk + plateauElevationPercent), // plateau
+            new Vector2(0.850f, seaLevelPercentChunk + plateauElevationPercent + step),
+            new Vector2(1.000f, seaLevelPercentChunk - 0.50f), // valley
         };
 
         // badlands, eroded badlands -  controlled by erosion
@@ -268,11 +269,9 @@ public class World : MonoBehaviour
             new Vector2(0.00f, 0.00f),
             new Vector2(0.59f, 0.00f),
             new Vector2(0.60f, 0.05f),
-            new Vector2(0.89f, 0.10f),
-            new Vector2(0.90f, 0.50f),
-            // new Vector2(0.91f, -0.90f), // test
-            // new Vector2(0.95f, 0.50f), // test
-            new Vector2(1.00f, 0.90f),
+            new Vector2(0.80f, 0.10f),
+            new Vector2(0.85f, 0.50f),// peaks
+            new Vector2(1.00f, 0.80f), // peaks
         };
 
         // weirdness - exposes 3d noise above terrain elevation
@@ -1391,12 +1390,19 @@ public class World : MonoBehaviour
         {
             for (int i = 0; i < biome.largeFlora.Length; i++) // for all largeFlora
             {
-                if (biome.largeFlora[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
+                int minHeight = biome.largeFlora[i].minHeight;
+                int maxHeight = biome.largeFlora[i].maxHeight;
+                if (yGlobalPos > VoxelData.ChunkHeight - 30)
+                {
+                    minHeight = 5;
+                    maxHeight = 5;
+                }
+                if (maxHeight + yGlobalPos < VoxelData.ChunkHeight - 5)
                 {
                     if (Noise.Get2DPerlin(xzCoords, biome.largeFlora[i].placementOffset, biome.largeFlora[i].floraPlacementScale) > biome.largeFlora[i].floraPlacementThreshold)
                     {
-                        modifications.Enqueue(Structure.GenerateSurfaceOb(biome.largeFlora[i].floraIndex, globalPos, biome.largeFlora[i].minHeight, +
-                            biome.largeFlora[i].maxHeight, biome.largeFlora[i].minRadius, biome.largeFlora[i].maxRadius, fertility, isEarth, biome.largeFlora[i].blockID));
+                        modifications.Enqueue(Structure.GenerateSurfaceOb(biome.largeFlora[i].floraIndex, globalPos, minHeight, +
+                            maxHeight, biome.largeFlora[i].minRadius, biome.largeFlora[i].maxRadius, fertility, isEarth, biome.largeFlora[i].blockID));
                     }
                 }
             }

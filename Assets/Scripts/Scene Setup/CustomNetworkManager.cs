@@ -38,6 +38,7 @@ public class CustomNetworkManager : NetworkManager
         base.OnClientConnect(conn);
 
         ClientToServerMessage clientMessage;
+        // RISK OF INSECURE DESERIALIZATION?
 
         // you can send the message here, or whatever else you want
         clientMessage = new ClientToServerMessage

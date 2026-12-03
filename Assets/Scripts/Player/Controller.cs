@@ -738,7 +738,7 @@ public class Controller : NetworkBehaviour
         chunksServer = chunksServerCombinedString;
     }
 
-    public void SaveChunksString(string oldValue, string newValue) // eventually figure out how to send data over network using long list of bytes instead of a string
+    public void SaveChunksString(string oldValue, string newValue) // eventually figure out how to send data over network using long list of bytes instead of a string (RISK OF INSECURE DESERIALIZATION?)
     {
         string[] serverChunks = newValue.Split(';'); // splits individual chunk strings using ';' char delimiter
         World world = customNetworkManager.worldOb.GetComponent<World>();
@@ -747,7 +747,7 @@ public class Controller : NetworkBehaviour
         for (int i = 0; i < serverChunks.Length - 1; i++) // serverChunks.Length - 1 since last item is always empty after ';' char
         {
             ChunkData chunkData = new ChunkData();
-            chunkData = chunkData.DecodeString(serverChunks[i]);
+            chunkData = chunkData.DecodeString(serverChunks[i]); // INSECURE DESERIALIZATION
             world.worldData.modifiedChunks.Add(chunkData); // add chunk to list of chunks to be saved
         }
         world.worldData.planetSeed = planetNumberServer;

@@ -8,6 +8,9 @@ using UnityEngine;
 [System.Serializable]
 public class ChunkData
 {
+    // NOTE: INSECURE DESERIALIZATION
+    // CHUNK DATA NOT DIGIALLY SIGNED...
+
     // ChunkData was created to load data separately before chunks are created to create an efficient load time.
 
     // Set a goal to reduce savedata to under 8 MB to share worlds over internet in a reasonable way.
@@ -220,6 +223,10 @@ public class ChunkData
 
     public string[] stringBlockIDs = new string[]
     {
+        // NOTE: INSECURE DESERIALIZATION
+        // CHUNK DATA NOT DIGIALLY SIGNED...
+        // used when sharing chunk data in multiplayer, each blockID is given a char to build a string of blockIDs to send to clients
+
         "a", // 0
         "b", // 1
         "c", // 2
@@ -508,6 +515,9 @@ public class ChunkData
 
     public ChunkData DecodeString(string str)
     {
+        // NOTE: INSECURE DESERIALIZATION
+        // CHUNK DATA NOT DIGIALLY SIGNED...
+
         string[] substrings = new string[] { };
         substrings = str.Split(',');
 
