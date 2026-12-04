@@ -63,8 +63,9 @@ public class SetupMenu : MonoBehaviour
         foreach (string seed in seedsArray)
         {
             string newstring;
-            int index = seed.LastIndexOf("-");
-            newstring = seed.Substring(index + 1);
+            int position = seed.LastIndexOf("/");
+            newstring = seed.Substring(position + 1);
+            //Debug.Log(newstring);
             seeds.Add(newstring);
         }
 

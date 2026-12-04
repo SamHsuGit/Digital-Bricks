@@ -15,7 +15,7 @@ public static class SaveSystem
     public static void SaveWorldDataToFile(WorldData worldData, World world)
     {
         // Set our save location and make sure we have a saves folder ready to go.
-        string savePath = Settings.AppSaveDataPath + "/saves/" + worldData.dimensionID + "-" + worldData.seed + "/";
+        string savePath = Settings.AppSaveDataPath + "/saves/" + worldData.seed + "/" + worldData.dimensionID + "/";
 
         if (!Directory.Exists(savePath))
             Directory.CreateDirectory(savePath);
@@ -24,11 +24,11 @@ public static class SaveSystem
             worldData.creativeMode = false; // if the world is saved in creative mode, the world is marked as non-survival forever after
 
         BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
-        FileStream stream = new FileStream(savePath + worldData.dimensionID + "-" + worldData.seed + ".worldData", FileMode.Create);
+        FileStream stream = new FileStream(savePath + worldData.seed + "-" + worldData.dimensionID + ".worldData", FileMode.Create);
         formatter.Serialize(stream, worldData);
         stream.Close();
 
-        //string fileName = savePath + worldData.dimensionID + "-" + worldData.seed + ".worldData";
+        //string fileName = savePath + worldData.seed + "-" + worldData.dimensionID + ".worldData";
         //string jsonString = JsonSerializer.Serialize(worldData);
         //File.WriteAllText(fileName, jsonString);
         //Debug.Log("saved: " + jsonString);
@@ -315,7 +315,7 @@ public static class SaveSystem
 
     public static int[] LoadPlayerStats(GameObject player, string playerName)
     {
-        string loadPath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.dimensionID + "-" + SettingsStatic.LoadedSettings.seed + "/";
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.seed + "/" + SettingsStatic.LoadedSettings.dimensionID + "/";
         string path = loadPath + playerName + ".stats";
 
         if (File.Exists(path)) // IF PLAYER STATS FOUND
@@ -492,7 +492,7 @@ public static class SaveSystem
         string chunkName = chunkData.position.x + "-" + chunkData.position.y;
 
         // Set our save location and make sure we have a saves folder ready to go.
-        string savePath = Settings.AppSaveDataPath + "/saves/" + _dimensionID + "-" + _seed + "/chunks/";
+        string savePath = Settings.AppSaveDataPath + "/saves/" + _seed + "/" + _dimensionID + "/chunks/";
 
         if (!Directory.Exists(savePath))
         {
@@ -539,13 +539,13 @@ public static class SaveSystem
     public static WorldData LoadWorldData(int _dimensionID, int _seed)
     {
         // loads world upon game start in world script
-        string loadPath = Settings.AppSaveDataPath + "/saves/" + _dimensionID + "-" + _seed + "/";
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + _seed + "/" + _dimensionID + "/";
 
-        string path = loadPath + _dimensionID + "-" + _seed + ".worldData";
+        string path = loadPath + _seed + "-" + _dimensionID + ".worldData";
         if (File.Exists(path))
         {
             BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
-            FileStream stream = new FileStream(loadPath + _dimensionID + "-" + _seed + ".worldData", FileMode.Open);
+            FileStream stream = new FileStream(path, FileMode.Open);
             WorldData worldData = formatter.Deserialize(stream) as WorldData;
             worldData.singleChunk = false;
             stream.Close();
@@ -573,7 +573,7 @@ public static class SaveSystem
         }
     }
 
-    public static ChunkData LoadChunkFromFile(int _seed, int _worldCoord, Vector2Int position)
+    public static ChunkData LoadChunkFromFile(int _dimensionID, int _seed, Vector2Int position)
     {
         // loads chunks from file
         ChunkData chunkData = new ChunkData();
@@ -582,7 +582,7 @@ public static class SaveSystem
 
         // IMPORTANT: use SettingsStatic.LoadedSettings.worldSizeInChunks
         // worldSizeInChunks = 0, renders correctly but doesn't use saved data
-        string loadPath = Settings.AppSaveDataPath + "/saves/" + _seed + "-" + _worldCoord + "/chunks/" + chunkName + ".chunk";
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + _seed + "/" + _dimensionID + "/chunks/" + chunkName + ".chunk";
 
         // WAS FOR TESTING NEW SAVE DATA SYSTEM THAT USED 16 BIT INTEGERS, ABANDONED
         // ChunkData tempChunkData;
@@ -639,11 +639,11 @@ public static class SaveSystem
             return null;
     }
 
-    public static List<string> LoadChunkListFromFile(int _seed, int _worldCoord)
+    public static List<string> LoadChunkListFromFile(int _dimensionID, int _seed)
     {
         List<string> strArray = new List<string>();
 
-        string path = Settings.AppSaveDataPath + "/saves/" + _seed + "-" + _worldCoord + "/chunks/";
+        string path = Settings.AppSaveDataPath + "/saves/" + _seed + "/" + _dimensionID + "/chunks/";
         if(Directory.Exists(path))
         {
             foreach (string file in Directory.GetFiles(path))

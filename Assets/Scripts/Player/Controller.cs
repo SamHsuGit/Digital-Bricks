@@ -516,7 +516,7 @@ public class Controller : NetworkBehaviour
 
     private void LoadPlacedBricks()
     {
-        string path = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.dimensionID + "-" + SettingsStatic.LoadedSettings.seed + "/placedBricks.brx";
+        string path = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.seed + "/" + SettingsStatic.LoadedSettings.dimensionID + "/placedBricks.brx";
         if (!File.Exists(path))
             return;
 
@@ -3369,7 +3369,7 @@ public class Controller : NetworkBehaviour
 
     public void ExportPlacedBricks(bool ldraw)
     {
-        string savePath = Settings.AppSaveDataPath + "/saves/" + world.worldData.dimensionID + "-" + world.worldData.seed + "/";
+        string savePath = Settings.AppSaveDataPath + "/saves/" + world.worldData.seed + "/" + world.worldData.dimensionID + "/";
         if (!Directory.Exists(savePath))
             return;
 
