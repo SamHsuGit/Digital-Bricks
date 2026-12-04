@@ -65,27 +65,14 @@ public class DebugText : MonoBehaviour
             }
 
             string debugText = "Digital Bricks v" + Application.version;
-            debugText += " Seed: " + SettingsStatic.LoadedSettings.worldCoord;
-            debugText += "\n";
-            debugText += frameRate + " fps";
-            debugText += "\n";
-            debugText += "Active Chunks: " + World.Instance.activeChunks.Count;
-            debugText += "\n";
-            debugText += "Chunks To Update: " + World.Instance.chunksToUpdate.Count;
-            debugText += "\n";
-            debugText += "Chunks To Draw: " + World.Instance.chunksToDraw.Count;
-            debugText += "\n";
-            debugText += "pre world load time: " + World.Instance.preWorldLoadTime;
-            debugText += "\n";
-            debugText += "world load time: " + World.Instance.worldLoadTime;
-            debugText += "\n";
-            debugText += "chunk draw time: " + World.Instance.chunkDrawTime;
-            debugText += "\n";
-            debugText += "measured time: " + World.Instance.debugTimer;
             debugText += "\n";
             debugText += "CPU: " + SystemInfo.processorType + " RAM: " + SystemInfo.systemMemorySize + " Mb  OS: " + SystemInfo.operatingSystem;
             debugText += "\n";
             debugText += "GPU: " + SystemInfo.graphicsDeviceName + " VRAM: " + SystemInfo.graphicsMemorySize + " Mb";
+            debugText += "\n";
+            debugText += frameRate + " fps";
+            debugText += "\n";
+            debugText += "Seed: " + SettingsStatic.LoadedSettings.seed;
             debugText += "\n";
             debugText += "pos: (" + (Mathf.FloorToInt(playerPos.x) - halfWorldSizeInVoxels) + " , " + Mathf.FloorToInt(playerPos.y) + " , " + (Mathf.FloorToInt(playerPos.z) - halfWorldSizeInVoxels) + ")";
             debugText += "\n";
@@ -106,7 +93,7 @@ public class DebugText : MonoBehaviour
             debugText += "\n";
             debugText += "blockID: " + blockName;
             debugText += "\n";
-            debugText += "brickID: " + placedBrickName;
+            debugText += "raycastObHitName: " + placedBrickName;
 
             string direction = "";
             switch (controller.orientation)
@@ -127,8 +114,22 @@ public class DebugText : MonoBehaviour
 
             debugText += "\n";
             debugText += "Direction Facing: " + direction;
+            //debugText += "Active Chunks: " + World.Instance.activeChunks.Count;
+            //debugText += "\n";
+            //debugText += "Chunks To Update: " + World.Instance.chunksToUpdate.Count;
+            //debugText += "\n";
+            //debugText += "Chunks To Draw: " + World.Instance.chunksToDraw.Count;
+            //debugText += "\n";
+            //debugText += "pre world load time: " + World.Instance.preWorldLoadTime;
+            //debugText += "\n";
+            //debugText += "world load time: " + World.Instance.worldLoadTime;
+            //debugText += "\n";
+            //debugText += "chunk draw time: " + World.Instance.chunkDrawTime;
+            //debugText += "\n";
+            //debugText += "measured time: " + World.Instance.debugTimer;
+            //debugText += "\n";
 
-            if(debugText != oldDebugText)
+            if (debugText != oldDebugText)
             {
                 text.text = debugText;
                 oldDebugText = debugText;

@@ -3,7 +3,9 @@ using System.Collections.Concurrent;
 using UnityEngine;
 using System.Diagnostics;
 using System.Threading;
+using System;
 
+[Serializable]
 public class Chunk
 {
     public ChunkCoord coord;
@@ -25,13 +27,13 @@ public class Chunk
 
     public Vector3 position;
 
-    public VoxelState[,,] voxelMap = new VoxelState[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
+    [NonSerialized] public VoxelState[,,] voxelMap = new VoxelState[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
 
     private bool _isInLoadDist;
     private bool _isInStructDrawDist;
     private bool _isInObDrawDist;
 
-    public Queue<VoxelMod> modifications = new Queue<VoxelMod>();
+    [NonSerialized] public Queue<VoxelMod> modifications = new Queue<VoxelMod>();
     private bool _isActive;
     public bool isVoxelMapPopulated = false;
     private bool threadLocked = false;
@@ -560,6 +562,7 @@ public class Chunk
     }
 }
 
+[Serializable]
 public class ChunkCoord
 {
     public int x;

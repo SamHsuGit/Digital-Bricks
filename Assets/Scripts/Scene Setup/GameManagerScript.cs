@@ -19,8 +19,8 @@ public class GameManagerScript : MonoBehaviour
     private Stopwatch preWorldGenStopwatch;
 
     public bool webGL;
-    public int planetNumberDefault = 3;
-    public int worldCoord;
+    public int dimensionID;
+    public int seed;
 
     void Awake()
     {
@@ -34,16 +34,18 @@ public class GameManagerScript : MonoBehaviour
         if(webGL) // set from inspector, tells the settings to autoGenerate preset values or get from settings file (cannot write to files on WebGL builds)
         {
             Settings.OnlinePlay = false;
-            world.planetNumber = planetNumberDefault;
-            worldCoord = UnityEngine.Random.Range(1, 5000);
-            world.seed = worldCoord;
+            dimensionID = Settings.dimensionIDDefault;
+            seed = UnityEngine.Random.Range(1, 5000);
         }
         else
         {
-            world.planetNumber = SettingsStatic.LoadedSettings.planetSeed;
-            world.seed = SettingsStatic.LoadedSettings.worldCoord;
+            dimensionID = SettingsStatic.LoadedSettings.dimensionID;
+            seed = SettingsStatic.LoadedSettings.seed;
         }
-        
+
+        world.dimensionID = dimensionID;
+        world.seed = seed;
+
 
         if (Settings.OnlinePlay)
         {

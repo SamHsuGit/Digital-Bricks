@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Threading;
 using System;
+using System.Text.Json;
 
 public static class SaveSystem
 {
@@ -14,25 +15,24 @@ public static class SaveSystem
     public static void SaveWorldDataToFile(WorldData worldData, World world)
     {
         // Set our save location and make sure we have a saves folder ready to go.
-        string savePath = Settings.AppSaveDataPath + "/saves/" + worldData.planetSeed + "-" + worldData.worldCoord + "/";
+        string savePath = Settings.AppSaveDataPath + "/saves/" + worldData.dimensionID + "-" + worldData.seed + "/";
 
         if (!Directory.Exists(savePath))
-        {
             Directory.CreateDirectory(savePath);
-        }
-
-        BinaryFormatter formatter = new BinaryFormatter();
-        FileStream stream = new FileStream(savePath + worldData.planetSeed + "-" + worldData.worldCoord + ".worldData", FileMode.Create);
 
         if (SettingsStatic.LoadedSettings.developerMode)
-        {
             worldData.creativeMode = false; // if the world is saved in creative mode, the world is marked as non-survival forever after
-        }
 
+        BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+        FileStream stream = new FileStream(savePath + worldData.dimensionID + "-" + worldData.seed + ".worldData", FileMode.Create);
         formatter.Serialize(stream, worldData);
         stream.Close();
 
- 
+        //string fileName = savePath + worldData.dimensionID + "-" + worldData.seed + ".worldData";
+        //string jsonString = JsonSerializer.Serialize(worldData);
+        //File.WriteAllText(fileName, jsonString);
+        //Debug.Log("saved: " + jsonString);
+
         // Error when trying to do this multithreaded
         // Thread playerDataThread = new Thread(() => SavePlayerStats(world, savePath));
         // playerDataThread.Start();
@@ -42,6 +42,82 @@ public static class SaveSystem
         // Do not recall seing this error prior to 2026 commits
         Thread thread = new Thread(() => SaveChunks(worldData));
         thread.Start();
+    }
+
+    private static string EncodeWorldDataString(WorldData _worldData)
+    {
+
+        string returnValue = "";
+        returnValue += _worldData.dimensionID + "-";
+        returnValue += _worldData.seed + "-";
+        returnValue += _worldData.creativeMode + "-";
+        returnValue += _worldData.singleChunk + "-";
+        returnValue += _worldData.blockIDsubsurface + "-";
+        returnValue += _worldData.blockIDcore + "-";
+        returnValue += _worldData.blockIDwater + "-";
+        returnValue += _worldData.blockIDBiome00 + "-";
+        returnValue += _worldData.blockIDBiome01 + "-";
+        returnValue += _worldData.blockIDBiome02 + "-";
+        returnValue += _worldData.blockIDBiome03 + "-";
+        returnValue += _worldData.blockIDBiome04 + "-";
+        returnValue += _worldData.blockIDBiome05 + "-";
+        returnValue += _worldData.blockIDBiome06 + "-";
+        returnValue += _worldData.blockIDBiome07 + "-";
+        returnValue += _worldData.blockIDBiome08 + "-";
+        returnValue += _worldData.blockIDBiome09 + "-";
+        returnValue += _worldData.blockIDBiome10 + "-";
+        returnValue += _worldData.blockIDBiome11 + "-";
+        returnValue += _worldData.hasAtmosphere + "-";
+        returnValue += _worldData.isAlive + "-";
+        //returnValue += _worldData.biomes + "-";
+        returnValue += _worldData.blockIDTreeTrunk + "-";
+        returnValue += _worldData.blockIDCacti + "-";
+        returnValue += _worldData.blockIDMushroomLargeCap + "-";
+        returnValue += _worldData.blockIDMushroomLargeStem + "-";
+        returnValue += _worldData.blockIDMonolith + "-";
+        returnValue += _worldData.blockIDEvergreenTrunk + "-";
+        returnValue += _worldData.blockIDHoneyComb + "-";
+        returnValue += _worldData.blockIDHugeTreeTrunk + "-";
+        returnValue += _worldData.blockIDColumn + "-";
+
+        return returnValue;
+    }
+
+    private static WorldData DecodeWorldData(string _worldDataString)
+    {
+        WorldData worldData = new WorldData();
+        //public int id;
+        //public int seed;
+        //public bool creativeMode;
+        //public bool singleChunk;
+        //public byte blockIDsubsurface;
+        //public byte blockIDcore;
+        //public byte blockIDwater;
+        //public byte blockIDBiome00;
+        //public byte blockIDBiome01;
+        //public byte blockIDBiome02;
+        //public byte blockIDBiome03;
+        //public byte blockIDBiome04;
+        //public byte blockIDBiome05;
+        //public byte blockIDBiome06;
+        //public byte blockIDBiome07;
+        //public byte blockIDBiome08;
+        //public byte blockIDBiome09;
+        //public byte blockIDBiome10;
+        //public byte blockIDBiome11;
+        //public bool hasAtmosphere;
+        //public bool isAlive; // controls if the world is hospitable to flora
+        //public int[] biomes;
+        //public byte blockIDTreeTrunk;
+        //public byte blockIDCacti;
+        //public byte blockIDMushroomLargeCap;
+        //public byte blockIDMushroomLargeStem;
+        //public byte blockIDMonolith;
+        //public byte blockIDEvergreenTrunk;
+        //public byte blockIDHoneyComb;
+        //public byte blockIDHugeTreeTrunk;
+        //public byte blockIDColumn;
+        return worldData;
     }
 
     public static void SavePlayerStats(World world, string savePath)
@@ -58,10 +134,14 @@ public static class SaveSystem
                 string playerSaveName = playerOb.GetComponent<Controller>().playerName;
                 int[] playerStats = GetPlayerStats(playerOb); // save player stats
 
-                BinaryFormatter formatter = new BinaryFormatter();
-                FileStream stream = new FileStream(savePath + playerSaveName + ".stats", FileMode.Create);
-                formatter.Serialize(stream, playerStats);
-                stream.Close();
+                //BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+                //FileStream stream = new FileStream(savePath + playerSaveName + ".stats", FileMode.Create);
+                //formatter.Serialize(stream, playerStats);
+                //stream.Close();
+
+                string fileName = savePath + playerSaveName + ".stats";
+                string jsonString = JsonSerializer.Serialize(playerStats);
+                File.WriteAllText(fileName, jsonString);
 
                 savedPlayerNames[i] = playerOb.GetComponent<Controller>().playerName;
             }
@@ -71,7 +151,7 @@ public static class SaveSystem
     public static int[] GetPlayerStats(GameObject playerGameObject)
     {
         // uses same savepath as SaveWorld
-
+        //use serialized int array to represent byte id of block and qty for each inventory and toolbar slot
         int[] playerStats = new int[] // make playerstats int array
         {
             Mathf.FloorToInt(playerGameObject.transform.position.x),
@@ -235,15 +315,18 @@ public static class SaveSystem
 
     public static int[] LoadPlayerStats(GameObject player, string playerName)
     {
-        string loadPath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.planetSeed + "-" + SettingsStatic.LoadedSettings.worldCoord + "/";
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.dimensionID + "-" + SettingsStatic.LoadedSettings.seed + "/";
+        string path = loadPath + playerName + ".stats";
 
-        if (File.Exists(loadPath + playerName + ".stats")) // IF PLAYER STATS FOUND
+        if (File.Exists(path)) // IF PLAYER STATS FOUND
         {
-            BinaryFormatter formatter = new BinaryFormatter();
-            FileStream stream = new FileStream(loadPath + playerName + ".stats", FileMode.Open);
+            //BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+            //FileStream stream = new FileStream(loadPath + playerName + ".stats", FileMode.Open);
+            //int[] playerStats = formatter.Deserialize(stream) as int[];
+            //stream.Close();
 
-            int[] playerStats = formatter.Deserialize(stream) as int[];
-            stream.Close();
+            string jsonString = File.ReadAllText(path);
+            int[] playerStats = JsonSerializer.Deserialize<int[]>(jsonString)!;
 
             // // Debug to show loaded values in slots for toolbar and inventory
             // for(int i = 4; i < playerStats.Length; i++)
@@ -267,6 +350,7 @@ public static class SaveSystem
         if (Settings.Platform != 2)
             hpMax = player.GetComponent<Health>().hpMax;
         //Debug.Log(loadPath + playerName + ".playerStats" + " not found. Creating.");
+        //use serialized int array to represent byte id of block and qty for each inventory and toolbar slot
         int[] stats = new int[]
         {
             Mathf.FloorToInt(Settings.DefaultSpawnPosition.x),
@@ -398,17 +482,17 @@ public static class SaveSystem
         int count = 0;
         foreach(ChunkData chunk in chunks)
         {
-            SaveChunkToFile(chunk, worldData.planetSeed, worldData.worldCoord);
+            SaveChunkToFile(chunk, worldData.dimensionID, worldData.seed);
             count++;
         }
     }
 
-    public static void SaveChunkToFile(ChunkData chunkData, int _planetSeed, int _worldCoord)
+    public static void SaveChunkToFile(ChunkData chunkData, int _dimensionID, int _seed)
     {
         string chunkName = chunkData.position.x + "-" + chunkData.position.y;
 
         // Set our save location and make sure we have a saves folder ready to go.
-        string savePath = Settings.AppSaveDataPath + "/saves/" + _planetSeed + "-" + _worldCoord + "/chunks/";
+        string savePath = Settings.AppSaveDataPath + "/saves/" + _dimensionID + "-" + _seed + "/chunks/";
 
         if (!Directory.Exists(savePath))
         {
@@ -424,7 +508,7 @@ public static class SaveSystem
         // // 11111111111111111111111111111111 = 2,147,483,647 in 32 bit binary (int32) maximum
         // for(int i = 2; i < World.Instance.blockTypes.Length; i++)
         // {
-        //     BinaryFormatter formatter = new BinaryFormatter();
+        //     BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
         //     FileStream stream;
         //     stream = new FileStream(savePath + chunkName + ".chunk-" + i, FileMode.Create); // overwrites any existing files by default
         //     //BinaryWriter w = new BinaryWriter(stream, System.Text.Encoding.UTF8);
@@ -437,6 +521,7 @@ public static class SaveSystem
 
         // saving byte array as binary file is faster than reading strings from text files
         // https://answers.unity.com/questions/1259263/fastest-way-to-read-in-data.html
+        // BinaryWriter and BinaryReader are documented as safe alternatives to BinaryFormatter (insecure) https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide
         FileStream stream;
         stream = new FileStream(savePath + chunkName + ".chunk", FileMode.Create); // overwrites any existing files by default
         BinaryWriter w = new BinaryWriter(stream, System.Text.Encoding.UTF8);
@@ -444,33 +529,37 @@ public static class SaveSystem
         stream.Close();
 
         // // uses strings for a human readable format (slower). Kept for debugging
-        // BinaryFormatter formatter = new BinaryFormatter();
+        // BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
         // FileStream stream;
         // stream = new FileStream(savePath + chunkName + ".chunk", FileMode.Create); // overwrites any existing files by default
         // formatter.Serialize(stream, chunkData.EncodeString(chunkData));
         // stream.Close();
     }
 
-    public static WorldData LoadWorld(int _planetSeed, int _worldCoord)
+    public static WorldData LoadWorldData(int _dimensionID, int _seed)
     {
         // loads world upon game start in world script
-        string loadPath = Settings.AppSaveDataPath + "/saves/" + _planetSeed + "-" + _worldCoord + "/";
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + _dimensionID + "-" + _seed + "/";
 
-        if (File.Exists(loadPath + _planetSeed + "-" + _worldCoord + ".worldData"))
+        string path = loadPath + _dimensionID + "-" + _seed + ".worldData";
+        if (File.Exists(path))
         {
-            BinaryFormatter formatter = new BinaryFormatter();
-            FileStream stream = new FileStream(loadPath + _planetSeed + "-" + _worldCoord + ".worldData", FileMode.Open);
-
+            BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+            FileStream stream = new FileStream(loadPath + _dimensionID + "-" + _seed + ".worldData", FileMode.Open);
             WorldData worldData = formatter.Deserialize(stream) as WorldData;
-
             worldData.singleChunk = false;
-
             stream.Close();
+
+            //string jsonString = File.ReadAllText(path);
+            //WorldData worldData = JsonSerializer.Deserialize<WorldData>(jsonString)!;
+            //worldData.singleChunk = false;
+            //Debug.Log("loaded: " + jsonString);
+
             return new WorldData(worldData);
         }
         else // NO FILE FOUND CREATE NEW WORLD
         {
-            WorldData worldData = new WorldData(_planetSeed, _worldCoord);
+            WorldData worldData = new WorldData(_dimensionID, _seed);
             if (SettingsStatic.LoadedSettings.developerMode)
                 worldData.creativeMode = true; // new worlds set value of creative mode from saved value
             else
@@ -484,7 +573,7 @@ public static class SaveSystem
         }
     }
 
-    public static ChunkData LoadChunkFromFile(int _planetSeed, int _worldCoord, Vector2Int position)
+    public static ChunkData LoadChunkFromFile(int _seed, int _worldCoord, Vector2Int position)
     {
         // loads chunks from file
         ChunkData chunkData = new ChunkData();
@@ -493,19 +582,19 @@ public static class SaveSystem
 
         // IMPORTANT: use SettingsStatic.LoadedSettings.worldSizeInChunks
         // worldSizeInChunks = 0, renders correctly but doesn't use saved data
-        string loadPath = Settings.AppSaveDataPath + "/saves/" + _planetSeed + "-" + _worldCoord + "/chunks/" + chunkName + ".chunk";
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + _seed + "-" + _worldCoord + "/chunks/" + chunkName + ".chunk";
 
         // WAS FOR TESTING NEW SAVE DATA SYSTEM THAT USED 16 BIT INTEGERS, ABANDONED
         // ChunkData tempChunkData;
         // for(int i = 2; i < World.Instance.blockTypes.Length; i++)
         // {
-        //     loadPath = Settings.AppSaveDataPath + "/saves/" + _planetSeed + "-" + _worldCoord + "/chunks/" + chunkName + "-" + i + ".chunk";
-            
-            if (File.Exists(loadPath))
+        //     loadPath = Settings.AppSaveDataPath + "/saves/" + _seed + "-" + _worldCoord + "/chunks/" + chunkName + "-" + i + ".chunk";
+
+        if (File.Exists(loadPath))
             {
 
                 // // TESTING 16 BIT INTEGER SAVE DATA, ABANDONED
-                // BinaryFormatter formatter = new BinaryFormatter();
+                // BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
                 // FileStream stream = new FileStream(loadPath, FileMode.Open);
                 // UInt16[] intArray = formatter.Deserialize(stream) as UInt16[];
                 // tempChunkData = chunkData.DecodeChunkArray(intArray);// TESTING
@@ -524,6 +613,7 @@ public static class SaveSystem
 
                 // saving byte array as binary file is faster than reading strings from text files
                 // https://answers.unity.com/questions/1259263/fastest-way-to-read-in-data.html
+                // BinaryWriter and BinaryReader are documented as safe alternatives to BinaryFormatter (insecure) https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide
                 FileStream stream;
                 stream = new FileStream(loadPath, FileMode.Open, FileAccess.Read);
                 BinaryReader r = new BinaryReader(stream, System.Text.Encoding.UTF8);
@@ -533,7 +623,7 @@ public static class SaveSystem
                 stream.Close();
 
                 // // uses strings for a human readable format (slower). Kept for debugging
-                // BinaryFormatter formatter = new BinaryFormatter();
+                // BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
                 // FileStream stream = new FileStream(loadPath, FileMode.Open);
                 // string str = formatter.Deserialize(stream) as string;
                 // chunkData = chunkData.DecodeString(str);
@@ -549,56 +639,24 @@ public static class SaveSystem
             return null;
     }
 
-    public static List<string> LoadChunkListFromFile(int _planetSeed, int _worldCoord)
+    public static List<string> LoadChunkListFromFile(int _seed, int _worldCoord)
     {
         List<string> strArray = new List<string>();
 
-        string path = Settings.AppSaveDataPath + "/saves/" + _planetSeed + "-" + _worldCoord + "/chunks/";
+        string path = Settings.AppSaveDataPath + "/saves/" + _seed + "-" + _worldCoord + "/chunks/";
         if(Directory.Exists(path))
         {
             foreach (string file in Directory.GetFiles(path))
             {
-                BinaryFormatter formatter = new BinaryFormatter();
-                FileStream stream = new FileStream(file, FileMode.Open);
-                strArray.Add(formatter.Deserialize(stream) as string);
-                stream.Close();
+                //BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+                //FileStream stream = new FileStream(file, FileMode.Open);
+                //strArray.Add(formatter.Deserialize(stream) as string);
+                //stream.Close();
+
+                string jsonString = File.ReadAllText(file);
+                strArray.Add(JsonSerializer.Deserialize<string>(jsonString)!);
             }
         }
         return strArray;
     }
 }
-
-// public class PlayerStats // not used, instead used serialized int array to represent byte id of block and qty for each inventory and toolbar slot
-// {
-//     int hp;
-//     Vector3 position;
-//     ItemStack[] inventoryStacks;
-//     ItemStack[] toolbarStacks;
-
-//     public PlayerStats(GameObject _playerGameObject) // default constructor
-//     {
-//         Controller controller = _playerGameObject.GetComponent<Controller>();
-//         UIItemSlot[] inventorySlots = controller.dragAndDropHandler.inventory;
-//         UIItemSlot[] toolbarSlots = controller.toolbar.slots;
-//         int inventorySlotsSize = inventorySlots.Length;
-//         int toolbarSlotsSize = toolbarSlots.Length;
-
-//         // Init values
-//         hp = _playerGameObject.GetComponent<Health>().hp;
-//         position = _playerGameObject.transform.position;
-//         for(int i = 0; i < inventorySlotsSize; i++)
-//         {
-//             if(inventorySlots[i].HasItem)
-//                 inventoryStacks[i] = inventorySlots[i].stack;
-//             else
-//                 inventoryStacks[i] = new ItemStack(0, "", false, 0);
-//         }
-//         for(int i = 0; i < toolbarSlotsSize; i++)
-//         {
-//             if(toolbarSlots[i].HasItem)
-//                 toolbarStacks[i] = toolbarSlots[i];
-//             else
-//                 toolbarStacks[i] = new ItemStack(0, "", false, 0);
-//         }
-//     }
-// }

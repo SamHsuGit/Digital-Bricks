@@ -8,6 +8,7 @@ using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.InputSystem;
+using System.Text.Json;
 
 public class Controller : NetworkBehaviour
 {
@@ -30,7 +31,7 @@ public class Controller : NetworkBehaviour
     readonly private SyncList<string> playerNamesServer = new SyncList<string>();
 
     // These server values cannot be set in controller since world is activated before controller, merely included here to check states match
-    [SyncVar(hook = nameof(SetPlanetNumberServer))] private int planetNumberServer;
+    [SyncVar(hook = nameof(SetDimensionIDServer))] private int dimensionIDServer;
     [SyncVar(hook = nameof(SetSeedServer))] private int seedServer;
     [SyncVar(hook = nameof(SetBaseServer))] private string baseServer;
     [SyncVar(hook = nameof(SaveChunksString))] private string chunksServer;
@@ -75,7 +76,7 @@ public class Controller : NetworkBehaviour
     public byte orientation;
 
     [Header("GameObject References")]
-    public Player player;
+    [NonSerialized] public Player player;
     public GameObject charModelDefault;
     public GameObject charModelOrigin;
     public GameObject gameMenu;
@@ -132,6 +133,7 @@ public class Controller : NetworkBehaviour
         64, // tool ID 8 = crystal red
     };
 
+    [NonSerialized]
     public int[][] cannotMineDropMatrix = new int[][] // 2d array (array of arrays) that defines which blocks can be mined with various tool ids
     {
         // 2 = blackstone, 3 = stone, 19 = steel ore, 16/22 = crystal light green, 23/24 = crystal dark green, 25/26 = crystal blue, 27/28 = crystal orange, 29/30 = crystal red
@@ -514,15 +516,18 @@ public class Controller : NetworkBehaviour
 
     private void LoadPlacedBricks()
     {
-        string path = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.planetSeed + "-" + SettingsStatic.LoadedSettings.worldCoord + "/placedBricks.brx";
+        string path = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.dimensionID + "-" + SettingsStatic.LoadedSettings.seed + "/placedBricks.brx";
         if (!File.Exists(path))
             return;
 
         // Import placed bricks
-        BinaryFormatter formatter = new BinaryFormatter();
-        FileStream stream = new FileStream(path, FileMode.Open);
-        string base64 = formatter.Deserialize(stream) as string;
-        stream.Close();
+        //BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+        //FileStream stream = new FileStream(path, FileMode.Open);
+        //string base64 = formatter.Deserialize(stream) as string;
+        //stream.Close();
+
+        string jsonString = File.ReadAllText(path);
+        string base64 = JsonSerializer.Deserialize<string>(jsonString)!;
 
         if (obfuscateBRXFILE)
         {
@@ -632,8 +637,8 @@ public class Controller : NetworkBehaviour
         base.OnStartServer();
 
         // SET SERVER VALUES FROM HOST CLIENT
-        planetNumberServer = SettingsStatic.LoadedSettings.planetSeed;
-        seedServer = SettingsStatic.LoadedSettings.worldCoord;
+        dimensionIDServer = SettingsStatic.LoadedSettings.dimensionID;
+        seedServer = SettingsStatic.LoadedSettings.seed;
 
         LoadPlacedBricks();
 
@@ -704,18 +709,18 @@ public class Controller : NetworkBehaviour
         tpsDist = -cc.radius * 10f; // Controls Cam distance from Model in third person mode, increased to create sense of mini scale
     }
 
-    public void SetPlanetNumberServer(int oldValue, int newValue)
+    public void SetDimensionIDServer(int oldValue, int newValue)
     {
-        SettingsStatic.LoadedSettings.planetSeed = newValue;
-        customNetworkManager.worldOb.GetComponent<World>().planetNumber = newValue;
-        customNetworkManager.worldOb.GetComponent<World>().worldData.planetSeed = newValue;
+        SettingsStatic.LoadedSettings.dimensionID = newValue;
+        customNetworkManager.worldOb.GetComponent<World>().dimensionID = newValue;
+        customNetworkManager.worldOb.GetComponent<World>().worldData.dimensionID = newValue;
     }
 
     public void SetSeedServer(int oldValue, int newValue)
     {
-        SettingsStatic.LoadedSettings.worldCoord = newValue;
+        SettingsStatic.LoadedSettings.seed = newValue;
         customNetworkManager.worldOb.GetComponent<World>().seed = newValue;
-        customNetworkManager.worldOb.GetComponent<World>().worldData.worldCoord = newValue;
+        customNetworkManager.worldOb.GetComponent<World>().worldData.seed = newValue;
     }
 
     [Client]
@@ -735,7 +740,7 @@ public class Controller : NetworkBehaviour
     public void SetServerChunkStringSyncVar()
     {
         // encode the list of chunkStrings into a single string that is auto-serialized by mirror
-        List<string> chunksList = SaveSystem.LoadChunkListFromFile(planetNumberServer, seedServer);
+        List<string> chunksList = SaveSystem.LoadChunkListFromFile(dimensionIDServer, seedServer);
         string chunksServerCombinedString = string.Empty;
         for (int i = 0; i < chunksList.Count; i++)
         {
@@ -757,8 +762,8 @@ public class Controller : NetworkBehaviour
             chunkData = chunkData.DecodeString(serverChunks[i]); // INSECURE DESERIALIZATION
             world.worldData.modifiedChunks.Add(chunkData); // add chunk to list of chunks to be saved
         }
-        world.worldData.planetSeed = planetNumberServer;
-        world.worldData.worldCoord = seedServer;
+        world.worldData.dimensionID = dimensionIDServer;
+        world.worldData.seed = seedServer;
         SaveWorld(world.worldData); // save chunks to disk before loading world
     }
 
@@ -3364,7 +3369,7 @@ public class Controller : NetworkBehaviour
 
     public void ExportPlacedBricks(bool ldraw)
     {
-        string savePath = Settings.AppSaveDataPath + "/saves/" + world.worldData.planetSeed + "-" + world.worldData.worldCoord + "/";
+        string savePath = Settings.AppSaveDataPath + "/saves/" + world.worldData.dimensionID + "-" + world.worldData.seed + "/";
         if (!Directory.Exists(savePath))
             return;
 
@@ -3399,14 +3404,21 @@ public class Controller : NetworkBehaviour
             var base64 = System.Convert.ToBase64String(bytes);
 
             // save as binary file (obfuscated so players cannot cheat and create their own bases without "earning" the pieces)
-            BinaryFormatter formatter = new BinaryFormatter();
-            FileStream stream;
-            stream = new FileStream(savePath + "placedBricks.brx", FileMode.Create); // overwrites any existing files by default
+            //BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+            //FileStream stream;
+            //stream = new FileStream(savePath + "placedBricks.brx", FileMode.Create); // overwrites any existing files by default
+            //if (obfuscateBRXFILE)
+            //    formatter.Serialize(stream, base64);
+            //else
+            //    formatter.Serialize(stream, cmdstr);
+            //stream.Close();
+            string fileName = savePath + "placedBricks.brx";
+            string jsonString;
             if (obfuscateBRXFILE)
-                formatter.Serialize(stream, base64);
+                jsonString = JsonSerializer.Serialize(base64);
             else
-                formatter.Serialize(stream, cmdstr);
-            stream.Close();
+                jsonString = JsonSerializer.Serialize(cmdstr);
+            File.WriteAllText(fileName, jsonString);
         }
         else // save file to .ldr format to allow players to use their models in other software
         {

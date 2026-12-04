@@ -54,7 +54,7 @@ public class SetupMenu : MonoBehaviour
             noSaves = true;
             worldDropDown.options[worldDropDown.value].text = seedInputField.text;
             seeds.Add(randomSeed.ToString());
-            SettingsStatic.LoadedSettings.worldCoord = randomSeed;
+            SettingsStatic.LoadedSettings.seed = randomSeed;
         }
         else
             noSaves = false;
@@ -69,8 +69,8 @@ public class SetupMenu : MonoBehaviour
         }
 
         worldDropDown.ClearOptions();
-        if (!seeds.Contains(SettingsStatic.LoadedSettings.worldCoord.ToString()))
-            seeds.Add(SettingsStatic.LoadedSettings.worldCoord.ToString());
+        if (!seeds.Contains(SettingsStatic.LoadedSettings.seed.ToString()))
+            seeds.Add(SettingsStatic.LoadedSettings.seed.ToString());
         worldDropDown.AddOptions(seeds);
     }
 
@@ -79,17 +79,17 @@ public class SetupMenu : MonoBehaviour
         modelObjectToSpin.transform.parent.Rotate(new Vector3(0, 1, 0));
     }
 
-    public void ConvertSeedStringToInt()
-    {
-        try
-        {
-            seed = System.Math.Abs(int.Parse(seedInputField.text)); // Int32 can hold up to 2,147,483,647 numbers
-        }
-        catch
-        {
-            seed = 3;
-        }
-    }
+    //public void ConvertSeedStringToInt()
+    //{
+    //    try
+    //    {
+    //        seed = System.Math.Abs(int.Parse(seedInputField.text)); // Int32 can hold up to 2,147,483,647 numbers
+    //    }
+    //    catch
+    //    {
+    //        seed = 1;
+    //    }
+    //}
 
     public void Play()
     {
@@ -136,11 +136,11 @@ public class SetupMenu : MonoBehaviour
         try
         {
             int result = Int32.Parse(seedInputField.text); // Int32 can hold up to 2,147,483,647 numbers
-            SettingsStatic.LoadedSettings.worldCoord = result;
+            SettingsStatic.LoadedSettings.seed = result;
         }
         catch (System.FormatException)
         {
-            SettingsStatic.LoadedSettings.worldCoord = 1; // default value
+            SettingsStatic.LoadedSettings.seed = 1; // default value
         }
         //CopyModelFiles(); // broken, could not resolve issue with loading from Settings.CustomModelsPath in LDrawConfigRuntime
         Play();
@@ -148,7 +148,7 @@ public class SetupMenu : MonoBehaviour
 
     public void CopyModelFiles() // Not currently implemented, was testing to see if could read files from world files instead of streamingAssets folder
     {
-        string savePath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.planetSeed + "-" + SettingsStatic.LoadedSettings.worldCoord + "/";
+        string savePath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.dimensionID + "-" + SettingsStatic.LoadedSettings.seed + "/";
 
         //copy all files from ldraw streamedAssets/ldraw/models folder to this folder
         if(!Settings.WebGL)
@@ -175,11 +175,11 @@ public class SetupMenu : MonoBehaviour
         try
         {
             int result = Int32.Parse(worldDropDown.options[worldDropDown.value].text); // Int32 can hold up to 2,147,483,647 numbers
-            SettingsStatic.LoadedSettings.worldCoord = result;
+            SettingsStatic.LoadedSettings.seed = result;
         }
         catch (System.FormatException)
         {
-            SettingsStatic.LoadedSettings.worldCoord = 1; // default value
+            SettingsStatic.LoadedSettings.seed = 1; // default value
         }
         SaveSettings();
     }

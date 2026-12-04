@@ -1,20 +1,21 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
-[System.Serializable]
+[Serializable]
 public class VoxelState
 {
     public byte id; // 1 byte = 2^8 (256) unique block IDs
-    [System.NonSerialized] private byte _light;
+    [NonSerialized] private byte _light;
     public float globalLightPercent = 0;
     public byte orientation; // 1 byte used to store block state into such as orientation
-    [System.NonSerialized] public bool hasStuds = false;
-    [System.NonSerialized] public float randFloat;
-    [System.NonSerialized] public static float studsThreshold = 0.90f;
-    [System.NonSerialized] public ChunkData chunkData;
-    [System.NonSerialized] public VoxelNeighbors neighbors;
-    [System.NonSerialized] public Vector3Int position;
+    [NonSerialized] public bool hasStuds = false;
+    [NonSerialized] public float randFloat;
+    [NonSerialized] public static float studsThreshold = 0.90f;
+    [NonSerialized] public ChunkData chunkData;
+    [NonSerialized] public VoxelNeighbors neighbors;
+    [NonSerialized] public Vector3Int position;
 
     //public byte light {
 

@@ -883,8 +883,9 @@ MonoBehaviour:
   toggleCamMode: 0
   inventoryUIMode: 0
   hasCraftingBoost: 0
-  hasJumpBoost: 0
-  hasGrabBlocks: 0
+  hasFlight: 0
+  hasFire: 0
+  slotsFilled: 0
   lookVelocity: 1
   lookSpeed: 0.1
   invertY: 0
@@ -930,6 +931,7 @@ MonoBehaviour:
   canMine: 0
   blockDamage: 0
   toolID: 0
+  toolIDRight: 0
   ldrawHexValues: 
   placedBrick: {fileID: 0}
   inputHandler: {fileID: 0}

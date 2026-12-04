@@ -1460,7 +1460,7 @@ MonoBehaviour:
   playerHUD: {fileID: 106192739479082698}
   optionsMenu: {fileID: 1391849460525943594}
   debugText: {fileID: 9216991064955783154}
-  PlanetSeedWorldCoordText: {fileID: 6092415649160539592}
+  SeedText: {fileID: 6092415649160539592}
   buttonSound: {fileID: 6193172391877120140}
   basicControlsText: {fileID: 6345523285659678912}
   brickControlsText: {fileID: 7689141250103445252}
@@ -7064,12 +7064,12 @@ GameObject:
   - component: {fileID: 2422887726827937494}
   - component: {fileID: 6092415649160539592}
   m_Layer: 5
-  m_Name: Planet Seed World Coord Text
+  m_Name: Seed Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4202922886743509570
 RectTransform:
   m_ObjectHideFlags: 0

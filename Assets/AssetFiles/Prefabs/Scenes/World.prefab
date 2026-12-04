@@ -53,9 +53,6 @@ MonoBehaviour:
     worldCoord: 1
     creativeMode: 0
     singleChunk: 0
-    distToStar: 0
-    system: 0
-    galaxy: 0
     blockIDsubsurface: 0
     blockIDcore: 0
     blockIDwater: 0
@@ -73,7 +70,6 @@ MonoBehaviour:
     blockIDBiome11: 0
     hasAtmosphere: 0
     isAlive: 1
-    biomes: 
     blockIDTreeTrunk: 0
     blockIDCacti: 0
     blockIDMushroomLargeCap: 0
@@ -122,26 +118,8 @@ MonoBehaviour:
   loadingText: {fileID: 0}
   loadingBackground: {fileID: 0}
   customNetworkManager: {fileID: 0}
-  planets:
-  - {fileID: 11400000, guid: b73d8e9e976e21b4687e3a312ddccda5, type: 2}
-  - {fileID: 11400000, guid: 4adf5206650f2a44abfcf9fe9f966d7b, type: 2}
-  - {fileID: 11400000, guid: 615afd6c849daee40aeec2f7e464ea48, type: 2}
+  dimensions:
   - {fileID: 11400000, guid: ce5bf94516745e140ae79c79c921957a, type: 2}
-  - {fileID: 11400000, guid: 6c5d25dc7de6ea04db8dc7de8f6c7f7b, type: 2}
-  - {fileID: 11400000, guid: 7e5e7c06c77aa8948af1d031607a9897, type: 2}
-  - {fileID: 11400000, guid: f7b28ecebbcb45840819387e106a7215, type: 2}
-  - {fileID: 11400000, guid: 8775edaf3cb1bce45a9f080bbd30c214, type: 2}
-  - {fileID: 11400000, guid: 4dc9f5e6a92fce84886fa172944ef08b, type: 2}
-  - {fileID: 11400000, guid: 45a8b6c081dfbc643912815cb6a1dc2c, type: 2}
-  - {fileID: 11400000, guid: a0f72f59f05688946b66eafe3b7cd359, type: 2}
-  - {fileID: 11400000, guid: edf657da258cae945bff8f59b8f92763, type: 2}
-  - {fileID: 11400000, guid: aed1a4e360421f4428af20289e905ef7, type: 2}
-  - {fileID: 11400000, guid: be975631a24f8a14a91ffebfc2ca44c9, type: 2}
-  - {fileID: 11400000, guid: c5d8e326c3689234eb0e5720a0123aa2, type: 2}
-  - {fileID: 11400000, guid: 53c3152d50ed6a748a893bd66c4d4587, type: 2}
-  - {fileID: 11400000, guid: 78f1d230b23b3914790b36f34a9de652, type: 2}
-  - {fileID: 11400000, guid: b161c0a8f46853b459c51464427d9546, type: 2}
-  - {fileID: 11400000, guid: df6d8a7035b9d6a4889ddb44eccd92fc, type: 2}
   biomes:
   - {fileID: 11400000, guid: ded51579f62eb3649b111ae5893355f7, type: 2}
   - {fileID: 11400000, guid: f877be86e53ede244bf49ee3ed657d1b, type: 2}
@@ -286,6 +264,8 @@ MonoBehaviour:
   chunkLoadSound: {fileID: 6273157275290195825}
   singleChunk: 0
   drawVBO: 0
+  activeChunks: []
+  chunksToUpdate: []
 --- !u!114 &3875847496752610500
 MonoBehaviour:
   m_ObjectHideFlags: 0

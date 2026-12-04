@@ -18,10 +18,10 @@ public class World : MonoBehaviour
 
     [Header("Public Referenced By Others")]
     // Procedural World Generation Values
-    [HideInInspector] public int planetNumber;
+    [HideInInspector] public int dimensionID;
     [HideInInspector] public int seed;
     [HideInInspector] public int worldSizeInChunks;
-    [HideInInspector] public bool isEarth;
+    [HideInInspector] public bool isOverworld;
     
     // Cached Perlin Noise Map Values (10 2D perlin noise, 1 3D perlin noise, minecraft 1.18 uses 3 2D (continentalness, erosion, weirdness) and 3 3D (temp/humid/caves))
     [HideInInspector] public float continentalness = 0; // continentalness, defines distance from ocean
@@ -52,14 +52,14 @@ public class World : MonoBehaviour
     [HideInInspector] public string debugTimer;
     [HideInInspector] public string chunkDrawTime;
     [HideInInspector] public string baseObString;
-    [HideInInspector] public List<Player> players = new List<Player>();
+    [HideInInspector][NonSerialized] public List<Player> players = new List<Player>();
     [HideInInspector] public List<GameObject> baseObPieces = new List<GameObject>();
     [HideInInspector] public Biome biome;
     [HideInInspector] public int biomeID;
     [HideInInspector] public GameObject baseOb;
-    [HideInInspector] public object ChunkUpdateThreadLock = new object();
-    [HideInInspector] public object ChunkLoadThreadLock = new object();
-    [HideInInspector] public object ChunkListThreadLock = new object();
+    [HideInInspector][NonSerialized] public object ChunkUpdateThreadLock = new object();
+    [HideInInspector][NonSerialized] public object ChunkLoadThreadLock = new object();
+    [HideInInspector][NonSerialized] public object ChunkListThreadLock = new object();
     [HideInInspector] public Material blockMaterial;
 
     [Range(0f, 1f)]
@@ -73,7 +73,7 @@ public class World : MonoBehaviour
     public GameObject loadingText;
     public GameObject loadingBackground;
     public CustomNetworkManager customNetworkManager;
-    public Planet[] planets;
+    public Dimension[] dimensions;
     public Biome[] biomes;
     public GameObject worldPlayer;
     public Material blockMaterialLit;
@@ -89,10 +89,10 @@ public class World : MonoBehaviour
     public bool drawVBO = false;
 
     // public chunk update lists, dictionaries, queues used by Chunk script
-    [HideInInspector] public Dictionary<ChunkCoord, Chunk> chunksDict = new Dictionary<ChunkCoord, Chunk>();
+    [HideInInspector][NonSerialized] public Dictionary<ChunkCoord, Chunk> chunksDict = new Dictionary<ChunkCoord, Chunk>();
     [HideInInspector] public List<ChunkCoord> activeChunks = new List<ChunkCoord>();
     [HideInInspector] public List<Chunk> chunksToUpdate = new List<Chunk>();
-    [HideInInspector] public Queue<Chunk> chunksToDraw = new Queue<Chunk>();
+    [HideInInspector][NonSerialized] public Queue<Chunk> chunksToDraw = new Queue<Chunk>();
     [HideInInspector] public static World Instance { get { return _instance; } }
 
     // PRIVATE VARIABLES
@@ -133,7 +133,7 @@ public class World : MonoBehaviour
 
     private Dictionary<Player, GameObject> playerGameObjects = new Dictionary<Player, GameObject>();
     private List<Player> playersCopy = new List<Player>();
-    public Queue<Queue<VoxelMod>> modifications = new Queue<Queue<VoxelMod>>();
+    [NonSerialized] public Queue<Queue<VoxelMod>> modifications = new Queue<Queue<VoxelMod>>();
     private Dictionary<Vector3, GameObject> objectDictionary = new Dictionary<Vector3, GameObject>();
 
     private Thread ChunkUpdateThread;
@@ -219,7 +219,7 @@ public class World : MonoBehaviour
         numberOfBiomes = biomes.Length;
         if (useBiomes)
             biomeScale = 0.05f; // smaller value = larger biomes
-        biomeOffset = SettingsStatic.LoadedSettings.worldCoord;
+        biomeOffset = SettingsStatic.LoadedSettings.seed;
 
         // lowest acceptable drawDistance is 1
         if (!Settings.WebGL && SettingsStatic.LoadedSettings.viewDistance < 1)
@@ -245,9 +245,9 @@ public class World : MonoBehaviour
             new Vector2(0.000f, seaLevelPercentChunk - 0.20f), // deep ocean
             new Vector2(0.100f, seaLevelPercentChunk - 0.18f), // deep ocean
             new Vector2(0.110f, seaLevelPercentChunk - 0.06f), // ocean
-            new Vector2(0.490f, seaLevelPercentChunk - 0.05f), // ocean
-            new Vector2(0.500f, seaLevelPercentChunk), // mainland height
-            new Vector2(0.599f, seaLevelPercentChunk + step * 4),
+            new Vector2(0.390f, seaLevelPercentChunk - 0.05f), // ocean
+            new Vector2(0.400f, seaLevelPercentChunk), // mainland height
+            new Vector2(0.499f, seaLevelPercentChunk + step * 4),
             new Vector2(0.800f, seaLevelPercentChunk + plateauElevationPercent), // plateau
             new Vector2(0.850f, seaLevelPercentChunk + plateauElevationPercent + step),
             new Vector2(1.000f, seaLevelPercentChunk - 0.50f), // valley
@@ -327,17 +327,17 @@ public class World : MonoBehaviour
 
         setSpawnPos = false;
         worldLoaded = false;
-        if (planetNumber == 3) // cache result for use in GetVoxel
-            isEarth = true;
+        if (dimensionID == 0) // cache result for use in GetVoxel
+            isOverworld = true;
         else
-            isEarth = false;
+            isOverworld = false;
 
         if(!Settings.WebGL)
         {
-            worldData = SaveSystem.LoadWorld(planetNumber, seed); // sets the worldData to the value determined by planetNumber and seed which are both set in the GameManger Script
+            worldData = SaveSystem.LoadWorldData(dimensionID, seed); // sets the worldData to the value determined by planetNumber and seed which are both set in the GameManger Script
             singleChunk = worldData.singleChunk;
         }
-        WorldDataOverrides(planetNumber);
+        WorldDataOverrides(dimensionID);
 
         if (Settings.Platform == 2 || Settings.WebGL)
             blockTypes[blockIDbase].voxelBoundObject = null;
@@ -357,7 +357,7 @@ public class World : MonoBehaviour
         Shader.SetGlobalFloat("minGlobalLightLevel", VoxelData.minLightLevel);
         Shader.SetGlobalFloat("maxGlobalLightLevel", VoxelData.maxLightLevel);
 
-        LoadWorld();
+        LoadWorldChunks();
 
         SetGlobalLightValue();
         SaveSystem.SaveWorldDataToFile(worldData, this);
@@ -439,40 +439,36 @@ public class World : MonoBehaviour
         int maxRandBlockID = 10;
         int minRandBlockIDFlora = 5;
         int numberOfHardcodedPlanets = 18;
-
-        worldData.system = GetSystem(planetNumber);
-        worldData.distToStar = GetDistToStar(planetNumber);
-        worldData.galaxy = GetGalaxy(planetNumber);
-        int distToStar = worldData.distToStar;
+        int distToStar = GetDistToStar(planetNumber);
 
         if (planetNumber <= numberOfHardcodedPlanets) // 8 planets + 9 solid colored planets
         {
-            Planet planet = planets[planetNumber];
+            Dimension dimension = dimensions[planetNumber];
 
-            worldData.blockIDsubsurface = planet.blockIDsubsurface;
-            worldData.blockIDcore = planet.blockIDcore;
-            worldData.blockIDwater = planet.blockIDwater;
-            worldData.blockIDBiome00 = planet.blockIDBiome00;
-            worldData.blockIDBiome01 = planet.blockIDBiome01;
-            worldData.blockIDBiome02 = planet.blockIDBiome02;
-            worldData.blockIDBiome03 = planet.blockIDBiome03;
-            worldData.blockIDBiome04 = planet.blockIDBiome04;
-            worldData.blockIDBiome05 = planet.blockIDBiome05;
-            worldData.blockIDBiome06 = planet.blockIDBiome06;
-            worldData.blockIDBiome07 = planet.blockIDBiome07;
-            worldData.blockIDBiome08 = planet.blockIDBiome08;
-            worldData.hasAtmosphere = planet.hasAtmosphere;
-            worldData.isAlive = planet.isAlive; // controls if the world is hospitable to flora
-            worldData.biomes = planet.biomes; // controls which biomes the world has
-            worldData.blockIDTreeTrunk = planet.blockIDTreeTrunk;
-            worldData.blockIDCacti = planet.blockIDCacti;
-            worldData.blockIDMushroomLargeCap = planet.blockIDMushroomLargeCap;
-            worldData.blockIDMushroomLargeStem = planet.blockIDMushroomLargeStem;
-            worldData.blockIDMonolith = planet.blockIDMonolith;
-            worldData.blockIDEvergreenTrunk = planet.blockIDEvergreenTrunk;
-            worldData.blockIDHoneyComb = planet.blockIDHoneyComb;
-            worldData.blockIDHugeTreeTrunk = planet.blockIDHugeTreeTrunk;
-            worldData.blockIDColumn = planet.blockIDColumn;
+            worldData.blockIDsubsurface = dimension.blockIDsubsurface;
+            worldData.blockIDcore = dimension.blockIDcore;
+            worldData.blockIDwater = dimension.blockIDwater;
+            worldData.blockIDBiome00 = dimension.blockIDBiome00;
+            worldData.blockIDBiome01 = dimension.blockIDBiome01;
+            worldData.blockIDBiome02 = dimension.blockIDBiome02;
+            worldData.blockIDBiome03 = dimension.blockIDBiome03;
+            worldData.blockIDBiome04 = dimension.blockIDBiome04;
+            worldData.blockIDBiome05 = dimension.blockIDBiome05;
+            worldData.blockIDBiome06 = dimension.blockIDBiome06;
+            worldData.blockIDBiome07 = dimension.blockIDBiome07;
+            worldData.blockIDBiome08 = dimension.blockIDBiome08;
+            worldData.hasAtmosphere = dimension.hasAtmosphere;
+            worldData.isAlive = dimension.isAlive; // controls if the world is hospitable to flora
+            //worldData.biomes = planet.biomes; // controls which biomes the world has
+            worldData.blockIDTreeTrunk = dimension.blockIDTreeTrunk;
+            worldData.blockIDCacti = dimension.blockIDCacti;
+            worldData.blockIDMushroomLargeCap = dimension.blockIDMushroomLargeCap;
+            worldData.blockIDMushroomLargeStem = dimension.blockIDMushroomLargeStem;
+            worldData.blockIDMonolith = dimension.blockIDMonolith;
+            worldData.blockIDEvergreenTrunk = dimension.blockIDEvergreenTrunk;
+            worldData.blockIDHoneyComb = dimension.blockIDHoneyComb;
+            worldData.blockIDHugeTreeTrunk = dimension.blockIDHugeTreeTrunk;
+            worldData.blockIDColumn = dimension.blockIDColumn;
         }
         if (planetNumber > numberOfHardcodedPlanets) // random colored planets based on proximity to star
         {
@@ -505,7 +501,7 @@ public class World : MonoBehaviour
             worldData.blockIDBiome06 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.blockIDBiome07 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.blockIDBiome08 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            if (worldData.distToStar < 2 || worldData.distToStar > 5) // if distToStar is too close or far (too hot/cold)
+            if (distToStar < 2 || distToStar > 5) // if distToStar is too close or far (too hot/cold)
             {
                 worldData.hasAtmosphere = false; // world has no atmosphere
                 worldData.isAlive = false; // world inhospitable to flora
@@ -515,7 +511,7 @@ public class World : MonoBehaviour
                 worldData.hasAtmosphere = true; // world has atmosphere
                 worldData.isAlive = true; // world is hospitable to flora
             }
-            worldData.biomes = new int[] {0, 1, 2, 3, 4, 5, 6}; // controls which biomes the world has
+            //worldData.biomes = new int[] {0, 1, 2, 3, 4, 5, 6}; // controls which biomes the world has
             worldData.blockIDTreeTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
             worldData.blockIDCacti = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
             worldData.blockIDMushroomLargeCap = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
@@ -538,7 +534,7 @@ public class World : MonoBehaviour
         biomes[8].surfaceBlock = worldData.blockIDBiome08;
     }
 
-    public void LoadWorld()
+    public void LoadWorldChunks()
     {
         // loadDistance must always be greater than viewDistance, the larger the multiplier, the less frequent load times but takes time to pre-compute
         if (!Settings.WebGL && worldSizeInChunks < 100)
@@ -1098,15 +1094,15 @@ public class World : MonoBehaviour
         if (yGlobalPos > terrainHeight && yGlobalPos < VoxelData.ChunkHeight)
         {
             voxelValue = 0; // air above terrain
-            bool inBox = false;
 
-            if (yGlobalPos == VoxelData.ChunkHeight - 5)
-            {
-                if (globalPos.x == defaultSpawnPosition.x - 8 && globalPos.z == defaultSpawnPosition.z - 8) // fill entire first chunk
-                    modifications.Enqueue(Structure.GenerateSurfaceOb(24, globalPos, 1, 4, 1, 15, fertility, isEarth, 4)); // test area
-                if (globalPos.x > 0 && globalPos.x < 16 && globalPos.z > 0 && globalPos.z < 16)
-                    inBox = true;
-            }
+            //bool inBox = false;
+            //if (yGlobalPos == VoxelData.ChunkHeight - 5)
+            //{
+            //    if (globalPos.x == defaultSpawnPosition.x - 8 && globalPos.z == defaultSpawnPosition.z - 8) // fill entire first chunk
+            //        modifications.Enqueue(Structure.GenerateSurfaceOb(24, globalPos, 1, 4, 1, 15, fertility, isEarth, 4)); // test area
+            //    if (globalPos.x > 0 && globalPos.x < 16 && globalPos.z > 0 && globalPos.z < 16)
+            //        inBox = true;
+            //}
 
             //// Attempt to calculate all air blocks as voxelValue 0 since there are a lot of these and we want to return these quickly
             /* CLOUD PASS */
@@ -1116,7 +1112,7 @@ public class World : MonoBehaviour
             else
                 cloudHeightPercent = 0.90f;
 
-            if (!inBox && biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 4) // determines cloud altitude
+            if (biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 4) // && !inBox) // determines cloud altitude
             {
                 //if (temperature < 0.75f && humidity > 0.25f && percolation > 0.5f) // low temp and high humidity ensure clouds only form in certain biomes, percolation creates scattered shape
                 //if (percolation > 0.5f && yGlobalPos == VoxelData.ChunkHeight - 2)
@@ -1322,7 +1318,7 @@ public class World : MonoBehaviour
                 if (biome.undergroundStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
                 {
                     modifications.Enqueue(Structure.GenerateSurfaceOb(biome.undergroundStructures[i].floraIndex, globalPos, biome.undergroundStructures[i].minHeight, +
-                                        biome.undergroundStructures[i].maxHeight, biome.undergroundStructures[i].minRadius, biome.undergroundStructures[i].maxRadius, fertility, isEarth, biome.undergroundStructures[i].blockID));
+                                        biome.undergroundStructures[i].maxHeight, biome.undergroundStructures[i].minRadius, biome.undergroundStructures[i].maxRadius, fertility, isOverworld, biome.undergroundStructures[i].blockID));
                 }
             }
         }
@@ -1334,7 +1330,7 @@ public class World : MonoBehaviour
                 if (biome.undergroundStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
                 {
                     modifications.Enqueue(Structure.GenerateSurfaceOb(biome.undergroundStructures[i].floraIndex, globalPos, biome.undergroundStructures[i].minHeight, +
-                                        biome.undergroundStructures[i].maxHeight, biome.undergroundStructures[i].minRadius, biome.undergroundStructures[i].maxRadius, fertility, isEarth, biome.undergroundStructures[i].blockID));
+                                        biome.undergroundStructures[i].maxHeight, biome.undergroundStructures[i].minRadius, biome.undergroundStructures[i].maxRadius, fertility, isOverworld, biome.undergroundStructures[i].blockID));
                 }
             }
         }
@@ -1346,7 +1342,7 @@ public class World : MonoBehaviour
                 if (biome.undergroundStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
                 {
                     modifications.Enqueue(Structure.GenerateSurfaceOb(biome.undergroundStructures[i].floraIndex, globalPos, biome.undergroundStructures[i].minHeight, +
-                                        biome.undergroundStructures[i].maxHeight, biome.undergroundStructures[i].minRadius, biome.undergroundStructures[i].maxRadius, fertility, isEarth, biome.undergroundStructures[i].blockID));
+                                        biome.undergroundStructures[i].maxHeight, biome.undergroundStructures[i].minRadius, biome.undergroundStructures[i].maxRadius, fertility, isOverworld, biome.undergroundStructures[i].blockID));
                 }
             }
         }
@@ -1363,7 +1359,7 @@ public class World : MonoBehaviour
                     if (Noise.Get2DPerlin(xzCoords, biome.underwaterStructures[i].placementOffset, biome.underwaterStructures[i].floraPlacementScale) > biome.underwaterStructures[i].floraPlacementThreshold)
                     {
                         modifications.Enqueue(Structure.GenerateSurfaceOb(biome.underwaterStructures[i].floraIndex, globalPos, biome.underwaterStructures[i].minHeight, +
-                            biome.underwaterStructures[i].maxHeight, biome.underwaterStructures[i].minRadius, biome.underwaterStructures[i].maxRadius, fertility, isEarth, biome.underwaterStructures[i].blockID));
+                            biome.underwaterStructures[i].maxHeight, biome.underwaterStructures[i].minRadius, biome.underwaterStructures[i].maxRadius, fertility, isOverworld, biome.underwaterStructures[i].blockID));
                     }
                 }
             }
@@ -1381,7 +1377,7 @@ public class World : MonoBehaviour
                     if (Noise.Get2DPerlin(xzCoords, biome.smallFlora[i].placementOffset, biome.smallFlora[i].floraPlacementScale) > biome.smallFlora[i].floraPlacementThreshold)
                     {
                         modifications.Enqueue(Structure.GenerateSurfaceOb(biome.smallFlora[i].floraIndex, globalPos, biome.smallFlora[i].minHeight, +
-                            biome.smallFlora[i].maxHeight, biome.smallFlora[i].minRadius, biome.smallFlora[i].maxRadius, fertility, isEarth, biome.smallFlora[i].blockID));
+                            biome.smallFlora[i].maxHeight, biome.smallFlora[i].minRadius, biome.smallFlora[i].maxRadius, fertility, isOverworld, biome.smallFlora[i].blockID));
                     }
                 }
             }
@@ -1402,7 +1398,7 @@ public class World : MonoBehaviour
                     if (Noise.Get2DPerlin(xzCoords, biome.largeFlora[i].placementOffset, biome.largeFlora[i].floraPlacementScale) > biome.largeFlora[i].floraPlacementThreshold)
                     {
                         modifications.Enqueue(Structure.GenerateSurfaceOb(biome.largeFlora[i].floraIndex, globalPos, minHeight, +
-                            maxHeight, biome.largeFlora[i].minRadius, biome.largeFlora[i].maxRadius, fertility, isEarth, biome.largeFlora[i].blockID));
+                            maxHeight, biome.largeFlora[i].minRadius, biome.largeFlora[i].maxRadius, fertility, isOverworld, biome.largeFlora[i].blockID));
                     }
                 }
             }
@@ -1417,7 +1413,7 @@ public class World : MonoBehaviour
 
         if (Settings.Platform != 2 && globalPos.y == baseTerrainHeight && globalPos.x == Mathf.FloorToInt(worldSizeInChunks * VoxelData.ChunkWidth / 2 + VoxelData.ChunkWidth / 2) && globalPos.z == Mathf.FloorToInt(worldSizeInChunks * VoxelData.ChunkWidth / 2 + VoxelData.ChunkWidth / 2))
         {
-            modifications.Enqueue(Structure.GenerateSurfaceOb(0, globalPos, 0, 0, 0, 0, 0, isEarth, 0)); // make base at center of first chunk at terrain height
+            modifications.Enqueue(Structure.GenerateSurfaceOb(0, globalPos, 0, 0, 0, 0, 0, isOverworld, 0)); // make base at center of first chunk at terrain height
             return true;
         }
         else
@@ -1882,6 +1878,7 @@ public class World : MonoBehaviour
         s_PreparePerfMarker.End();
     }
 }
+
 
 public class VoxelMod
 {

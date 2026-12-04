@@ -94,6 +94,7 @@ public class UIItemSlot : MonoBehaviour
     }
 }
 
+[Serializable]
 public class ItemSlot
 {
     public ItemStack stack = null;

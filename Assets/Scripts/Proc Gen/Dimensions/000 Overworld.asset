@@ -10,11 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 310320405d39bd747a911d1afc7cdf50, type: 3}
-  m_Name: 003 Earth
+  m_Name: 000 Overworld
   m_EditorClassIdentifier: 
-  distToStar: 3
-  planetName: Earth
-  material: {fileID: 2100000, guid: 3c96c96a7f92bff4782fee36e0e988cd, type: 2}
+  planetName: Overworld
   blockIDsubsurface: 3
   blockIDcore: 5
   blockIDwater: 37
@@ -29,7 +27,6 @@ MonoBehaviour:
   blockIDBiome08: 2
   hasAtmosphere: 1
   isAlive: 1
-  biomes: 000000000100000002000000030000000400000005000000060000000700000008000000
   blockIDTreeLeavesWinter: 0
   blockIDTreeLeavesSpring: 0
   blockIDTreeLeavesSummer: 0

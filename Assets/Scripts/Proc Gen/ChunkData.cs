@@ -84,7 +84,7 @@ public class ChunkData
     [System.NonSerialized] public Chunk chunk;
 
     [HideInInspector]
-    public VoxelState[,,] map = new VoxelState[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
+    [NonSerialized] public VoxelState[,,] map = new VoxelState[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
 
     public VoxelState state;
 

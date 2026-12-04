@@ -1,3 +1,6 @@
+using System;
+
+[Serializable]
 public class ItemStack
 {
     public byte id;

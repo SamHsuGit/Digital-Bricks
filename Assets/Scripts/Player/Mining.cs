@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using Mirror;
+using System;
 
 public class Mining : NetworkBehaviour
 {
@@ -20,7 +21,7 @@ public class Mining : NetworkBehaviour
     InputHandler inputHandler;
     Controller controller;
     CanvasGroup backgroundMaskCanvasGroup;
-    public RaycastHit hit;
+    [NonSerialized] public RaycastHit hit;
 
     private Vector3 sphereCastStart;
     private Image image;

@@ -25,7 +25,7 @@ public class GameMenu : MonoBehaviour
     public GameObject playerHUD;
     public GameObject optionsMenu;
     public GameObject debugText;
-    public TextMeshProUGUI PlanetSeedWorldCoordText;
+    public TextMeshProUGUI SeedText;
     public AudioSource buttonSound;
     public GameObject basicControlsText;
     public GameObject brickControlsText;
@@ -181,7 +181,7 @@ public class GameMenu : MonoBehaviour
         optionsMenuCanvasGroup.alpha = 1;
         optionsMenuCanvasGroup.interactable = true;
 
-        PlanetSeedWorldCoordText.text = "Seed: " + SettingsStatic.LoadedSettings.worldCoord;
+        SeedText.text = "Seed: " + SettingsStatic.LoadedSettings.seed;
 
         controller.RequestSaveWorld();
     }

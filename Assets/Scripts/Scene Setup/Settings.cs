@@ -20,8 +20,8 @@ public static class SettingsStatic
         Settings settings = new Settings();
 
         // world gen values needed to be saved between scenes
-        settings.planetSeed = 3;
-        settings.worldCoord = 3478;
+        settings.dimensionID = 0;
+        settings.seed = 3478;
 
         // dev tools (not configured in UI)
         settings.developerMode = false;
@@ -77,10 +77,11 @@ public class Settings
     private static bool _networkPlay = false;
     private static string _appPath;
     private static string _customModelsPath;
+    private static int _dimensionIDDefault = 0;
 
     // world gen values needed to be saved between scenes
-    public int planetSeed; // can be 0 to 2,147,483,647 inclusively
-    public int worldCoord; // can be 0 to 2,147,483,647 inclusively
+    public int dimensionID; // can be 0 to 2,147,483,647 inclusively
+    public int seed; // can be 0 to 2,147,483,647 inclusively
 
     // dev tools (not configured in UI)
     public bool developerMode;
@@ -111,6 +112,12 @@ public class Settings
     public int currentBrickIndex;
     public int currentBrickRotation;
     public bool showControls;
+
+    public static int dimensionIDDefault
+    {
+        get { return _dimensionIDDefault; }
+        set { _dimensionIDDefault = value; }
+    }
 
     public static bool WorldLoaded
     {

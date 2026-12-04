@@ -1,12 +1,10 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Planet", menuName = "ProcGen/Planet")]
-public class Planet : ScriptableObject
+public class Dimension : ScriptableObject
 {
     [Header("Planet Attributes")]
-    public int distToStar;
     public string planetName;
-    public Material material;
     [Header("Surface Attributes")]
     public byte blockIDsubsurface;
     public byte blockIDcore;
@@ -23,7 +21,6 @@ public class Planet : ScriptableObject
     [Header("Flora Attributes")]
     public bool hasAtmosphere;
     public bool isAlive; // controls if the world is hospitable to flora
-    public int[] biomes; // controls which biomes the world has
     public byte blockIDTreeLeavesWinter;
     public byte blockIDTreeLeavesSpring;
     public byte blockIDTreeLeavesSummer;

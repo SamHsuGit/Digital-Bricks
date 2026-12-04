@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using LDraw;
+using System;
 
 public class LDrawImportRuntime : MonoBehaviour
 {
@@ -16,7 +17,7 @@ public class LDrawImportRuntime : MonoBehaviour
     public GameObject projectileOb;
     public PhysicsMaterial physicMaterial;
     public Mesh[] _meshArray;
-    public Dictionary<string, Mesh> _Meshes = new Dictionary<string, Mesh>();
+    [SerializeField]public Dictionary<string, Mesh> _Meshes = new Dictionary<string, Mesh>();
 
     public int baseObSizeX;
     public int baseObSizeZ;

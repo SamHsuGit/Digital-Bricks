@@ -5,13 +5,10 @@ using UnityEngine;
 [System.Serializable]
 public class WorldData
 {
-    public int planetSeed;
-    public int worldCoord;
+    public int dimensionID;
+    public int seed;
     public bool creativeMode;
     public bool singleChunk;
-    public int distToStar;
-    public int system;
-    public int galaxy;
     public byte blockIDsubsurface;
     public byte blockIDcore;
     public byte blockIDwater;
@@ -29,7 +26,7 @@ public class WorldData
     public byte blockIDBiome11;
     public bool hasAtmosphere;
     public bool isAlive; // controls if the world is hospitable to flora
-    public int[] biomes;
+    //public int[] biomes;
     public byte blockIDTreeTrunk;
     public byte blockIDCacti;
     public byte blockIDMushroomLargeCap;
@@ -39,10 +36,8 @@ public class WorldData
     public byte blockIDHoneyComb;
     public byte blockIDHugeTreeTrunk;
     public byte blockIDColumn;
-
     [System.NonSerialized]
     public Dictionary<Vector2Int, ChunkData> chunks = new Dictionary<Vector2Int, ChunkData>();
-
     [System.NonSerialized]
     public List<ChunkData> modifiedChunks = new List<ChunkData>();
 
@@ -54,24 +49,24 @@ public class WorldData
         }
     }
 
-    public WorldData (int _planetSeed, int _worldCoord)
+    public WorldData (int _dimensionID, int _seed)
     {
-        planetSeed = _planetSeed;
-        worldCoord = _worldCoord;
+        dimensionID = _dimensionID;
+        seed = _seed;
     }
 
     public WorldData()
     {
         // default constructor for deserialization
 
-        planetSeed = 3;
-        worldCoord = 1;
+        dimensionID = 1;
+        seed = 1;
     }
 
     public WorldData(WorldData wD)
     {
-        planetSeed = wD.planetSeed;
-        worldCoord = wD.worldCoord;
+        dimensionID = wD.dimensionID;
+        seed = wD.seed;
     }
 
     public ChunkData RequestChunk (Vector2Int coord, bool create)
@@ -101,15 +96,14 @@ public class WorldData
         // assumes chunks.ContainsKey(coord) = false
 
         // attempt to load the chunk from memory (checks if file exists)
-        ChunkData chunk = SaveSystem.LoadChunkFromFile(planetSeed, worldCoord, coord); // can be very slow if loading lots of chunks from memory
+        ChunkData chunk = SaveSystem.LoadChunkFromFile(dimensionID, seed, coord); // can be very slow if loading lots of chunks from memory
         if (chunk != null)
         {
             chunks.Add(coord, chunk);
             return;
         }
-        else
+        else // generate new chunk data using the World.GetVoxel algorithm
         {
-            // generate new chunk data using the World.GetVoxel algorithm
             chunks.Add(coord, new ChunkData(coord));
             chunks[coord].Populate();
         }

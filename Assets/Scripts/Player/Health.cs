@@ -8,8 +8,8 @@ public class Health : NetworkBehaviour
 
     public int minPieces = 1; // chars must have at least 1 piece
     public int maxPieces = 500; // limited based on performance of min pc spec model load time
-    private int minBaseMoveSpeed = 5; // min speed
-    private int maxBaseMoveSpeed = 100; // max speed
+    //private int minBaseMoveSpeed = 5; // min speed
+    //private int maxBaseMoveSpeed = 100; // max speed
     public int jumpHungerThreshold = 160; // Minecraft jumpHungerThreshold = 40
     public int blockHungerThreshold = 320; // Minecraft blockHungerThreshold = 320
     [SyncVar(hook = nameof(UpdateHP))] public int hp; // uses hp SyncVar hook to syncronize # pieces an object has across all online players when hp value changes

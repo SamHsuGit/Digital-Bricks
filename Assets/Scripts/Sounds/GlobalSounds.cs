@@ -17,7 +17,7 @@ public class GlobalSounds : MonoBehaviour
     {
         lighting = globalLighting.GetComponent<Lighting>();
 
-        if (gameManager.worldCoord == 3)
+        if (gameManager.dimensionID == 1)
         {
             if (lighting.timeOfDay >= 6 && lighting.timeOfDay <= 18)
             {
@@ -40,7 +40,7 @@ public class GlobalSounds : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (gameManager.webGL || SettingsStatic.LoadedSettings.worldCoord == 3)
+        if (gameManager.webGL || SettingsStatic.LoadedSettings.dimensionID == 1)
         {
             previousDayTime = dayTime;
 
