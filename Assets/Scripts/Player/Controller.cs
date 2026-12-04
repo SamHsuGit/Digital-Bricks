@@ -64,8 +64,9 @@ public class Controller : NetworkBehaviour
     public bool toggleCamMode = false;
     public int inventoryUIMode = 0;
     public bool hasCraftingBoost = false;
-    public bool hasJumpBoost = false;
-    public bool hasGrabBlocks = false;
+    public bool hasFlight = false;
+    public bool hasFire = false;
+    public int slotsFilled;
 
     public float lookVelocity = 0.1f;
     public float lookSpeed = 0.1f;
@@ -116,6 +117,7 @@ public class Controller : NetworkBehaviour
     public bool canMine = false;
     public int blockDamage = 0;
     public int toolID = 0;
+    public int toolIDRight = 0;
 
     private int[] toolMultiplier = new int[] // defines the mining speed of a given toolID
     {
@@ -1097,7 +1099,9 @@ public class Controller : NetworkBehaviour
 
     void CheckInventorySlotsForUpgrades()
     {
-        int slotsFilled = 0;
+        ResetUpgrades();
+
+        slotsFilled = 0;
         for (int i = 0; i < inventorySlots.Length; i++) // create inventory linked item slots
         {
             if (!inventorySlots[i].itemSlot.HasItem)
@@ -1105,27 +1109,49 @@ public class Controller : NetworkBehaviour
 
             slotsFilled++;
 
-            switch(inventorySlots[i].itemSlot.stack.id)
-            {
-                case 61: // green pickaxe
-                    {
-                        hasCraftingBoost = true;
-                        break;
-                    }
-                case 62: // blue pickaxe
-                    {
-                        hasJumpBoost = true;
-                        break;
-                    }
-                //case 11:
-                //    {
-                //        hasGrabBlocks = true;
-                //        break;
-                //    }
-            }
+            GiveUpgradeIfMatched(inventorySlots[i].itemSlot.stack.id);
+        }
+        for(int i = 0; i < toolbar.slots.Length; i++)
+        {
+            if (!toolbar.slots[i].itemSlot.HasItem)
+                continue;
+
+            slotsFilled++;
+
+            GiveUpgradeIfMatched(toolbar.slots[i].itemSlot.stack.id);
         }
 
-        voxelCollider.walkSpeed = voxelCollider.defaultWalkSpeed * slotsFilled / inventorySlots.Length; // walk speed is set as percentage of total slots filled
+        //outputs 5 every time for some reason
+        voxelCollider.walkSpeed = voxelCollider.defaultWalkSpeed * (1 - (slotsFilled / (inventorySlots.Length + toolbar.slots.Length))); // walk speed is set as percentage of total slots filled
+    }
+
+    void GiveUpgradeIfMatched(int _blockID)
+    {
+        switch (_blockID)
+        {
+            case 61: // dark green pickaxe (replace with item)
+                {
+                    hasCraftingBoost = true;
+                    break;
+                }
+            case 62: // blue pickaxe (replace with item)
+                {
+                    hasFlight = true;
+                    break;
+                }
+            case 63: // orange pickaxe (replace with item)
+                {
+                    hasFire = true;
+                    break;
+                }
+        }
+    }
+
+    void ResetUpgrades()
+    {
+        hasCraftingBoost = false;
+        hasFlight = false;
+        hasFire = false;
     }
 
     void CheckWorldInteract()
@@ -1185,7 +1211,8 @@ public class Controller : NetworkBehaviour
 
     public void SpawnProjectile()
     {
-        CmdSpawnObject(2, 0, holdPos.transform.position);
+        if(hasFire)
+            CmdSpawnObject(2, 0, holdPos.transform.position);
     }
 
     void SetTPSDist()
@@ -1545,7 +1572,14 @@ public class Controller : NetworkBehaviour
                     if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
                     {
                         PlayerRemoveVoxel(0);
-                        SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                        if(toolID == 6) // blue pickaxe is fortune and doubles the drops
+                        {
+                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                        }
+                        else
+                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+
                     }
                     else if (toolID == 8) // red crystal
                     {

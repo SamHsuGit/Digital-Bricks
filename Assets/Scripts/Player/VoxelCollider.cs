@@ -2,8 +2,8 @@
 
 public class VoxelCollider : MonoBehaviour
 {
-    [HideInInspector] public float walkSpeed = 5;
-    [HideInInspector] public float defaultWalkSpeed = 5;
+    public float walkSpeed = 5;
+    public float defaultWalkSpeed = 5;
     [HideInInspector] public float baseSprintSpeed;
     public float baseJumpForce = 15f;
     public bool isMoving = false;
@@ -48,7 +48,6 @@ public class VoxelCollider : MonoBehaviour
     void Start()
     {
         defaultWalkSpeed = walkSpeed;
-        baseSprintSpeed = 2 * walkSpeed;
 
         waterBlockID = World.Instance.worldData.blockIDwater;
         roadBlockID = World.Instance.worldData.blockIDsubsurface;
@@ -122,8 +121,8 @@ public class VoxelCollider : MonoBehaviour
             if (isGrounded || (isPlayer && controller.isGrounded) || PlayerIsTouchingBlockID(waterBlockID))
                 currentJumps = 0;
 
-            //can jump off sides of objects
-            if (controller.hasJumpBoost && isPlayer && (front || back || left || right))
+            //sets unlimited jumps for jumpboost
+            if (controller.hasFlight && isPlayer)// && (front || back || left || right))
                 currentJumps = 0;
 
             // apply jump force
@@ -150,11 +149,12 @@ public class VoxelCollider : MonoBehaviour
         else
             roadFactor = 1;
 
-        if (SettingsStatic.LoadedSettings.developerMode)
-            baseSprintSpeed = walkSpeed * 4; // faster speed for developer mode
+        //if (SettingsStatic.LoadedSettings.developerMode)
+        //    baseSprintSpeed = walkSpeed * 4; // faster speed for developer mode
 
         // if we're sprinting, use the sprint multiplier
-        if(!Settings.WebGL && SettingsStatic.LoadedSettings.developerMode)
+        baseSprintSpeed = 2 * walkSpeed; // recalculate sprint speed
+        if (!Settings.WebGL && SettingsStatic.LoadedSettings.developerMode) // only for developer mode?
             velocityPlayer = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * baseSprintSpeed * 0.1f;
         else if (isSprinting)
             velocityPlayer = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * baseSprintSpeed * roadFactor;
