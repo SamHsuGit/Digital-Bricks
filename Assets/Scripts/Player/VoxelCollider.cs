@@ -2,8 +2,8 @@
 
 public class VoxelCollider : MonoBehaviour
 {
-    public float walkSpeed = 5;
-    public float defaultWalkSpeed = 5;
+    public float walkSpeed = 7;
+    public float maxWalkSpeed = 7;
     [HideInInspector] public float baseSprintSpeed;
     public float baseJumpForce = 15f;
     public bool isMoving = false;
@@ -47,7 +47,7 @@ public class VoxelCollider : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        defaultWalkSpeed = walkSpeed;
+        maxWalkSpeed = walkSpeed;
 
         waterBlockID = World.Instance.worldData.blockIDwater;
         roadBlockID = World.Instance.worldData.blockIDsubsurface;
@@ -149,8 +149,8 @@ public class VoxelCollider : MonoBehaviour
         else
             roadFactor = 1;
 
-        //if (SettingsStatic.LoadedSettings.developerMode)
-        //    baseSprintSpeed = walkSpeed * 4; // faster speed for developer mode
+        if (SettingsStatic.LoadedSettings.developerMode)
+            baseSprintSpeed = walkSpeed * 4; // faster speed for developer mode
 
         // if we're sprinting, use the sprint multiplier
         baseSprintSpeed = 2 * walkSpeed; // recalculate sprint speed

@@ -66,7 +66,10 @@ public class Controller : NetworkBehaviour
     public int inventoryUIMode = 0;
     public bool hasCraftingBoost = false;
     public bool hasFlight = false;
+    public bool hasSpeedBoost = false;
+    public bool hasJumpBoost = false;
     public bool hasFire = false;
+    public bool hasGrabEnabled = false;
     public int slotsFilled;
 
     public float lookVelocity = 0.1f;
@@ -119,6 +122,16 @@ public class Controller : NetworkBehaviour
     public int blockDamage = 0;
     public int toolID = 0;
     public int toolIDRight = 0;
+
+    private int[] ores = new int[]
+    {
+        16,
+        19,
+        23,
+        25,
+        27,
+        29,
+    };
 
     private int[] toolMultiplier = new int[] // defines the mining speed of a given toolID
     {
@@ -1126,8 +1139,9 @@ public class Controller : NetworkBehaviour
             GiveUpgradeIfMatched(toolbar.slots[i].itemSlot.stack.id);
         }
 
-        //outputs 5 every time for some reason
-        voxelCollider.walkSpeed = voxelCollider.defaultWalkSpeed * (1 - (slotsFilled / (inventorySlots.Length + toolbar.slots.Length))); // walk speed is set as percentage of total slots filled
+        float percent = (1.0f - ((float)slotsFilled / (inventorySlots.Length + toolbar.slots.Length)) * 0.5f); // 0.5f factor reduces impact of encumberment
+        //Debug.Log(percent + " = " + slotsFilled + " slotsFilled / 36");
+        voxelCollider.walkSpeed = voxelCollider.maxWalkSpeed * percent; // walk speed is set as percentage of total slots filled
     }
 
     void GiveUpgradeIfMatched(int _blockID)
@@ -1577,10 +1591,23 @@ public class Controller : NetworkBehaviour
                     if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
                     {
                         PlayerRemoveVoxel(0);
-                        if(toolID == 6) // blue pickaxe is fortune and doubles the drops
+
+                        if(toolID == 6) // blue pickaxe
                         {
-                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                            bool blockIDisOre = false;
+                            for (int i = 0; i < ores.Length; i++)
+                            {
+                                if (blockID == ores[i]) // check if block is ore
+                                    blockIDisOre = true;
+                            }
+                            if (blockIDisOre) // if so, triple drop output
+                            {
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                            }
+                            else
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
                         }
                         else
                             SpawnVoxelRbFromWorld(position, blockID); // drop voxel item

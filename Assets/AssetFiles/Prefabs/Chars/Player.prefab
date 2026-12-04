@@ -884,7 +884,10 @@ MonoBehaviour:
   inventoryUIMode: 0
   hasCraftingBoost: 0
   hasFlight: 0
+  hasSpeedBoost: 0
+  hasJumpBoost: 0
   hasFire: 0
+  hasGrabEnabled: 0
   slotsFilled: 0
   lookVelocity: 1
   lookSpeed: 0.1
@@ -1050,8 +1053,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8eec174fdbab234c947e7a2280a2e5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  walkSpeed: 5
-  defaultWalkSpeed: 5
+  walkSpeed: 7
+  maxWalkSpeed: 7
   baseSprintSpeed: 10
   baseJumpForce: 12
   isMoving: 0
