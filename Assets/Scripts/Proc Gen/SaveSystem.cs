@@ -5,6 +5,7 @@ using System.Runtime.Serialization.Formatters.Binary;
 using System.Threading;
 using System;
 using System.Text.Json;
+using System.Diagnostics;
 
 public static class SaveSystem
 {
@@ -23,15 +24,16 @@ public static class SaveSystem
         if (SettingsStatic.LoadedSettings.developerMode)
             worldData.creativeMode = false; // if the world is saved in creative mode, the world is marked as non-survival forever after
 
-        BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
-        FileStream stream = new FileStream(savePath + worldData.seed + "-" + worldData.dimensionID + ".worldData", FileMode.Create);
-        formatter.Serialize(stream, worldData);
-        stream.Close();
+        // BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+        // FileStream stream = new FileStream(savePath + worldData.seed + "-" + worldData.dimensionID + ".worldData", FileMode.Create);
+        // formatter.Serialize(stream, worldData);
+        // stream.Close();
 
-        //string fileName = savePath + worldData.seed + "-" + worldData.dimensionID + ".worldData";
-        //string jsonString = JsonSerializer.Serialize(worldData);
-        //File.WriteAllText(fileName, jsonString);
-        //Debug.Log("saved: " + jsonString);
+        string fileName = savePath + worldData.seed + "-" + worldData.dimensionID + ".worldData";
+        string jsonString = EncodeWorldDataString(worldData);
+        jsonString = JsonSerializer.Serialize(jsonString);
+        File.WriteAllText(fileName, jsonString);
+        //UnityEngine.Debug.Log("saved: " + jsonString);
 
         // Error when trying to do this multithreaded
         // Thread playerDataThread = new Thread(() => SavePlayerStats(world, savePath));
@@ -50,8 +52,14 @@ public static class SaveSystem
         string returnValue = "";
         returnValue += _worldData.dimensionID + "-";
         returnValue += _worldData.seed + "-";
-        returnValue += _worldData.creativeMode + "-";
-        returnValue += _worldData.singleChunk + "-";
+        if(_worldData.creativeMode)
+            returnValue += "1-";
+        else
+            returnValue += "0-";
+        if(_worldData.singleChunk)
+            returnValue += "1-";
+        else
+            returnValue += "0-";
         returnValue += _worldData.blockIDsubsurface + "-";
         returnValue += _worldData.blockIDcore + "-";
         returnValue += _worldData.blockIDwater + "-";
@@ -67,9 +75,14 @@ public static class SaveSystem
         returnValue += _worldData.blockIDBiome09 + "-";
         returnValue += _worldData.blockIDBiome10 + "-";
         returnValue += _worldData.blockIDBiome11 + "-";
-        returnValue += _worldData.hasAtmosphere + "-";
-        returnValue += _worldData.isAlive + "-";
-        //returnValue += _worldData.biomes + "-";
+        if(_worldData.hasAtmosphere)
+            returnValue += "1-";
+        else
+            returnValue += "0-";
+        if(_worldData.isAlive)
+            returnValue += "1-";
+        else
+            returnValue += "0-";
         returnValue += _worldData.blockIDTreeTrunk + "-";
         returnValue += _worldData.blockIDCacti + "-";
         returnValue += _worldData.blockIDMushroomLargeCap + "-";
@@ -85,39 +98,72 @@ public static class SaveSystem
 
     private static WorldData DecodeWorldData(string _worldDataString)
     {
-        WorldData worldData = new WorldData();
-        //public int id;
-        //public int seed;
-        //public bool creativeMode;
-        //public bool singleChunk;
-        //public byte blockIDsubsurface;
-        //public byte blockIDcore;
-        //public byte blockIDwater;
-        //public byte blockIDBiome00;
-        //public byte blockIDBiome01;
-        //public byte blockIDBiome02;
-        //public byte blockIDBiome03;
-        //public byte blockIDBiome04;
-        //public byte blockIDBiome05;
-        //public byte blockIDBiome06;
-        //public byte blockIDBiome07;
-        //public byte blockIDBiome08;
-        //public byte blockIDBiome09;
-        //public byte blockIDBiome10;
-        //public byte blockIDBiome11;
-        //public bool hasAtmosphere;
-        //public bool isAlive; // controls if the world is hospitable to flora
-        //public int[] biomes;
-        //public byte blockIDTreeTrunk;
-        //public byte blockIDCacti;
-        //public byte blockIDMushroomLargeCap;
-        //public byte blockIDMushroomLargeStem;
-        //public byte blockIDMonolith;
-        //public byte blockIDEvergreenTrunk;
-        //public byte blockIDHoneyComb;
-        //public byte blockIDHugeTreeTrunk;
-        //public byte blockIDColumn;
-        return worldData;
+        WorldData _worldData = new WorldData();
+
+        string[] strings = _worldDataString.Split("-");
+        int[] values = new int[30];
+        for(int i = 0; i < strings.Length - 1; i++)
+        {
+            if(Int32.TryParse(strings[i], out int k))
+                values[i] = k;
+            else
+            {
+                UnityEngine.Debug.Log("Could not parse string of index " + i + " and value " + strings[i] + " to int");
+                values[i] = 0;
+            }
+            
+        }
+
+        if(values.Length != 30)
+        {
+            UnityEngine.Debug.Log("values.Length != 30");
+            return _worldData;
+        }
+
+        _worldData.dimensionID = values[0];
+        _worldData.seed = values[1];
+        if(values[2] == 1)
+            _worldData.creativeMode = true;
+        else
+            _worldData.creativeMode = false;
+        if(values[3] == 1)
+            _worldData.singleChunk = true;
+        else
+            _worldData.singleChunk = false;
+        _worldData.blockIDsubsurface = (byte)values[4];
+        _worldData.blockIDcore = (byte)values[5];
+        _worldData.blockIDwater = (byte)values[6];
+        _worldData.blockIDBiome00 = (byte)values[7];
+        _worldData.blockIDBiome01 = (byte)values[8];
+        _worldData.blockIDBiome02 = (byte)values[9];
+        _worldData.blockIDBiome03 = (byte)values[10];
+        _worldData.blockIDBiome04 = (byte)values[11];
+        _worldData.blockIDBiome05 = (byte)values[12];
+        _worldData.blockIDBiome06 = (byte)values[13];
+        _worldData.blockIDBiome07 = (byte)values[14];
+        _worldData.blockIDBiome08 = (byte)values[15];
+        _worldData.blockIDBiome09 = (byte)values[16];
+        _worldData.blockIDBiome10 = (byte)values[17];
+        _worldData.blockIDBiome11 = (byte)values[18];
+        if(values[19] == 1)
+            _worldData.hasAtmosphere = true;
+        else
+            _worldData.hasAtmosphere = false;
+        if(values[20] == 1)
+            _worldData.isAlive = true;
+        else
+            _worldData.isAlive = false;
+        _worldData.blockIDTreeTrunk = (byte)values[21];
+        _worldData.blockIDCacti = (byte)values[22];
+        _worldData.blockIDMushroomLargeCap = (byte)values[23];
+        _worldData.blockIDMushroomLargeStem = (byte)values[24];
+        _worldData.blockIDMonolith = (byte)values[25];
+        _worldData.blockIDEvergreenTrunk = (byte)values[26];
+        _worldData.blockIDHoneyComb = (byte)values[27];
+        _worldData.blockIDHugeTreeTrunk = (byte)values[28];
+        _worldData.blockIDColumn = (byte)values[29];
+        
+        return _worldData;
     }
 
     public static void SavePlayerStats(World world, string savePath)
@@ -544,16 +590,17 @@ public static class SaveSystem
         string path = loadPath + _seed + "-" + _dimensionID + ".worldData";
         if (File.Exists(path))
         {
-            BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
-            FileStream stream = new FileStream(path, FileMode.Open);
-            WorldData worldData = formatter.Deserialize(stream) as WorldData;
-            worldData.singleChunk = false;
-            stream.Close();
+            // BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
+            // FileStream stream = new FileStream(path, FileMode.Open);
+            // WorldData worldData = formatter.Deserialize(stream) as WorldData;
+            // worldData.singleChunk = false;
+            // stream.Close();
 
-            //string jsonString = File.ReadAllText(path);
-            //WorldData worldData = JsonSerializer.Deserialize<WorldData>(jsonString)!;
-            //worldData.singleChunk = false;
-            //Debug.Log("loaded: " + jsonString);
+            string jsonString = File.ReadAllText(path);
+            jsonString = JsonSerializer.Deserialize<string>(jsonString)!;
+            WorldData worldData = DecodeWorldData(jsonString);
+            worldData.singleChunk = false;
+            //UnityEngine.Debug.Log("loaded: " + jsonString);
 
             return new WorldData(worldData);
         }
