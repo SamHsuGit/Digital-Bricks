@@ -147,7 +147,7 @@ public class VoxelCollider : MonoBehaviour
             roadFactor = 1;
 
         if (SettingsStatic.LoadedSettings.developerMode)
-            baseSprintSpeed = walkSpeed * 4; // faster speed for developer mode
+            baseSprintSpeed = walkSpeed * 8; // faster speed for developer mode
 
         // if we're sprinting, use the sprint multiplier
         baseSprintSpeed = 2 * walkSpeed; // recalculate sprint speed

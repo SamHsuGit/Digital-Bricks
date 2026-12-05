@@ -1387,8 +1387,10 @@ public class World : MonoBehaviour
 
         // 3 different Perlin Noise maps create 3 distinct modifiers that can interact when the noise is overlayed
 
+        float perlinScaleModifier = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * 0.05f;
+
         // ORIGINAL WORLD TERRAIN GEN (used for more variation in terrain, not guaranteed islands)
-        continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f); // how far from coast, spline points scaled for 0.08f noise scale
+        continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f + perlinScaleModifier * 0.01f); // how far from coast, spline points scaled for 0.08f noise scale
 
         // TEST ISLAND TERRAIN GEN (commented out due to predictable nature of terrain gen started looking too similar)
         // continentalness = 0 (low land), dips below sea level
@@ -1399,7 +1401,7 @@ public class World : MonoBehaviour
         //continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB) + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), 0f, 1f);
 
         //erosion = Noise.Get2DPerlin(xzCoords, 1, 0.1f); // how flat or mountainous (reduced values near coast) // broken
-        peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f);
+        peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f + perlinScaleModifier);
 
         // use spline points to determine terrainHeight for each component
         // from example https://www.youtube.com/watch?v=CSa5O6knuwI&t=1360s
@@ -1409,7 +1411,7 @@ public class World : MonoBehaviour
         peaksAndValleysFactor *= biome.peaksAndValleysMultiplier; // biome affects peaks and valleys Factor
 
         // larger values expose weird 3D noise terrain (larger noise gives larger patches of values)
-        weirdness = GetValueFromSplinePoints(Noise.Get2DPerlin(xzCoords, 2492, 0.5f), weirdnessSplinePoints); // affects how much 3D noise is shown (carves caves into surface and underground)
+        weirdness = GetValueFromSplinePoints(Noise.Get2DPerlin(xzCoords, 2492, 0.5f + perlinScaleModifier * 0.5f), weirdnessSplinePoints); // affects how much 3D noise is shown (carves caves into surface and underground)
 
         // EXAMPLE: modification of terrain Shaping based on cached biomeID (not actual desired result so commented out)
         // if(biomeID == 1)
