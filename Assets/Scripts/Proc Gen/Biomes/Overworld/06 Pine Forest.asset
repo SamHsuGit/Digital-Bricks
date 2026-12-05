@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
   m_Name: 06 Pine Forest
   m_EditorClassIdentifier: 
-  biomeName: Forest
   generateClouds: 1
   peaksAndValleysMultiplier: 1
   surfaceBlock: 6
@@ -125,7 +124,7 @@ MonoBehaviour:
   - nodeName: Ore Steel
     blockID: 19
     minHeight: 9
-    maxHeight: 64
+    maxHeight: 128
     scale: 1
     threshold: 0.56
     noiseOffset: 19
@@ -134,14 +133,14 @@ MonoBehaviour:
     minHeight: 9
     maxHeight: 128
     scale: 1
-    threshold: 0.57
+    threshold: 0.65
     noiseOffset: 16
   - nodeName: Ore Crystal light green DEEP
     blockID: 16
     minHeight: 1
     maxHeight: 9
     scale: 2
-    threshold: 0.62
+    threshold: 0.69
     noiseOffset: 17
   - nodeName: Ore Crystal dark green
     blockID: 23
