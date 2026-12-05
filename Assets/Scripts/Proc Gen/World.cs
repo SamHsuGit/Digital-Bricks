@@ -444,8 +444,8 @@ public class World : MonoBehaviour
         {
             Dimension dimension = dimensions[_dimensionID];
 
-            worldData.blockIDsubsurface = dimension.blockIDsubsurface;
-            worldData.blockIDwater = dimension.blockIDwater;
+            // worldData.blockIDsubsurface = dimension.blockIDsubsurface;
+            // worldData.blockIDwater = dimension.blockIDwater;
             worldData.hasAtmosphere = dimension.hasAtmosphere;
             worldData.isAlive = dimension.isAlive; // controls if the world is hospitable to flora
             worldData.biomes = dimension.biomes; // controls which biomes the world has
@@ -454,9 +454,9 @@ public class World : MonoBehaviour
         {
             //randomize blockIDs based on seed values
             // Default ProcGen values based on seed
-            worldData.blockIDsubsurface = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            //worldData.blockIDsubsurface = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             //worldData.blockIDcore = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDwater = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            //worldData.blockIDwater = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.biomes[0].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.biomes[1].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.biomes[2].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);

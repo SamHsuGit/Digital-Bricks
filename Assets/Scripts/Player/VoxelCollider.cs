@@ -41,16 +41,13 @@ public class VoxelCollider : MonoBehaviour
 
     byte[] adjacentVoxelIDs;
 
-    byte waterBlockID;
-    byte roadBlockID;
+    byte waterBlockID = 37;
+    byte roadBlockID = 3;
 
     // Start is called before the first frame update
     void Start()
     {
         maxWalkSpeed = walkSpeed;
-
-        waterBlockID = World.Instance.worldData.blockIDwater;
-        roadBlockID = World.Instance.worldData.blockIDsubsurface;
 
         if (isPlayer)
         {

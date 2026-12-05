@@ -9,8 +9,8 @@ public class WorldData
     public int seed;
     public bool creativeMode;
     public bool singleChunk;
-    public byte blockIDsubsurface; // define in biome not here
-    public byte blockIDwater; // define in biome not here
+    // public byte blockIDsubsurface; // define in biome not here
+    // public byte blockIDwater; // define in biome not here
     public bool hasAtmosphere;
     public bool isAlive; // controls if the world is hospitable to flora
     public Biome[] biomes;

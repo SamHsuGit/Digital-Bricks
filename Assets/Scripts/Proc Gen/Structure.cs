@@ -10,7 +10,7 @@ public static class Structure
     public static byte blockIDMushroomLargeStem = 14;
     public static byte blockIDMonolith = 2;
     public static byte blockIDHoneyComb = 2;
-    public static byte blockIDColumn = 3;
+    public static byte blockIDRock = 3;
 
     public static Queue<VoxelMod> GenerateSurfaceOb (int index, Vector3Int position, int minHeight, int maxHeight, int minRadius, int maxRadius, float fertility, bool isEarth, byte _blockID)
     {
@@ -362,7 +362,7 @@ public static class Structure
         int radius = (int)(5 * _fertility);
 
         for (int i = 1; i < height; i++)
-            queue = Fill(queue, position, i, -radius, radius, -radius, radius, World.Instance.worldData.blockIDsubsurface); // large rock
+            queue = Fill(queue, position, i, -radius, radius, -radius, radius, blockIDRock); // large rock
 
         return queue;
     }
@@ -541,10 +541,10 @@ public static class Structure
 
         position = new Vector3Int(position.x, 0, position.z);
 
-        queue = MakeColumn(queue, position, VoxelData.ChunkHeight, blockIDColumn);
-        queue = MakeColumn(queue, new Vector3Int(position.x, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, blockIDColumn);
-        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z), VoxelData.ChunkHeight, blockIDColumn);
-        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, blockIDColumn);
+        queue = MakeColumn(queue, position, VoxelData.ChunkHeight, blockIDRock);
+        queue = MakeColumn(queue, new Vector3Int(position.x, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, blockIDRock);
+        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z), VoxelData.ChunkHeight, blockIDRock);
+        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, blockIDRock);
 
         return queue;
     }
