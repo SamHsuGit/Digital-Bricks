@@ -3,6 +3,15 @@ using UnityEngine;
 
 public static class Structure
 {
+    public static byte blockIDTreeLeaves = 15;
+    public static byte blockIDTreeTrunk = 14;
+    public static byte blockIDCacti = 8;
+    public static byte blockIDMushroomLargeCap = 11;
+    public static byte blockIDMushroomLargeStem = 14;
+    public static byte blockIDMonolith = 2;
+    public static byte blockIDHoneyComb = 2;
+    public static byte blockIDColumn = 3;
+
     public static Queue<VoxelMod> GenerateSurfaceOb (int index, Vector3Int position, int minHeight, int maxHeight, int minRadius, int maxRadius, float fertility, bool isEarth, byte _blockID)
     {
         switch (index)
@@ -198,7 +207,7 @@ public static class Structure
         if (radius < minRadius)
             radius = minRadius;
 
-        queue = MakeColumn(queue, position, trunkHeight, World.Instance.worldData.blockIDTreeTrunk); // trunk
+        queue = MakeColumn(queue, position, trunkHeight, blockIDTreeTrunk); // trunk
 
         for (int y = 0; y < 7; y++)
         {
@@ -228,7 +237,7 @@ public static class Structure
         if (radius < minRadius)
             radius = minRadius;
 
-        queue = MakeColumn(queue, position, trunkHeight, World.Instance.worldData.blockIDTreeTrunk); // trunk
+        queue = MakeColumn(queue, position, trunkHeight, blockIDTreeTrunk); // trunk
 
         //for (int i = 0; i < height; i++)
         //    queue = Fill(queue, position, height + i, -radius, radius, -radius, radius, blockID); // leaves
@@ -257,10 +266,10 @@ public static class Structure
         if (height < minHeight)
             height = minHeight;
 
-        queue = MakeColumn(queue, position, height, World.Instance.worldData.blockIDTreeTrunk); // trunk
+        queue = MakeColumn(queue, position, height, blockIDTreeTrunk); // trunk
 
         for (int i = 1; i < height; i++)
-            queue.Enqueue(new VoxelMod(new Vector3Int(position.x + 1, position.y + i + height / 2, position.z), World.Instance.worldData.blockIDTreeTrunk)); // trunk
+            queue.Enqueue(new VoxelMod(new Vector3Int(position.x + 1, position.y + i + height / 2, position.z), blockIDTreeTrunk)); // trunk
 
         return queue;
     }
@@ -275,7 +284,7 @@ public static class Structure
         if (height < minHeight)
             height = minHeight;
 
-        queue = MakeColumn(queue, position, height, World.Instance.worldData.blockIDCacti); // cacti
+        queue = MakeColumn(queue, position, height, blockIDCacti); // cacti
 
         return queue;
     }
@@ -304,7 +313,7 @@ public static class Structure
         if (radius < minRadius)
             radius = minRadius;
 
-        queue = MakeColumn(queue, position, height + radius - 1, World.Instance.worldData.blockIDMushroomLargeStem); // trunk
+        queue = MakeColumn(queue, position, height + radius - 1, blockIDMushroomLargeStem); // trunk
 
         for (int y = 0; y < radius; y++)
         {
@@ -333,7 +342,7 @@ public static class Structure
             radius = 1;
 
         for (int i = 1; i < height; i++)
-            queue = Fill(queue, position, i, -radius, radius, -radius, radius, World.Instance.worldData.blockIDMonolith); // monolith
+            queue = Fill(queue, position, i, -radius, radius, -radius, radius, blockIDMonolith); // monolith
 
         return queue;
     }
@@ -438,7 +447,7 @@ public static class Structure
             }
         }
 
-        queue = MakeColumn(queue, position, height, World.Instance.worldData.blockIDEvergreenTrunk); // trunk
+        queue = MakeColumn(queue, position, height, blockIDTreeTrunk); // trunk
 
         return queue;
     }
@@ -451,7 +460,7 @@ public static class Structure
         if (height < minHeight)
             height = minHeight;
 
-        queue = MakeColumn(queue, position, height, World.Instance.worldData.blockIDHoneyComb); // trunk
+        queue = MakeColumn(queue, position, height, blockIDHoneyComb); // trunk
 
         return queue;
     }
@@ -481,7 +490,7 @@ public static class Structure
             {
                 for (int z = -radius; z < radius; z++)
                 {
-                    queue.Enqueue(new VoxelMod(new Vector3Int(position.x + x, position.y + y, position.z + z), PorousBlocks(radius, position, new Vector3Int(x, y, z), World.Instance.worldData.blockIDHugeTreeTrunk, 0.8f))); // trunk
+                    queue.Enqueue(new VoxelMod(new Vector3Int(position.x + x, position.y + y, position.z + z), PorousBlocks(radius, position, new Vector3Int(x, y, z), blockIDTreeTrunk, 0.8f))); // trunk
                 }
             }
         }
@@ -532,10 +541,10 @@ public static class Structure
 
         position = new Vector3Int(position.x, 0, position.z);
 
-        queue = MakeColumn(queue, position, VoxelData.ChunkHeight, World.Instance.worldData.blockIDColumn);
-        queue = MakeColumn(queue, new Vector3Int(position.x, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, World.Instance.worldData.blockIDColumn);
-        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z), VoxelData.ChunkHeight, World.Instance.worldData.blockIDColumn);
-        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, World.Instance.worldData.blockIDColumn);
+        queue = MakeColumn(queue, position, VoxelData.ChunkHeight, blockIDColumn);
+        queue = MakeColumn(queue, new Vector3Int(position.x, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, blockIDColumn);
+        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z), VoxelData.ChunkHeight, blockIDColumn);
+        queue = MakeColumn(queue, new Vector3Int(position.x + 1, VoxelData.ChunkHeight, position.z + 1), VoxelData.ChunkHeight, blockIDColumn);
 
         return queue;
     }

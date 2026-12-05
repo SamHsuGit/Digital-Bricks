@@ -60,38 +60,6 @@ public static class SaveSystem
             returnValue += "1-";
         else
             returnValue += "0-";
-        returnValue += _worldData.blockIDsubsurface + "-";
-        returnValue += _worldData.blockIDcore + "-";
-        returnValue += _worldData.blockIDwater + "-";
-        returnValue += _worldData.blockIDBiome00 + "-";
-        returnValue += _worldData.blockIDBiome01 + "-";
-        returnValue += _worldData.blockIDBiome02 + "-";
-        returnValue += _worldData.blockIDBiome03 + "-";
-        returnValue += _worldData.blockIDBiome04 + "-";
-        returnValue += _worldData.blockIDBiome05 + "-";
-        returnValue += _worldData.blockIDBiome06 + "-";
-        returnValue += _worldData.blockIDBiome07 + "-";
-        returnValue += _worldData.blockIDBiome08 + "-";
-        returnValue += _worldData.blockIDBiome09 + "-";
-        returnValue += _worldData.blockIDBiome10 + "-";
-        returnValue += _worldData.blockIDBiome11 + "-";
-        if(_worldData.hasAtmosphere)
-            returnValue += "1-";
-        else
-            returnValue += "0-";
-        if(_worldData.isAlive)
-            returnValue += "1-";
-        else
-            returnValue += "0-";
-        returnValue += _worldData.blockIDTreeTrunk + "-";
-        returnValue += _worldData.blockIDCacti + "-";
-        returnValue += _worldData.blockIDMushroomLargeCap + "-";
-        returnValue += _worldData.blockIDMushroomLargeStem + "-";
-        returnValue += _worldData.blockIDMonolith + "-";
-        returnValue += _worldData.blockIDEvergreenTrunk + "-";
-        returnValue += _worldData.blockIDHoneyComb + "-";
-        returnValue += _worldData.blockIDHugeTreeTrunk + "-";
-        returnValue += _worldData.blockIDColumn + "-";
 
         return returnValue;
     }
@@ -101,7 +69,7 @@ public static class SaveSystem
         WorldData _worldData = new WorldData();
 
         string[] strings = _worldDataString.Split("-");
-        int[] values = new int[30];
+        int[] values = new int[4];
         for(int i = 0; i < strings.Length - 1; i++)
         {
             if(Int32.TryParse(strings[i], out int k))
@@ -114,9 +82,9 @@ public static class SaveSystem
             
         }
 
-        if(values.Length != 30)
+        if(values.Length != 4)
         {
-            UnityEngine.Debug.Log("values.Length != 30");
+            UnityEngine.Debug.Log("values.Length != 4");
             return _worldData;
         }
 
@@ -130,38 +98,6 @@ public static class SaveSystem
             _worldData.singleChunk = true;
         else
             _worldData.singleChunk = false;
-        _worldData.blockIDsubsurface = (byte)values[4];
-        _worldData.blockIDcore = (byte)values[5];
-        _worldData.blockIDwater = (byte)values[6];
-        _worldData.blockIDBiome00 = (byte)values[7];
-        _worldData.blockIDBiome01 = (byte)values[8];
-        _worldData.blockIDBiome02 = (byte)values[9];
-        _worldData.blockIDBiome03 = (byte)values[10];
-        _worldData.blockIDBiome04 = (byte)values[11];
-        _worldData.blockIDBiome05 = (byte)values[12];
-        _worldData.blockIDBiome06 = (byte)values[13];
-        _worldData.blockIDBiome07 = (byte)values[14];
-        _worldData.blockIDBiome08 = (byte)values[15];
-        _worldData.blockIDBiome09 = (byte)values[16];
-        _worldData.blockIDBiome10 = (byte)values[17];
-        _worldData.blockIDBiome11 = (byte)values[18];
-        if(values[19] == 1)
-            _worldData.hasAtmosphere = true;
-        else
-            _worldData.hasAtmosphere = false;
-        if(values[20] == 1)
-            _worldData.isAlive = true;
-        else
-            _worldData.isAlive = false;
-        _worldData.blockIDTreeTrunk = (byte)values[21];
-        _worldData.blockIDCacti = (byte)values[22];
-        _worldData.blockIDMushroomLargeCap = (byte)values[23];
-        _worldData.blockIDMushroomLargeStem = (byte)values[24];
-        _worldData.blockIDMonolith = (byte)values[25];
-        _worldData.blockIDEvergreenTrunk = (byte)values[26];
-        _worldData.blockIDHoneyComb = (byte)values[27];
-        _worldData.blockIDHugeTreeTrunk = (byte)values[28];
-        _worldData.blockIDColumn = (byte)values[29];
         
         return _worldData;
     }

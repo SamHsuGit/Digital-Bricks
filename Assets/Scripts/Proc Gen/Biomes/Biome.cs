@@ -4,10 +4,9 @@ using UnityEngine;
 public class Biome : ScriptableObject
 {
     [Header("Biome Attributes")]
-    public string biomeName;
     public bool generateClouds;
     public float peaksAndValleysMultiplier; // increased slightly for mesa
-    [HideInInspector] public byte surfaceBlock; // this value is changed by other scripts depending on planet
+    [HideInInspector] public byte surfaceBlock; // this value is changed by other scripts depending on dimension
     public byte subsurfaceBlock; // used to generate ice caves in cold biomes
     public byte soilBlock; // used to put a soil layer between top layer and subsurface layer
     public byte waterBlock;
@@ -21,6 +20,18 @@ public class Biome : ScriptableObject
     public SurfaceOb[] undergroundStructures; // for best performance do not add more than 1 value
     public Lode[] lodes;
     public Material material;
+
+    public Biome() // default constructor
+    {
+        generateClouds = true;
+        peaksAndValleysMultiplier = 1f;
+        surfaceBlock = 13;
+        subsurfaceBlock = 3;
+        soilBlock = 6;
+        waterBlock = 37;
+        caveBlockID1 = 3;
+        caveBlockID2 = 3;
+    }
 }
 
 [System.Serializable]

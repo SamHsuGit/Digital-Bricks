@@ -74,7 +74,7 @@ public class World : MonoBehaviour
     public GameObject loadingBackground;
     public CustomNetworkManager customNetworkManager;
     public Dimension[] dimensions;
-    public Biome[] biomes;
+    [HideInInspector] public Biome[] biomes;
     public GameObject worldPlayer;
     public Material blockMaterialLit;
     public Material blockMaterialUnlit;
@@ -337,7 +337,7 @@ public class World : MonoBehaviour
             worldData = SaveSystem.LoadWorldData(dimensionID, seed); // sets the worldData to the value determined by planetNumber and seed which are both set in the GameManger Script
             singleChunk = worldData.singleChunk;
         }
-        WorldDataOverrides(dimensionID);
+        SetWorldData(dimensionID);
 
         if (Settings.Platform == 2 || Settings.WebGL)
             blockTypes[blockIDbase].voxelBoundObject = null;
@@ -419,10 +419,10 @@ public class World : MonoBehaviour
         return solarSystem;
     }
 
-    public int GetDistToStar(int planetNumber)
+    public int GetDistToStar(int _dimensionID)
     {
-        int solarSystem = Mathf.CeilToInt(planetNumber / 8.0f);
-        int distToStar = (int)(planetNumber - 8.0f * (solarSystem - 1));
+        int solarSystem = Mathf.CeilToInt(_dimensionID / 8.0f);
+        int distToStar = (int)(_dimensionID - 8.0f * (solarSystem - 1));
         return distToStar;
     }
 
@@ -432,45 +432,45 @@ public class World : MonoBehaviour
         return planetNumber;
     }
 
-    public void WorldDataOverrides(int planetNumber)
+    public void SetWorldData(int _dimensionID)
     {
         //override worldData with planet data for specific planets in our solar system, otherwise randomize the blockIDs/colors
         int minRandBlockID = 2;
         int maxRandBlockID = 10;
-        int minRandBlockIDFlora = 5;
-        int numberOfHardcodedPlanets = 18;
-        int distToStar = GetDistToStar(planetNumber);
+        //int minRandBlockIDFlora = 5;
+        int numberofHardcodedDimensions = 18;
+        int distToStar = GetDistToStar(_dimensionID);
 
-        if (planetNumber <= numberOfHardcodedPlanets) // 8 planets + 9 solid colored planets
+        if (_dimensionID <= numberofHardcodedDimensions) // 8 planets + 9 solid colored planets
         {
-            Dimension dimension = dimensions[planetNumber];
+            Dimension dimension = dimensions[_dimensionID];
 
             worldData.blockIDsubsurface = dimension.blockIDsubsurface;
-            worldData.blockIDcore = dimension.blockIDcore;
+            // worldData.blockIDcore = dimension.blockIDcore;
             worldData.blockIDwater = dimension.blockIDwater;
-            worldData.blockIDBiome00 = dimension.blockIDBiome00;
-            worldData.blockIDBiome01 = dimension.blockIDBiome01;
-            worldData.blockIDBiome02 = dimension.blockIDBiome02;
-            worldData.blockIDBiome03 = dimension.blockIDBiome03;
-            worldData.blockIDBiome04 = dimension.blockIDBiome04;
-            worldData.blockIDBiome05 = dimension.blockIDBiome05;
-            worldData.blockIDBiome06 = dimension.blockIDBiome06;
-            worldData.blockIDBiome07 = dimension.blockIDBiome07;
-            worldData.blockIDBiome08 = dimension.blockIDBiome08;
+            // worldData.blockIDBiome00 = dimension.blockIDBiome00;
+            // worldData.blockIDBiome01 = dimension.blockIDBiome01;
+            // worldData.blockIDBiome02 = dimension.blockIDBiome02;
+            // worldData.blockIDBiome03 = dimension.blockIDBiome03;
+            // worldData.blockIDBiome04 = dimension.blockIDBiome04;
+            // worldData.blockIDBiome05 = dimension.blockIDBiome05;
+            // worldData.blockIDBiome06 = dimension.blockIDBiome06;
+            // worldData.blockIDBiome07 = dimension.blockIDBiome07;
+            // worldData.blockIDBiome08 = dimension.blockIDBiome08;
             worldData.hasAtmosphere = dimension.hasAtmosphere;
             worldData.isAlive = dimension.isAlive; // controls if the world is hospitable to flora
-            //worldData.biomes = planet.biomes; // controls which biomes the world has
-            worldData.blockIDTreeTrunk = dimension.blockIDTreeTrunk;
-            worldData.blockIDCacti = dimension.blockIDCacti;
-            worldData.blockIDMushroomLargeCap = dimension.blockIDMushroomLargeCap;
-            worldData.blockIDMushroomLargeStem = dimension.blockIDMushroomLargeStem;
-            worldData.blockIDMonolith = dimension.blockIDMonolith;
-            worldData.blockIDEvergreenTrunk = dimension.blockIDEvergreenTrunk;
-            worldData.blockIDHoneyComb = dimension.blockIDHoneyComb;
-            worldData.blockIDHugeTreeTrunk = dimension.blockIDHugeTreeTrunk;
-            worldData.blockIDColumn = dimension.blockIDColumn;
+            worldData.biomes = dimension.biomes; // controls which biomes the world has
+            // worldData.blockIDTreeTrunk = dimension.blockIDTreeTrunk;
+            // worldData.blockIDCacti = dimension.blockIDCacti;
+            // worldData.blockIDMushroomLargeCap = dimension.blockIDMushroomLargeCap;
+            // worldData.blockIDMushroomLargeStem = dimension.blockIDMushroomLargeStem;
+            // worldData.blockIDMonolith = dimension.blockIDMonolith;
+            // worldData.blockIDEvergreenTrunk = dimension.blockIDEvergreenTrunk;
+            // worldData.blockIDHoneyComb = dimension.blockIDHoneyComb;
+            // worldData.blockIDHugeTreeTrunk = dimension.blockIDHugeTreeTrunk;
+            // worldData.blockIDColumn = dimension.blockIDColumn;
         }
-        if (planetNumber > numberOfHardcodedPlanets) // random colored planets based on proximity to star
+        if (_dimensionID > numberofHardcodedDimensions) // random colored planets based on proximity to star
         {
             // if (distToStar >= 0 && distToStar <= 3) // hot, close to star
             // {
@@ -490,17 +490,17 @@ public class World : MonoBehaviour
             //randomize blockIDs based on seed values
             // Default ProcGen values based on seed
             worldData.blockIDsubsurface = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDcore = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            //worldData.blockIDcore = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.blockIDwater = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome00 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome01 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome02 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome03 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome04 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome05 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome06 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome07 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDBiome08 = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[0].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[1].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[2].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[3].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[4].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[5].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[6].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[7].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes[8].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             if (distToStar < 2 || distToStar > 5) // if distToStar is too close or far (too hot/cold)
             {
                 worldData.hasAtmosphere = false; // world has no atmosphere
@@ -511,27 +511,31 @@ public class World : MonoBehaviour
                 worldData.hasAtmosphere = true; // world has atmosphere
                 worldData.isAlive = true; // world is hospitable to flora
             }
-            //worldData.biomes = new int[] {0, 1, 2, 3, 4, 5, 6}; // controls which biomes the world has
-            worldData.blockIDTreeTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            worldData.blockIDCacti = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            worldData.blockIDMushroomLargeCap = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            worldData.blockIDMushroomLargeStem = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            worldData.blockIDMonolith = (byte)UnityEngine.Random.Range(minRandBlockID, 24);
-            worldData.blockIDEvergreenTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            worldData.blockIDHoneyComb = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            worldData.blockIDHugeTreeTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            worldData.blockIDColumn = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            worldData.biomes = new Biome[9]; // controls which biomes the world has
+            for(int i = 0; i < worldData.biomes.Length; i++)
+            {
+                worldData.biomes[i] = new Biome();
+            }
+            // worldData.blockIDTreeTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
+            // worldData.blockIDCacti = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
+            // worldData.blockIDMushroomLargeCap = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
+            // worldData.blockIDMushroomLargeStem = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
+            // worldData.blockIDMonolith = (byte)UnityEngine.Random.Range(minRandBlockID, 24);
+            // worldData.blockIDEvergreenTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
+            // worldData.blockIDHoneyComb = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
+            // worldData.blockIDHugeTreeTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
+            // worldData.blockIDColumn = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
         }
 
-        biomes[0].surfaceBlock = worldData.blockIDBiome00;
-        biomes[1].surfaceBlock = worldData.blockIDBiome01;
-        biomes[2].surfaceBlock = worldData.blockIDBiome02;
-        biomes[3].surfaceBlock = worldData.blockIDBiome03;
-        biomes[4].surfaceBlock = worldData.blockIDBiome04;
-        biomes[5].surfaceBlock = worldData.blockIDBiome05;
-        biomes[6].surfaceBlock = worldData.blockIDBiome06;
-        biomes[7].surfaceBlock = worldData.blockIDBiome07;
-        biomes[8].surfaceBlock = worldData.blockIDBiome08;
+        biomes[0].surfaceBlock = worldData.biomes[0].surfaceBlock;
+        biomes[1].surfaceBlock = worldData.biomes[1].surfaceBlock;
+        biomes[2].surfaceBlock = worldData.biomes[2].surfaceBlock;
+        biomes[3].surfaceBlock = worldData.biomes[3].surfaceBlock;
+        biomes[4].surfaceBlock = worldData.biomes[4].surfaceBlock;
+        biomes[5].surfaceBlock = worldData.biomes[5].surfaceBlock;
+        biomes[6].surfaceBlock = worldData.biomes[6].surfaceBlock;
+        biomes[7].surfaceBlock = worldData.biomes[7].surfaceBlock;
+        biomes[8].surfaceBlock = worldData.biomes[8].surfaceBlock;
     }
 
     public void LoadWorldChunks()
