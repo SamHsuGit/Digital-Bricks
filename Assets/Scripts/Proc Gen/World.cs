@@ -437,7 +437,6 @@ public class World : MonoBehaviour
         //override worldData with planet data for specific planets in our solar system, otherwise randomize the blockIDs/colors
         int minRandBlockID = 2;
         int maxRandBlockID = 10;
-        //int minRandBlockIDFlora = 5;
         int numberofHardcodedDimensions = 18;
         int distToStar = GetDistToStar(_dimensionID);
 
@@ -446,47 +445,13 @@ public class World : MonoBehaviour
             Dimension dimension = dimensions[_dimensionID];
 
             worldData.blockIDsubsurface = dimension.blockIDsubsurface;
-            // worldData.blockIDcore = dimension.blockIDcore;
             worldData.blockIDwater = dimension.blockIDwater;
-            // worldData.blockIDBiome00 = dimension.blockIDBiome00;
-            // worldData.blockIDBiome01 = dimension.blockIDBiome01;
-            // worldData.blockIDBiome02 = dimension.blockIDBiome02;
-            // worldData.blockIDBiome03 = dimension.blockIDBiome03;
-            // worldData.blockIDBiome04 = dimension.blockIDBiome04;
-            // worldData.blockIDBiome05 = dimension.blockIDBiome05;
-            // worldData.blockIDBiome06 = dimension.blockIDBiome06;
-            // worldData.blockIDBiome07 = dimension.blockIDBiome07;
-            // worldData.blockIDBiome08 = dimension.blockIDBiome08;
             worldData.hasAtmosphere = dimension.hasAtmosphere;
             worldData.isAlive = dimension.isAlive; // controls if the world is hospitable to flora
             worldData.biomes = dimension.biomes; // controls which biomes the world has
-            // worldData.blockIDTreeTrunk = dimension.blockIDTreeTrunk;
-            // worldData.blockIDCacti = dimension.blockIDCacti;
-            // worldData.blockIDMushroomLargeCap = dimension.blockIDMushroomLargeCap;
-            // worldData.blockIDMushroomLargeStem = dimension.blockIDMushroomLargeStem;
-            // worldData.blockIDMonolith = dimension.blockIDMonolith;
-            // worldData.blockIDEvergreenTrunk = dimension.blockIDEvergreenTrunk;
-            // worldData.blockIDHoneyComb = dimension.blockIDHoneyComb;
-            // worldData.blockIDHugeTreeTrunk = dimension.blockIDHugeTreeTrunk;
-            // worldData.blockIDColumn = dimension.blockIDColumn;
         }
         if (_dimensionID > numberofHardcodedDimensions) // random colored planets based on proximity to star
         {
-            // if (distToStar >= 0 && distToStar <= 3) // hot, close to star
-            // {
-            //     minRandBlockID = 2;
-            //     maxRandBlockID = 4;
-            // }
-            // else if (distToStar >= 4 && distToStar <= 6) // temperate, medium distance from star
-            // {
-            //     minRandBlockID = 5;
-            //     maxRandBlockID = 6;
-            // }
-            // else if (distToStar >= 7 && distToStar <= 8) // cold, far from star
-            // {
-            //     minRandBlockID = 7;
-            //     maxRandBlockID = 11;
-            // }
             //randomize blockIDs based on seed values
             // Default ProcGen values based on seed
             worldData.blockIDsubsurface = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
@@ -513,18 +478,7 @@ public class World : MonoBehaviour
             }
             worldData.biomes = new Biome[9]; // controls which biomes the world has
             for(int i = 0; i < worldData.biomes.Length; i++)
-            {
                 worldData.biomes[i] = new Biome();
-            }
-            // worldData.blockIDTreeTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            // worldData.blockIDCacti = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            // worldData.blockIDMushroomLargeCap = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            // worldData.blockIDMushroomLargeStem = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            // worldData.blockIDMonolith = (byte)UnityEngine.Random.Range(minRandBlockID, 24);
-            // worldData.blockIDEvergreenTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            // worldData.blockIDHoneyComb = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            // worldData.blockIDHugeTreeTrunk = (byte)UnityEngine.Random.Range(minRandBlockIDFlora, maxRandBlockID);
-            // worldData.blockIDColumn = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
         }
 
         biomes[0].surfaceBlock = worldData.biomes[0].surfaceBlock;

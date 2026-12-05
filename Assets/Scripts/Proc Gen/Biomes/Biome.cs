@@ -13,8 +13,6 @@ public class Biome : ScriptableObject
     public byte caveBlockID1;
     public byte caveBlockID2;
     public SurfaceOb[] underwaterStructures; // for best performance do not add more than 2 values
-    // public SurfaceOb[] mediumStructures; // for best performance do not add more than 2 values
-    // public SurfaceOb[] largeStructures; // for best performance do not add more than 2 values
     public SurfaceOb[] smallFlora; // for best performance do not add more than 2 values
     public SurfaceOb[] largeFlora; // for best performance do not add more than 2 values
     public SurfaceOb[] undergroundStructures; // for best performance do not add more than 1 value

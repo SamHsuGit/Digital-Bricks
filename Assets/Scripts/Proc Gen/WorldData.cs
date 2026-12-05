@@ -9,33 +9,11 @@ public class WorldData
     public int seed;
     public bool creativeMode;
     public bool singleChunk;
-    public byte blockIDsubsurface;
-    // public byte blockIDcore;
-    public byte blockIDwater;
-    // public byte blockIDBiome00;
-    // public byte blockIDBiome01;
-    // public byte blockIDBiome02;
-    // public byte blockIDBiome03;
-    // public byte blockIDBiome04;
-    // public byte blockIDBiome05;
-    // public byte blockIDBiome06;
-    // public byte blockIDBiome07;
-    // public byte blockIDBiome08;
-    // public byte blockIDBiome09;
-    // public byte blockIDBiome10;
-    // public byte blockIDBiome11;
+    public byte blockIDsubsurface; // define in biome not here
+    public byte blockIDwater; // define in biome not here
     public bool hasAtmosphere;
     public bool isAlive; // controls if the world is hospitable to flora
     public Biome[] biomes;
-    // public byte blockIDTreeTrunk;
-    // public byte blockIDCacti;
-    // public byte blockIDMushroomLargeCap;
-    // public byte blockIDMushroomLargeStem;
-    // public byte blockIDMonolith;
-    // public byte blockIDEvergreenTrunk;
-    // public byte blockIDHoneyComb;
-    // public byte blockIDHugeTreeTrunk;
-    // public byte blockIDColumn;
     [System.NonSerialized]
     public Dictionary<Vector2Int, ChunkData> chunks = new Dictionary<Vector2Int, ChunkData>();
     [System.NonSerialized]
