@@ -242,7 +242,7 @@ public static class Structure
         //for (int i = 0; i < height; i++)
         //    queue = Fill(queue, position, height + i, -radius, radius, -radius, radius, blockID); // leaves
 
-        for (int y = 0; y < 7; y++)
+        for (int y = 0; y < maxHeight / 2; y++)
         {
             for (int x = -radius; x < radius; x++)
             {

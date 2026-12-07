@@ -10,16 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 07 Swamp
+  m_Name: Desert
   m_EditorClassIdentifier: 
   generateClouds: 1
   peaksAndValleysMultiplier: 1
-  surfaceBlock: 35
+  surfaceBlock: 32
   subsurfaceBlock: 3
-  soilBlock: 6
+  soilBlock: 32
   waterBlock: 37
-  caveBlockID1: 6
-  caveBlockID2: 6
+  caveBlockID1: 32
+  caveBlockID2: 32
   underwaterStructures:
   - name: Grass
     floraIndex: 16
@@ -46,31 +46,43 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Mushroom
+  - name: Grass Brown
     floraIndex: 16
-    blockID: 18
-    floraZoneScale: 2
-    floraZoneThreshold: 0.6
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.87
-    placementOffset: 1
-    minHeight: 2
-    maxHeight: 5
-    minRadius: 1
-    maxRadius: 2
-  largeFlora:
-  - name: LargeMushroom
-    floraIndex: 4
-    blockID: 11
+    blockID: 65
     floraZoneScale: 1.3
     floraZoneThreshold: 0.6
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.8
+    floraPlacementThreshold: 0.89
+    placementOffset: 2
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Crystal Green
+    floraIndex: 16
+    blockID: 22
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.99
+    placementOffset: 678482
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  largeFlora:
+  - name: Cactus
+    floraIndex: 3
+    blockID: 0
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.9
     placementOffset: 1
-    minHeight: 2
-    maxHeight: 15
+    minHeight: 7
+    maxHeight: 13
     minRadius: 1
-    maxRadius: 6
+    maxRadius: 1
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21
@@ -172,4 +184,4 @@ MonoBehaviour:
     scale: 1
     threshold: 0.58
     noiseOffset: 9
-  material: {fileID: 2100000, guid: 9f05affb8bfa5da4bbb1968db9ae7519, type: 2}
+  material: {fileID: 2100000, guid: b700c0d6a3c2ea74a93fac79733e55d1, type: 2}

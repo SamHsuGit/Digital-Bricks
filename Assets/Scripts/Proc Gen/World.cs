@@ -40,10 +40,9 @@ public class World : MonoBehaviour
     private int terrainHeight = 32; // defines height of terrain in voxels (eventually derive from depth + peaks and valleys = terrainHeight like minecraft?)
     private float terrainHeightPercentChunk; // defines height of terrain as percentage of total chunkHeight
 
-    [HideInInspector] public float fertility = 0; // defines surfaceOb size, eventually derive from weirdness?
-    [HideInInspector] public float percolation = 0; // defines surfaceOb size, eventually derive from weirdness?
-
-    [HideInInspector] public int surfaceObType = 0; // based on percolation and fertility
+    [HideInInspector] public float fertility = 0; // defines structure size
+    [HideInInspector] public float percolation = 0; // defines clouds?
+    [HideInInspector] public int surfaceObType = 0; // based on fertility and structure size noise maps
 
     // Other Values
     [HideInInspector] public bool worldLoaded = false;
@@ -55,6 +54,7 @@ public class World : MonoBehaviour
     [HideInInspector][NonSerialized] public List<Player> players = new List<Player>();
     [HideInInspector] public List<GameObject> baseObPieces = new List<GameObject>();
     [HideInInspector] public Biome biome;
+    [HideInInspector] public Dimension dim;
     [HideInInspector] public int biomeID;
     [HideInInspector] public GameObject baseOb;
     [HideInInspector][NonSerialized] public object ChunkUpdateThreadLock = new object();
@@ -74,7 +74,6 @@ public class World : MonoBehaviour
     public GameObject loadingBackground;
     public CustomNetworkManager customNetworkManager;
     public Dimension[] dimensions;
-    [HideInInspector] public Biome[] biomes;
     public GameObject worldPlayer;
     public Material blockMaterialLit;
     public Material blockMaterialUnlit;
@@ -121,6 +120,7 @@ public class World : MonoBehaviour
     private int undrawDistance;
     private int VBORenderDistanceInChunks; // acts as a radius like drawDistance
 
+    private Biome[] biomes;
     private Chunk[,] chunks;
     private List<ChunkCoord> previouslyActiveChunks = new List<ChunkCoord>();
     private List<ChunkCoord> activeChunksVBOList = new List<ChunkCoord>();
@@ -215,8 +215,6 @@ public class World : MonoBehaviour
         SetUndrawVoxels();
 
         playerCount = 0;
-
-        numberOfBiomes = biomes.Length;
         if (useBiomes)
             biomeScale = 0.05f; // smaller value = larger biomes
         biomeOffset = SettingsStatic.LoadedSettings.seed;
@@ -245,12 +243,11 @@ public class World : MonoBehaviour
             new Vector2(0.000f, seaLevelPercentChunk - 0.20f), // deep ocean
             new Vector2(0.100f, seaLevelPercentChunk - 0.18f), // deep ocean
             new Vector2(0.110f, seaLevelPercentChunk - 0.06f), // ocean
-            new Vector2(0.390f, seaLevelPercentChunk - 0.05f), // ocean
-            new Vector2(0.400f, seaLevelPercentChunk), // mainland height
-            new Vector2(0.499f, seaLevelPercentChunk + step * 4),
-            new Vector2(0.800f, seaLevelPercentChunk + plateauElevationPercent), // plateau
-            new Vector2(0.850f, seaLevelPercentChunk + plateauElevationPercent + step),
-            new Vector2(1.000f, seaLevelPercentChunk - 0.50f), // valley
+            new Vector2(0.490f, seaLevelPercentChunk - 0.05f), // ocean
+            new Vector2(0.500f, seaLevelPercentChunk), // mainland height
+            new Vector2(0.599f, seaLevelPercentChunk + step * 4),
+            new Vector2(0.600f, seaLevelPercentChunk + plateauElevationPercent), // plateau
+            new Vector2(1.000f, seaLevelPercentChunk + plateauElevationPercent + step),
         };
 
         // badlands, eroded badlands -  controlled by erosion
@@ -285,15 +282,15 @@ public class World : MonoBehaviour
 
         biomeSplinePoints = new Vector2[] // determines biome from input float (used to modify distribution)
         {
-            new Vector2(0.10f, 0.10f), // 00 Desert
-            new Vector2(0.20f, 0.20f), // 01 Mesa
-            new Vector2(0.30f, 0.30f), // 02 Savanna
-            new Vector2(0.40f, 0.40f), // 03 Fall Forest
-            new Vector2(0.50f, 0.50f), // 04 Woods
-            new Vector2(0.60f, 0.60f), // 05 Taiga
-            new Vector2(0.70f, 0.70f), // 06 Pine Forest
-            new Vector2(0.80f, 0.80f), // 07 Swamp
-            new Vector2(0.90f, 0.90f), // 08 Volcano
+            new Vector2(0.10f, 0.10f), // 
+            new Vector2(0.20f, 0.20f), // 
+            new Vector2(0.30f, 0.30f), // 
+            new Vector2(0.40f, 0.40f), // 
+            new Vector2(0.50f, 0.50f), // 
+            new Vector2(0.60f, 0.60f), // 
+            new Vector2(0.70f, 0.70f), // 
+            new Vector2(0.80f, 0.80f), // 
+            new Vector2(0.90f, 0.90f), // 
         };
 
         // not used with old terrain Gen, only used for islands which was commented out due to predictable nature of islands
@@ -442,13 +439,12 @@ public class World : MonoBehaviour
 
         if (_dimensionID <= numberofHardcodedDimensions) // 8 planets + 9 solid colored planets
         {
-            Dimension dimension = dimensions[_dimensionID];
+            dim = dimensions[_dimensionID];
 
             // worldData.blockIDsubsurface = dimension.blockIDsubsurface;
             // worldData.blockIDwater = dimension.blockIDwater;
-            worldData.hasAtmosphere = dimension.hasAtmosphere;
-            worldData.isAlive = dimension.isAlive; // controls if the world is hospitable to flora
-            worldData.biomes = dimension.biomes; // controls which biomes the world has
+            worldData.hasAtmosphere = dim.hasAtmosphere;
+            worldData.biomes = dim.biomes; // controls which biomes the world has
         }
         if (_dimensionID > numberofHardcodedDimensions) // random colored planets based on proximity to star
         {
@@ -469,27 +465,27 @@ public class World : MonoBehaviour
             if (distToStar < 2 || distToStar > 5) // if distToStar is too close or far (too hot/cold)
             {
                 worldData.hasAtmosphere = false; // world has no atmosphere
-                worldData.isAlive = false; // world inhospitable to flora
             }
             else
             {
                 worldData.hasAtmosphere = true; // world has atmosphere
-                worldData.isAlive = true; // world is hospitable to flora
             }
             worldData.biomes = new Biome[9]; // controls which biomes the world has
             for(int i = 0; i < worldData.biomes.Length; i++)
                 worldData.biomes[i] = new Biome();
         }
+        biomes = worldData.biomes;
+        numberOfBiomes = biomes.Length;
 
-        biomes[0].surfaceBlock = worldData.biomes[0].surfaceBlock;
-        biomes[1].surfaceBlock = worldData.biomes[1].surfaceBlock;
-        biomes[2].surfaceBlock = worldData.biomes[2].surfaceBlock;
-        biomes[3].surfaceBlock = worldData.biomes[3].surfaceBlock;
-        biomes[4].surfaceBlock = worldData.biomes[4].surfaceBlock;
-        biomes[5].surfaceBlock = worldData.biomes[5].surfaceBlock;
-        biomes[6].surfaceBlock = worldData.biomes[6].surfaceBlock;
-        biomes[7].surfaceBlock = worldData.biomes[7].surfaceBlock;
-        biomes[8].surfaceBlock = worldData.biomes[8].surfaceBlock;
+        //biomes[0].surfaceBlock = worldData.biomes[0].surfaceBlock;
+        //biomes[1].surfaceBlock = worldData.biomes[1].surfaceBlock;
+        //biomes[2].surfaceBlock = worldData.biomes[2].surfaceBlock;
+        //biomes[3].surfaceBlock = worldData.biomes[3].surfaceBlock;
+        //biomes[4].surfaceBlock = worldData.biomes[4].surfaceBlock;
+        //biomes[5].surfaceBlock = worldData.biomes[5].surfaceBlock;
+        //biomes[6].surfaceBlock = worldData.biomes[6].surfaceBlock;
+        //biomes[7].surfaceBlock = worldData.biomes[7].surfaceBlock;
+        //biomes[8].surfaceBlock = worldData.biomes[8].surfaceBlock;
     }
 
     public void LoadWorldChunks()
@@ -1011,8 +1007,6 @@ public class World : MonoBehaviour
            biome = biomes[SettingsStatic.LoadedSettings.biomeOverride];
         else if (!useBiomes)
            biome = biomes[0];
-        else if (!worldData.isAlive)
-           biome = biomes[7];
         else
         {
             //humidity = Noise.Get2DPerlin(xzCoords, biomeOffset, biomeScale); // needed for GetBiome function
@@ -1108,7 +1102,7 @@ public class World : MonoBehaviour
                         if (isAir && yGlobalPos < upperTerrainHeight - 10)
                             voxelValue = 0;
                         else if (yGlobalPos < upperTerrainHeight - 3)
-                            voxelValue = biome.subsurfaceBlock;
+                            voxelValue = dim.subsurfaceBlockID;
                         else
                             voxelValue = biome.soilBlock;
 
@@ -1150,12 +1144,13 @@ public class World : MonoBehaviour
             if (voxelValue == 0 && continentalness < 0.5f)
             {
                 if (yGlobalPos == Mathf.FloorToInt(seaLevelPercentChunk * VoxelData.ChunkHeight)) // Generate water at sealevel
-                    return biome.waterBlock; // water
+                    return dim.waterBlockID; // water
             }
         }
         else // BELOW OR AT TERRAIN HEIGHT
         {
             fertility = Noise.Get2DPerlin(xzCoords, 1111, .9f); // calculate for plants and structure determination
+            //fertility = Noise.Get2DPerlin(xzCoords, 234252, 1f); // calculate for plants and structure determination to overlay areas of dense and sparse vegetation
 
             isAir = GetIsAir(globalPos); // base terrain generation used to determine how much 3d noise should be used to carve out terrain (higher density at lower elevations)
             if (isAir && yGlobalPos < terrainHeight - 10)
@@ -1167,7 +1162,7 @@ public class World : MonoBehaviour
                 undergroundTerrainHeight = 2;
                 if (yGlobalPos == undergroundTerrainHeight && yGlobalPos > 0)
                 {
-                    if (drawSurfaceObjects && worldData.isAlive)
+                    if (drawSurfaceObjects)
                         UndergroundStructures(globalPos, yGlobalPos, xzCoords); // underground crystals and mushrooms
                 }
 
@@ -1190,7 +1185,7 @@ public class World : MonoBehaviour
                     return 0;
 
                 // subsurface block pass (50% of blocks underground)
-                voxelValue = biome.subsurfaceBlock;
+                voxelValue = dim.subsurfaceBlockID;
                 if(yGlobalPos > terrainHeight - 20)
                     voxelValue = biome.caveBlockID2;
                 if(yGlobalPos > terrainHeight - 10)
@@ -1214,7 +1209,7 @@ public class World : MonoBehaviour
 
                     if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
                         voxelValue = 0;
-                    if ( yGlobalPos < terrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.01f, 0.6f + 0.1f * weirdness)) // medium cave (somewhat rare)
+                    if ( yGlobalPos < terrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.01f + 0.1f * weirdness, 0.5f)) // medium cave (somewhat rare)
                         voxelValue = 0;
                     if (Noise.Get3DPerlin(globalPos, 30, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
                         voxelValue = 0;
@@ -1253,9 +1248,9 @@ public class World : MonoBehaviour
                 if (terrainHeightPercentChunk < seaLevelPercentChunk)
                     voxelValue = 32; // sand block for underwater at terrainHeight
 
-                if(drawSurfaceObjects && worldData.isAlive)
+                if(drawSurfaceObjects)
                 {
-                    if (terrainHeightPercentChunk > seaLevelPercentChunk) // only place flora on worlds marked isAlive or if biome is monolith
+                    if (terrainHeightPercentChunk > seaLevelPercentChunk)
                         SurfaceStructures(globalPos, yGlobalPos, xzCoords);
                     else
                         UnderWaterStructures(globalPos, yGlobalPos, xzCoords);
@@ -1308,17 +1303,14 @@ public class World : MonoBehaviour
 
     public void UnderWaterStructures(Vector3Int globalPos, int yGlobalPos, Vector2 xzCoords)
     {
-        //if(fertility > 0 && fertility <= 0.5f)
+        for (int i = 0; i < biome.underwaterStructures.Length; i++) // for all underwaterStructures (rare game element for looting structure)
         {
-            for (int i = 0; i < biome.underwaterStructures.Length; i++) // for all underwaterStructures (rare game element for looting structure)
+            if (biome.underwaterStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
             {
-                if (biome.underwaterStructures[i].minHeight + yGlobalPos < VoxelData.ChunkHeight)
+                if (Noise.Get2DPerlin(xzCoords, biome.underwaterStructures[i].placementOffset, biome.underwaterStructures[i].floraPlacementScale) > biome.underwaterStructures[i].floraPlacementThreshold)
                 {
-                    if (Noise.Get2DPerlin(xzCoords, biome.underwaterStructures[i].placementOffset, biome.underwaterStructures[i].floraPlacementScale) > biome.underwaterStructures[i].floraPlacementThreshold)
-                    {
-                        modifications.Enqueue(Structure.GenerateSurfaceOb(biome.underwaterStructures[i].floraIndex, globalPos, biome.underwaterStructures[i].minHeight, +
-                            biome.underwaterStructures[i].maxHeight, biome.underwaterStructures[i].minRadius, biome.underwaterStructures[i].maxRadius, fertility, isOverworld, biome.underwaterStructures[i].blockID));
-                    }
+                    modifications.Enqueue(Structure.GenerateSurfaceOb(biome.underwaterStructures[i].floraIndex, globalPos, biome.underwaterStructures[i].minHeight, +
+                        biome.underwaterStructures[i].maxHeight, biome.underwaterStructures[i].minRadius, biome.underwaterStructures[i].maxRadius, fertility, isOverworld, biome.underwaterStructures[i].blockID));
                 }
             }
         }
@@ -1353,6 +1345,8 @@ public class World : MonoBehaviour
                 }
                 if (maxHeight + yGlobalPos < VoxelData.ChunkHeight - 5)
                 {
+                    //float largeFloraThreshold = biome.largeFlora[i].floraPlacementThreshold; // doesn't look as good with sparse trees
+
                     if (Noise.Get2DPerlin(xzCoords, biome.largeFlora[i].placementOffset, biome.largeFlora[i].floraPlacementScale) > biome.largeFlora[i].floraPlacementThreshold)
                     {
                         modifications.Enqueue(Structure.GenerateSurfaceOb(biome.largeFlora[i].floraIndex, globalPos, minHeight, +
@@ -1387,10 +1381,10 @@ public class World : MonoBehaviour
 
         // 3 different Perlin Noise maps create 3 distinct modifiers that can interact when the noise is overlayed
 
-        float perlinScaleModifier = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * 0.05f;
+        //float perlinScaleModifier = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * 0.1f; // value that modifies perlin scales (0 to 0.1f) not used as these values have been refined to not stretch terrain
 
         // ORIGINAL WORLD TERRAIN GEN (used for more variation in terrain, not guaranteed islands)
-        continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f + perlinScaleModifier * 0.01f); // how far from coast, spline points scaled for 0.08f noise scale
+        continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f); // how far from coast, spline points scaled for 0.08f noise scale
 
         // TEST ISLAND TERRAIN GEN (commented out due to predictable nature of terrain gen started looking too similar)
         // continentalness = 0 (low land), dips below sea level
@@ -1401,7 +1395,7 @@ public class World : MonoBehaviour
         //continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB) + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), 0f, 1f);
 
         //erosion = Noise.Get2DPerlin(xzCoords, 1, 0.1f); // how flat or mountainous (reduced values near coast) // broken
-        peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f + perlinScaleModifier);
+        peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f);// + perlinScaleModifier);
 
         // use spline points to determine terrainHeight for each component
         // from example https://www.youtube.com/watch?v=CSa5O6knuwI&t=1360s
@@ -1411,7 +1405,7 @@ public class World : MonoBehaviour
         peaksAndValleysFactor *= biome.peaksAndValleysMultiplier; // biome affects peaks and valleys Factor
 
         // larger values expose weird 3D noise terrain (larger noise gives larger patches of values)
-        weirdness = GetValueFromSplinePoints(Noise.Get2DPerlin(xzCoords, 2492, 0.5f + perlinScaleModifier * 0.5f), weirdnessSplinePoints); // affects how much 3D noise is shown (carves caves into surface and underground)
+        weirdness = GetValueFromSplinePoints(Noise.Get2DPerlin(xzCoords, 2492, 0.5f), weirdnessSplinePoints); // affects how much 3D noise is shown (carves caves into surface and underground)
 
         // EXAMPLE: modification of terrain Shaping based on cached biomeID (not actual desired result so commented out)
         // if(biomeID == 1)
@@ -1499,9 +1493,28 @@ public class World : MonoBehaviour
         // dial in the scale factors to match island heights
         // based off temperature, use spline points to split up which biome gets selected
 
-        int biomeIndex = 5; // woods as default
+        int biomeIndex = 3; // default value
         //biomeIndex = Mathf.FloorToInt(temperature * numberOfBiomes); // even chance for all biomes, is not perfectly sized for islands
         biomeIndex = Mathf.FloorToInt(GetValueFromSplinePoints(temperature, biomeSplinePoints) * numberOfBiomes); // uses biomeSpline Points for more rare biomes
+
+        //if(continentalness > 0.6f)
+        //{
+        //    if (temperature < 0.5f)
+        //        biomeIndex = 0;
+        //    else
+        //        biomeIndex = 1;
+        //}
+        //else
+        //{
+        //    if (temperature <= 0.25f)
+        //        biomeIndex = 2;
+        //    if (temperature > 0.25f && temperature < 0.5f)
+        //        biomeIndex = 3;
+        //    if (temperature > 0.5f && temperature < 0.75f)
+        //        biomeIndex = 4;
+        //    else
+        //        biomeIndex = 5;
+        //}
 
         //// ERROR: the problem with this is the sinusoidal functions do not give even-biome distributions (long flat peaks)
         //// make biome map a 2D function of x and z coordinate with same size as continentalness so each island is its own biome
@@ -1552,29 +1565,29 @@ public class World : MonoBehaviour
         if (humidity > 0 && humidity < 0.333f) // dry
         {
             if (temperature > 0.5f && temperature < 1.0f) // cold
-                return 0; // Desert
+                return 0;
             else if (temperature > 0.45f && temperature < 0.5f)
-                return 1; // Mesa
+                return 1;
             else // assumes value is between 0f and 0.45f // warm
-                return 2; // Savanna
+                return 2;
         }
         else if (humidity > 0.333f && humidity < 0.7f) // temperate (common biomes)
         {
             if (temperature > 0.78f && temperature < 1.0f)
-                return 3; // Fall Forest
+                return 3;
             else if (temperature > 0.50f && temperature < 0.78f) // common
-                return 4; // Woods
+                return 4;
             else if (temperature > 0.45f && temperature < 0.50f) // common
-                return 5; // Taiga
+                return 5;
             else // assumes value is between 0f and 0.45f
-                return 6; // Pine Forest
+                return 6;
         }
         else // assumes value is between 0.7f and 1f // rare biomes
         {
             if (temperature > 0.5f && temperature < 0.5f) // cold
-                return 7; // Swamp
+                return 7;
             else
-                return 8; // volcano
+                return 8;
         }
     }
 

@@ -10,16 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 01 Mesa
+  m_Name: 103 Fall Forest
   m_EditorClassIdentifier: 
   generateClouds: 1
-  peaksAndValleysMultiplier: 1.2
-  surfaceBlock: 33
+  peaksAndValleysMultiplier: 1
+  surfaceBlock: 6
   subsurfaceBlock: 3
-  soilBlock: 33
+  soilBlock: 6
   waterBlock: 37
-  caveBlockID1: 33
-  caveBlockID2: 33
+  caveBlockID1: 3
+  caveBlockID2: 3
   underwaterStructures:
   - name: Grass
     floraIndex: 16
@@ -46,9 +46,9 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass Brown
+  - name: Grass
     floraIndex: 16
-    blockID: 65
+    blockID: 17
     floraZoneScale: 1.3
     floraZoneThreshold: 0.6
     floraPlacementScale: 15
@@ -58,19 +58,31 @@ MonoBehaviour:
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  largeFlora:
-  - name: Cactus
-    floraIndex: 3
-    blockID: 0
-    floraZoneScale: 1.3
+  - name: Mushroom
+    floraIndex: 16
+    blockID: 18
+    floraZoneScale: 2
     floraZoneThreshold: 0.6
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.9
+    placementOffset: 1
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 2
+  largeFlora:
+  - name: TreeFall Red
+    floraIndex: 14
+    blockID: 40
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.8
     floraPlacementScale: 15
     floraPlacementThreshold: 0.8
     placementOffset: 1
-    minHeight: 7
-    maxHeight: 13
-    minRadius: 1
-    maxRadius: 1
+    minHeight: 14
+    maxHeight: 24
+    minRadius: 4
+    maxRadius: 6
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21
@@ -172,4 +184,4 @@ MonoBehaviour:
     scale: 1
     threshold: 0.58
     noiseOffset: 9
-  material: {fileID: 2100000, guid: 775b07fd891a96e488b69792dc5ed87a, type: 2}
+  material: {fileID: 2100000, guid: dc128da37257dfb4dbffc044eb5816cb, type: 2}

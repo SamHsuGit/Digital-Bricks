@@ -155,11 +155,11 @@ public class Controller : NetworkBehaviour
         new int[] {2,                                          16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 1 = wood (allows to mine stone faster)
         new int[] {2,                                          16,                    22, 23, 24, 25, 26, 27, 28, 29, 30,    }, // tool ID 2 = stone (allows to mine gold)
         new int[] {2,                                                                     23, 24, 25, 26, 27, 28, 29, 30,    }, // tool ID 3 = steel (allows to mine crystal)
-        new int[] {2,                                                                                                        }, // tool ID 4 = crystal light green (mine any block)
-        new int[] {2,                                                                                                        }, // tool ID 5 = crystal dark green (mine any block)
-        new int[] {2,                                                                                                        }, // tool ID 6 = crystal blue (mine any block)
-        new int[] {2,                                                                                                        }, // tool ID 7 = crystal orange (mine any block)
-        new int[] {2,                                                                                                        }, // tool ID 8 = crystal red (mine any block)
+        new int[] {                                                                                                          }, // tool ID 4 = crystal light green (mine any block)
+        new int[] {                                                                                                          }, // tool ID 5 = crystal dark green (mine any block)
+        new int[] {                                                                                                          }, // tool ID 6 = crystal blue (mine any block)
+        new int[] {                                                                                                          }, // tool ID 7 = crystal orange (mine any block)
+        new int[] {                                                                                                          }, // tool ID 8 = crystal red (mine any block)
     };
 
     // needed to load and export placedBricks, derived from blockTypes defined in world prefab
