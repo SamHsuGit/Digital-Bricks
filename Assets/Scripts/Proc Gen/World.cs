@@ -268,7 +268,7 @@ public class World : MonoBehaviour
             new Vector2(0.60f, 0.05f),
             new Vector2(0.80f, 0.10f),
             new Vector2(0.85f, 0.50f),// peaks
-            new Vector2(1.00f, 0.80f), // peaks
+            new Vector2(1.00f, 0.70f), // peaks
         };
 
         // weirdness - exposes 3d noise above terrain elevation
@@ -1062,7 +1062,7 @@ public class World : MonoBehaviour
             if (continentalness < 0.5f)
                 cloudHeightPercent = 0.60f;
             else
-                cloudHeightPercent = 0.90f;
+                cloudHeightPercent = 0.85f;
 
             if (biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 4) // && !inBox) // determines cloud altitude
             {

@@ -71,6 +71,7 @@ public class Controller : NetworkBehaviour
     public bool hasFire = false;
     public bool hasGrabEnabled = false;
     public int slotsFilled;
+    public bool canSprint = true;
 
     public float lookVelocity = 0.1f;
     public float lookSpeed = 0.1f;
@@ -1141,7 +1142,11 @@ public class Controller : NetworkBehaviour
 
         float percent = (1.0f - ((float)slotsFilled / (inventorySlots.Length + toolbar.slots.Length)) * 0.5f); // 0.5f factor reduces impact of encumberment
         //Debug.Log(percent + " = " + slotsFilled + " slotsFilled / 36");
-        voxelCollider.walkSpeed = voxelCollider.maxWalkSpeed * percent; // walk speed is set as percentage of total slots filled
+        if (percent == 0)
+            canSprint = false;
+        else
+            canSprint = true;
+        //voxelCollider.walkSpeed = voxelCollider.maxWalkSpeed * percent; // walk speed is set as percentage of total slots filled
     }
 
     void GiveUpgradeIfMatched(int _blockID)
@@ -3099,11 +3104,17 @@ public class Controller : NetworkBehaviour
                 canMove = false;
         }
 
-        // APPLY GRAVITY AND MOVE FORCES
-        if(canMove)
-            velocityPlayer = voxelCollider.CalculateVelocity(inputHandler.move.x, inputHandler.move.y, inputHandler.sprint, inputHandler.jump);
+        bool sprinting;
+        if (canSprint)
+            sprinting = inputHandler.sprint;
         else
-            velocityPlayer = voxelCollider.CalculateVelocity(0, 0, inputHandler.sprint, inputHandler.jump);
+            sprinting = false;
+
+        // APPLY GRAVITY AND MOVE FORCES
+        if (canMove)
+            velocityPlayer = voxelCollider.CalculateVelocity(inputHandler.move.x, inputHandler.move.y, sprinting, inputHandler.jump);
+        else
+            velocityPlayer = voxelCollider.CalculateVelocity(0, 0, sprinting, inputHandler.jump);
 
         if ((Settings.WebGL || !SettingsStatic.LoadedSettings.developerMode) && inputHandler.jump && inventoryUIMode == 0)
         {
