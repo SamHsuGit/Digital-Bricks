@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: Grassland
+  m_Name: 08 Swamp
   m_EditorClassIdentifier: 
   generateClouds: 1
   peaksAndValleysMultiplier: 1
-  surfaceBlock: 13
+  surfaceBlock: 35
   soilBlock: 6
-  caveBlockID1: 3
-  caveBlockID2: 3
+  caveBlockID1: 6
+  caveBlockID2: 6
   underwaterStructures:
   - name: Grass
     floraIndex: 16
@@ -40,36 +40,26 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass
+  - name: Mushroom
     floraIndex: 16
-    blockID: 17
+    blockID: 18
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
-    placementOffset: 2
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
-  - name: Flower
-    floraIndex: 16
-    blockID: 20
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
-    placementOffset: 3
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
+    floraPlacementThreshold: 0.87
+    placementOffset: 1
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 2
   largeFlora:
-  - name: Tree Fall Green
-    floraIndex: 14
-    blockID: 15
+  - name: LargeMushroom
+    floraIndex: 4
+    blockID: 11
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.8
-    placementOffset: 351542
-    minHeight: 5
-    maxHeight: 13
-    minRadius: 2
+    floraPlacementThreshold: 0.73
+    placementOffset: 1
+    minHeight: 2
+    maxHeight: 10
+    minRadius: 1
     maxRadius: 6
   undergroundStructures:
   - name: Crystal Light Green

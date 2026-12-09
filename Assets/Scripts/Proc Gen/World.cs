@@ -216,7 +216,7 @@ public class World : MonoBehaviour
 
         playerCount = 0;
         if (useBiomes)
-            biomeScale = 0.05f; // smaller value = larger biomes
+            biomeScale = 0.06f; // smaller value = larger biomes
         biomeOffset = SettingsStatic.LoadedSettings.seed;
 
         // lowest acceptable drawDistance is 1
@@ -263,7 +263,8 @@ public class World : MonoBehaviour
         // jagged peaks - controlled by peaks and valleys
         peaksAndValleysSplinePoints = new Vector2[] // adds peaks
         {
-            new Vector2(0.00f, 0.00f),
+            new Vector2(0.00f, 0.10f), // little hills
+            new Vector2(0.05f, 0.00f),
             new Vector2(0.59f, 0.00f),
             new Vector2(0.60f, 0.05f),
             new Vector2(0.80f, 0.10f),
@@ -1009,9 +1010,9 @@ public class World : MonoBehaviour
            biome = biomes[0];
         else
         {
-            //humidity = Noise.Get2DPerlin(xzCoords, biomeOffset, biomeScale); // needed for GetBiome function
-            //biomeID = GetBiome();
-            biomeID = CalcBiome(); // cache for later to influence terrain shaping specific to certain biomes
+            humidity = Noise.Get2DPerlin(xzCoords, 1, biomeScale); // needed for GetBiome function
+            biomeID = GetBiome();
+            //biomeID = CalcBiome(); // cache for later to influence terrain shaping specific to certain biomes
             biome = biomes[biomeID];
         }
 
@@ -1060,9 +1061,9 @@ public class World : MonoBehaviour
             /* CLOUD PASS */
             percolation = Noise.Get2DPerlin(xzCoords, 2315, .9f); // determines cloud density and surface ob type
             if (continentalness < 0.5f)
-                cloudHeightPercent = 0.60f;
+                cloudHeightPercent = 0.60f; // large clouds over ocean
             else
-                cloudHeightPercent = 0.85f;
+                cloudHeightPercent = 0.85f; // small clouds over land
 
             if (biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 4) // && !inBox) // determines cloud altitude
             {
@@ -1074,29 +1075,36 @@ public class World : MonoBehaviour
                 else
                     return 0;
             }
+            if (biome.generateClouds && yGlobalPos == VoxelData.ChunkHeight / 2 - 2 && continentalness > 0.5f) // smaller clouds
+            {
+                if (Noise.Get2DPerlin(xzCoords, 2315, 4f) < 0.30f)
+                    return 4;
+                else
+                    return 0;
+            }
 
             // UPPER TERRAIN HEIGHT PASS
             if (yGlobalPos <= upperTerrainHeight + 5 && continentalness > 0.6f)
             {
-               if (Noise.Get3DPerlin(globalPos, 12f, 0.04f, 0.5f))
-               {
-                   // using voxel values allows ores to generate
-                   voxelValue = 3; // stone as default
-                   // ABOVE UPPER TERRAIN HEIGHT
-                   if(yGlobalPos > upperTerrainHeight)
+                if (Noise.Get3DPerlin(globalPos, 12f, 0.04f, 0.5f))
+                {
+                    // using voxel values allows ores to generate
+                    voxelValue = 3; // stone as default
+                                    // ABOVE UPPER TERRAIN HEIGHT
+                    if (yGlobalPos > upperTerrainHeight)
                         voxelValue = 0; // air above terrain height
 
-                   //AT UPPER TERRAIN HEIGHT
-                   if (yGlobalPos == upperTerrainHeight)
-                   {
-                       voxelValue = biome.surfaceBlock;
+                    //AT UPPER TERRAIN HEIGHT
+                    if (yGlobalPos == upperTerrainHeight)
+                    {
+                        voxelValue = biome.surfaceBlock;
                         //terrainHeight = upperTerrainHeight;
                         SurfaceStructures(globalPos, yGlobalPos, xzCoords);
-                   }
-                       
+                    }
 
-                   // BELOW UPPER TERRAIN HEIGHT
-                   else if(yGlobalPos < upperTerrainHeight)
+
+                    // BELOW UPPER TERRAIN HEIGHT
+                    else if (yGlobalPos < upperTerrainHeight)
                     {
                         isAir = GetIsAir(globalPos); // base terrain generation used to determine how much 3d noise should be used to carve out terrain (higher density at lower elevations)
                         if (isAir && yGlobalPos < upperTerrainHeight - 10)
@@ -1136,9 +1144,9 @@ public class World : MonoBehaviour
                             }
                         }
                     }
-               }
-               else
-                   voxelValue = 0; // carve out air using 3D perlin noise
+                }
+                else
+                    voxelValue = 0; // carve out air using 3D perlin noise
             }
 
             if (voxelValue == 0 && continentalness < 0.5f)
@@ -1559,36 +1567,54 @@ public class World : MonoBehaviour
         // If this array is missing it is filled when the game starts, as well any - 1 values in the array.
         // The converter source provided for developers doesn't include any biome sources, however.
 
-        // // OLD ALGORITHM: Based on Minecraft, used temp and humidity from cloud calc...
-        // // too often generates snowy biomes per minecraft youtube video
+        // // OLD ALGORITHM: Based on Minecraft, used temp and humidity from cloud calc....
+        // 10 biomes
 
-        if (humidity > 0 && humidity < 0.333f) // dry
+        int biomeIndex = 4; // default value
+
+        // // for testing
+        //if (temperature < 0.35f) // freezing
+        //    biomeIndex = 2; // snow
+        //else if (temperature >= 0.35f && temperature < 0.5f) // cold
+        //    biomeIndex = 5; // alpine
+        //else if (temperature >= 0.5f && temperature < 0.65f) // warm
+        //    biomeIndex = 4; // grassland
+        //else if (temperature >= 0.65f) // hot
+        //    biomeIndex = 3; // mesa
+
+        if (humidity > 0 && humidity <= 0.35f) // dry
         {
-            if (temperature > 0.5f && temperature < 1.0f) // cold
-                return 0;
-            else if (temperature > 0.45f && temperature < 0.5f)
-                return 1;
-            else // assumes value is between 0f and 0.45f // warm
-                return 2;
+            if (temperature < 0.5f) // warm
+                biomeIndex = 0; // desert
+            else if (temperature >= 0.5f) // hot
+                biomeIndex = 7; // volcano
         }
-        else if (humidity > 0.333f && humidity < 0.7f) // temperate (common biomes)
+        else if (humidity >= 0.35f && humidity < 0.5f) // temperate (common biomes)
         {
-            if (temperature > 0.78f && temperature < 1.0f)
-                return 3;
-            else if (temperature > 0.50f && temperature < 0.78f) // common
-                return 4;
-            else if (temperature > 0.45f && temperature < 0.50f) // common
-                return 5;
-            else // assumes value is between 0f and 0.45f
-                return 6;
+            biomeIndex = 4; // grassland
         }
-        else // assumes value is between 0.7f and 1f // rare biomes
+        else if (humidity >= 0.5f && humidity < 0.65f) // temperate (common biomes)
         {
-            if (temperature > 0.5f && temperature < 0.5f) // cold
-                return 7;
-            else
-                return 8;
+            if (temperature < 0.5f) // freezing
+                biomeIndex = 2; // snow
+            else if (temperature >= 0.5f) // cold
+                biomeIndex = 5; // alpine
         }
+        else if (humidity >= 0.65f) // wet (small biomes)
+        {
+            if (temperature < 0.5f) // freezing
+                biomeIndex = 3; // mesa
+            else if (temperature >= 0.5f) // hot
+                biomeIndex = 8; // swamp
+        }
+
+        // out of bounds checking
+        if (biomeIndex > biomes.Length - 1)
+            biomeIndex = biomes.Length - 1;
+        else if (biomeIndex < 0)
+            biomeIndex = 0;
+
+        return biomeIndex;
     }
 
     public void AddVBOToChunk(ChunkCoord chunkCoord)

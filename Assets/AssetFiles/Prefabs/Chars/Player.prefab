@@ -889,6 +889,7 @@ MonoBehaviour:
   hasFire: 0
   hasGrabEnabled: 0
   slotsFilled: 0
+  canSprint: 1
   lookVelocity: 1
   lookSpeed: 0.1
   invertY: 0
