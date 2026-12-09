@@ -1043,6 +1043,9 @@ public class World : MonoBehaviour
         // Re-Calc upper terrainHeight
         upperTerrainHeight = Mathf.FloorToInt(terrainHeight * 0.5f) + Mathf.FloorToInt(UpperTerrainHeightPercent * VoxelData.ChunkHeight);
 
+        if(yGlobalPos > 3 && continentalness > 0.6f && Noise.Get2DPerlin(xzCoords, 215315, 0.4f) > 0.75f) // ravines (threshhold is size, perlin noise scale controls frequency)
+            return 0;
+
         ///* ABOVE TERRAINHEIGHT *///
         if (yGlobalPos > terrainHeight && yGlobalPos < VoxelData.ChunkHeight)
         {
@@ -1585,27 +1588,27 @@ public class World : MonoBehaviour
         if (humidity > 0 && humidity <= 0.35f) // dry
         {
             if (temperature < 0.5f) // warm
-                biomeIndex = 0; // desert
+                biomeIndex = 0; // mesa
             else if (temperature >= 0.5f) // hot
-                biomeIndex = 7; // volcano
+                biomeIndex = 4; // volcano
         }
         else if (humidity >= 0.35f && humidity < 0.5f) // temperate (common biomes)
         {
-            biomeIndex = 4; // grassland
+            biomeIndex = 2; // grassland
         }
         else if (humidity >= 0.5f && humidity < 0.65f) // temperate (common biomes)
         {
             if (temperature < 0.5f) // freezing
-                biomeIndex = 2; // snow
+                biomeIndex = 1; // snow
             else if (temperature >= 0.5f) // cold
-                biomeIndex = 5; // alpine
+                biomeIndex = 3; // alpine
         }
         else if (humidity >= 0.65f) // wet (small biomes)
         {
             if (temperature < 0.5f) // freezing
-                biomeIndex = 3; // mesa
+                biomeIndex = 0; // mesa
             else if (temperature >= 0.5f) // hot
-                biomeIndex = 8; // swamp
+                biomeIndex = 5; // swamp
         }
 
         // out of bounds checking

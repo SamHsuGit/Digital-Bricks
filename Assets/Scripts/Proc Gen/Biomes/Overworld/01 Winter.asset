@@ -10,18 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 04 Grassland
+  m_Name: 01 Winter
   m_EditorClassIdentifier: 
-  generateClouds: 1
+  generateClouds: 0
   peaksAndValleysMultiplier: 1
-  surfaceBlock: 13
-  soilBlock: 6
-  caveBlockID1: 3
-  caveBlockID2: 3
+  surfaceBlock: 34
+  subsurfaceBlock: 3
+  soilBlock: 4
+  waterBlock: 66
+  caveBlockID1: 4
+  caveBlockID2: 66
   underwaterStructures:
   - name: Grass
     floraIndex: 16
     blockID: 17
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 6
@@ -32,6 +36,8 @@ MonoBehaviour:
   - name: Grass Brown
     floraIndex: 16
     blockID: 65
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 65
@@ -40,9 +46,11 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass
+  - name: Grass Brown
     floraIndex: 16
-    blockID: 17
+    blockID: 65
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 2
@@ -50,31 +58,25 @@ MonoBehaviour:
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  - name: Flower
-    floraIndex: 16
-    blockID: 20
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
-    placementOffset: 3
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
   largeFlora:
-  - name: Tree Fall Green
-    floraIndex: 14
-    blockID: 15
+  - name: Snowy Evergreen
+    floraIndex: 10
+    blockID: 4
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.8
-    placementOffset: 351542
-    minHeight: 5
-    maxHeight: 13
+    placementOffset: 1
+    minHeight: 7
+    maxHeight: 24
     minRadius: 2
-    maxRadius: 6
+    maxRadius: 10
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21
     blockID: 48
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.99
     placementOffset: 21563
@@ -85,6 +87,8 @@ MonoBehaviour:
   - name: Crystal Green
     floraIndex: 16
     blockID: 22
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 32165
@@ -95,6 +99,8 @@ MonoBehaviour:
   - name: dungeon
     floraIndex: 22
     blockID: 48
+    floraZoneScale: 1.3
+    floraZoneThreshold: 0.8
     floraPlacementScale: 15
     floraPlacementThreshold: 0.99
     placementOffset: 16586
@@ -166,3 +172,4 @@ MonoBehaviour:
     scale: 1
     threshold: 0.58
     noiseOffset: 9
+  material: {fileID: 2100000, guid: b700c0d6a3c2ea74a93fac79733e55d1, type: 2}

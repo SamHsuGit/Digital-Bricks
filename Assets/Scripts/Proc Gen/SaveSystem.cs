@@ -38,6 +38,7 @@ public static class SaveSystem
         // Error when trying to do this multithreaded
         // Thread playerDataThread = new Thread(() => SavePlayerStats(world, savePath));
         // playerDataThread.Start();
+        savePath = Settings.AppSaveDataPath + "/saves/" + worldData.seed + "/";
         SavePlayerStats(world, savePath);
 
         // Sharing Violation Error caused by multiple threads accessing same chunk file?
@@ -297,7 +298,7 @@ public static class SaveSystem
 
     public static int[] LoadPlayerStats(GameObject player, string playerName)
     {
-        string loadPath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.seed + "/" + SettingsStatic.LoadedSettings.dimensionID + "/";
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.seed + "/";
         string path = loadPath + playerName + ".stats";
 
         if (File.Exists(path)) // IF PLAYER STATS FOUND
