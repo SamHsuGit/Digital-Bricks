@@ -13,12 +13,14 @@ MonoBehaviour:
   m_Name: 00 Mesa
   m_EditorClassIdentifier: 
   generateClouds: 1
-  peaksAndValleysMultiplier: 1.2
+  peaksAndValleysMultiplier: 1.4
+  ravinesThreshhold: 0.3
   surfaceBlock: 33
+  subsurfaceBlockID: 33
   soilBlock: 33
   caveBlockID1: 33
   caveBlockID2: 33
-  caveBlockID3: 31
+  caveBlockID3: 33
   underwaterStructures:
   - name: Grass
     floraIndex: 16

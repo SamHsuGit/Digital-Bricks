@@ -1043,8 +1043,15 @@ public class World : MonoBehaviour
         // Re-Calc upper terrainHeight
         upperTerrainHeight = Mathf.FloorToInt(terrainHeight * 0.5f) + Mathf.FloorToInt(UpperTerrainHeightPercent * VoxelData.ChunkHeight);
 
-        if(yGlobalPos > 3 && continentalness > 0.6f && Noise.Get2DPerlin(xzCoords, 215315, 0.4f) > 0.75f) // ravines (threshhold is size, perlin noise scale controls frequency)
-            return 0;
+        float ravinesNoise1 = Noise.Get2DPerlin(xzCoords, 215315, 0.4f);
+        float ravinesNoise2 = Noise.Get2DPerlin(xzCoords, 1423, 0.4f);
+        // ravines (threshhold is size, perlin noise scale controls frequency)
+        if (yGlobalPos >= Mathf.FloorToInt(seaLevelPercentChunk * VoxelData.ChunkHeight) && continentalness > 0.6f && ravinesNoise1 > biome.ravinesThreshhold && ravinesNoise2 > biome.ravinesThreshhold)
+        {
+
+            terrainHeight = Mathf.FloorToInt(seaLevelPercentChunk * VoxelData.ChunkHeight);
+            upperTerrainHeight = terrainHeight;
+        }
 
         ///* ABOVE TERRAINHEIGHT *///
         if (yGlobalPos > terrainHeight && yGlobalPos < VoxelData.ChunkHeight)
@@ -1113,14 +1120,14 @@ public class World : MonoBehaviour
                         if (isAir && yGlobalPos < upperTerrainHeight - 10)
                             voxelValue = 0;
                         else if (yGlobalPos < upperTerrainHeight - 3)
-                            voxelValue = dim.subsurfaceBlockID;
+                            voxelValue = biome.subsurfaceBlockID;
                         else
                             voxelValue = biome.soilBlock;
 
                         /* CAVE PASS */// (20% of blocks underground?)
                         //3D noise used for caves
                         // weirdness varies size of caves
-                        if (yGlobalPos < upperTerrainHeight - 10) // checks to keep caves underground to keep caves dark
+                        if (yGlobalPos < upperTerrainHeight - 10 && peaksAndValleys < 0.5f) // checks to keep caves underground to keep caves dark and keep mountains solid
                         {
                             // STRATA PASS // (25% of blocks underground)
                             //if (yGlobalPos < Mathf.FloorToInt(terrainHeight / 2))
@@ -1178,11 +1185,6 @@ public class World : MonoBehaviour
                 }
 
                 byte bottomCaveBlockID = biome.caveBlockID3; // use special caves
-                //if (weirdness < 0.2f) // if weirdness is high, use special caves
-                //    bottomCaveBlockID = biome.caveBlockID3;
-                //else
-                //    bottomCaveBlockID = 31; // dark grey by default
-
                 if (yGlobalPos == 2)
                 {
                     if (Noise.Get2DPerlin(xzCoords, 1234, 0.8f) > 0.3f)
@@ -1202,7 +1204,7 @@ public class World : MonoBehaviour
                     return 0;
 
                 // subsurface block pass (50% of blocks underground)
-                voxelValue = dim.subsurfaceBlockID;
+                voxelValue = biome.subsurfaceBlockID;
                 if(yGlobalPos > terrainHeight - 20)
                     voxelValue = biome.caveBlockID2;
                 if(yGlobalPos > terrainHeight - 10)
@@ -1216,7 +1218,7 @@ public class World : MonoBehaviour
                 /* CAVE PASS */// (20% of blocks underground?)
                 //3D noise used for caves
                 // weirdness varies size of caves
-                if (yGlobalPos < terrainHeight - 10) // checks to keep caves underground to keep caves dark
+                if (yGlobalPos < terrainHeight - 10 && peaksAndValleys < 0.5f) // checks to keep caves underground to keep caves dark and keep mountains solid
                 {
                     // STRATA PASS // (25% of blocks underground)
                     //if (yGlobalPos < Mathf.FloorToInt(terrainHeight / 2))
@@ -1226,7 +1228,7 @@ public class World : MonoBehaviour
 
                     if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
                         voxelValue = 0;
-                    if ( yGlobalPos < terrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.01f + 0.1f * weirdness, 0.5f)) // medium cave (somewhat rare)
+                    if (yGlobalPos < terrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.01f + 0.1f * weirdness, 0.5f)) // medium cave (somewhat rare)
                         voxelValue = 0;
                     if (Noise.Get3DPerlin(globalPos, 30, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
                         voxelValue = 0;

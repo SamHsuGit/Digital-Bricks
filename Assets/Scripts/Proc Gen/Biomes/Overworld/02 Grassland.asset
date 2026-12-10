@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   generateClouds: 1
   peaksAndValleysMultiplier: 1
+  ravinesThreshhold: 0.5
   surfaceBlock: 13
+  subsurfaceBlockID: 3
   soilBlock: 6
   caveBlockID1: 3
   caveBlockID2: 3

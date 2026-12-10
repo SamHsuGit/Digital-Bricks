@@ -79,7 +79,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.71733713, g: 0.9752041, b: 0.9811321, a: 0}
+  m_BackGroundColor: {r: 0.5254902, g: 0.76862746, b: 1, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -197,7 +197,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8eec174fdbab234c947e7a2280a2e5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseWalkSpeed: 15
+  walkSpeed: 7
+  maxWalkSpeed: 7
   baseSprintSpeed: 30
   baseJumpForce: 15
   isMoving: 0

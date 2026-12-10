@@ -6,7 +6,9 @@ public class Biome : ScriptableObject
     [Header("Biome Attributes")]
     public bool generateClouds;
     public float peaksAndValleysMultiplier; // increased slightly for mesa
+    public float ravinesThreshhold; // increased slightly for mesa
     public byte surfaceBlock;
+    public byte subsurfaceBlockID;
     public byte soilBlock; // used to put a soil layer between top layer and subsurface layer
     public byte caveBlockID1;
     public byte caveBlockID2;

@@ -3091,11 +3091,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 277097101524814866, guid: 4714d538d9e4e6046808ce08addc9a8d, type: 3}
       propertyPath: m_BackGroundColor.g
-      value: 1
+      value: 0.76833147
       objectReference: {fileID: 0}
     - target: {fileID: 277097101524814866, guid: 4714d538d9e4e6046808ce08addc9a8d, type: 3}
       propertyPath: m_BackGroundColor.r
-      value: 0.7688679
+      value: 0.5235849
       objectReference: {fileID: 0}
     - target: {fileID: 277097101524814866, guid: 4714d538d9e4e6046808ce08addc9a8d, type: 3}
       propertyPath: m_CullingMask.m_Bits

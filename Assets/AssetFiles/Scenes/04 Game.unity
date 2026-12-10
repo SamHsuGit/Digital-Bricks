@@ -2168,15 +2168,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542481, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: m_BackGroundColor.b
-      value: 0.7830189
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542481, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: m_BackGroundColor.g
-      value: 0.51030713
+      value: 0.76862746
       objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542481, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: m_BackGroundColor.r
-      value: 0.04801533
+      value: 0.5254902
       objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542484, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: m_Name

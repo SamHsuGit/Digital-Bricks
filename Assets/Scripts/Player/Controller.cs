@@ -218,8 +218,8 @@ public class Controller : NetworkBehaviour
     private float rotationY = 0f;
     private float rotationX = 0f;
     private float maxLookVelocity = 5f;
-    private float maxCamAngle = 90f;
-    private float minCamAngle = -90f;
+    private float maxCamAngle = 89f;
+    private float minCamAngle = -89f;
     private bool daytime = true;
     private float nextTimeToAnim = 0;
     private List<Material> cachedMaterials = new List<Material>();
@@ -720,7 +720,7 @@ public class Controller : NetworkBehaviour
 
         // set reach and mining range procedurally based on imported char model size
         grabDist = (cc.radius * 10f) + 1f;
-        tpsDist = -cc.radius * 10f; // Controls Cam distance from Model in third person mode, increased to create sense of mini scale
+        tpsDist = -cc.radius * 30f; // Controls Cam distance from Model in third person mode, increased to create sense of mini scale
     }
 
     public void SetDimensionIDServer(int oldValue, int newValue)
@@ -1241,9 +1241,9 @@ public class Controller : NetworkBehaviour
 
     void SetTPSDist()
     {
-        //commented out since Third Person Cam is now default, and want to use scroll wheel for inventory
+        ////commented out since Third Person Cam is now default, and want to use scroll wheel for inventory
         //if (inputHandler.scrollWheel.y > 0)
-        //    tpsDist++;
+        //        tpsDist++;
         //if (inputHandler.scrollWheel.y < 0)
         //    tpsDist--;
         //if (tpsDist >= 0)
@@ -3152,8 +3152,10 @@ public class Controller : NetworkBehaviour
             playerCameraOrigin.transform.eulerAngles = new Vector3(rotation.y, rotation.x, 0f);
 
             if (isMoving || holdingSprint)
+            {
                 // rotate char model to face same y direction as camera
                 charModelOrigin.transform.eulerAngles = new Vector3(0, playerCameraOrigin.transform.rotation.eulerAngles.y, 0);
+            }
         }
 
 
@@ -3313,8 +3315,8 @@ public class Controller : NetworkBehaviour
         if (Settings.OnlinePlay)
             nametag.SetActive(true);
 
-        playerCameraBoxCollider.enabled = false;
-        playerCameraVoxelCollider.enabled = false;
+        playerCameraBoxCollider.enabled = true;
+        playerCameraVoxelCollider.enabled = true;
         charController.enabled = false;
         charController.enabled = true;
 
