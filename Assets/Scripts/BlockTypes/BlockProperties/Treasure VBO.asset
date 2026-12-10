@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Treasure VBO
   m_EditorClassIdentifier: Assembly-CSharp::BlockProperties
   stackMax: 64
+  hardness: 3
   isDrawn: 0
   isSolid: 1
   renderNeighborFaces: 1

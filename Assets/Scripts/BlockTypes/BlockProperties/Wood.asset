@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Wood
   m_EditorClassIdentifier: Assembly-CSharp::BlockProperties
   stackMax: 64
+  hardness: 2
   isDrawn: 1
   isSolid: 1
   renderNeighborFaces: 0

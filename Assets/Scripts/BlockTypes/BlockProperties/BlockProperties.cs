@@ -6,6 +6,7 @@ using UnityEngine;
 public class BlockProperties : ScriptableObject
 {
     public int stackMax;
+    public float hardness;
     public bool isDrawn;
     public bool isSolid;
     public bool renderNeighborFaces;

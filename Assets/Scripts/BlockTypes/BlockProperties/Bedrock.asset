@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Bedrock
   m_EditorClassIdentifier: Assembly-CSharp::BlockProperties
   stackMax: 64
+  hardness: 50
   isDrawn: 1
   isSolid: 1
   renderNeighborFaces: 0

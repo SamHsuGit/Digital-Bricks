@@ -1579,7 +1579,7 @@ public class Controller : NetworkBehaviour
 
             // MINING DELAY
 
-            if(blockDamage * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].hardness * 30)
+            if(blockDamage * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].blockProperties.hardness * 30)
             {
                 if (!World.Instance.IsGlobalPosInsideBorder(position)) // do not let player do this for blocks outside border of world (glitches)
                     return;
