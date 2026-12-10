@@ -10,6 +10,7 @@ public class Biome : ScriptableObject
     public byte soilBlock; // used to put a soil layer between top layer and subsurface layer
     public byte caveBlockID1;
     public byte caveBlockID2;
+    public byte caveBlockID3;
     public SurfaceOb[] underwaterStructures; // for best performance do not add more than 2 values
     public SurfaceOb[] smallFlora; // for best performance do not add more than 2 values
     public SurfaceOb[] largeFlora; // for best performance do not add more than 2 values

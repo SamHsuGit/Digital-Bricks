@@ -15,17 +15,14 @@ MonoBehaviour:
   generateClouds: 1
   peaksAndValleysMultiplier: 1
   surfaceBlock: 32
-  subsurfaceBlock: 3
   soilBlock: 32
-  waterBlock: 37
   caveBlockID1: 32
   caveBlockID2: 32
+  caveBlockID3: 31
   underwaterStructures:
   - name: Grass
     floraIndex: 16
     blockID: 17
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 6
@@ -36,8 +33,6 @@ MonoBehaviour:
   - name: Grass Brown
     floraIndex: 16
     blockID: 65
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 65
@@ -49,8 +44,6 @@ MonoBehaviour:
   - name: Grass Brown
     floraIndex: 16
     blockID: 65
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 2
@@ -61,8 +54,6 @@ MonoBehaviour:
   - name: Crystal Green
     floraIndex: 16
     blockID: 22
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.99
     placementOffset: 678482
@@ -74,8 +65,6 @@ MonoBehaviour:
   - name: Cactus
     floraIndex: 3
     blockID: 0
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.9
     placementOffset: 1
@@ -87,8 +76,6 @@ MonoBehaviour:
   - name: Crystal Light Green
     floraIndex: 21
     blockID: 48
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.99
     placementOffset: 21563
@@ -99,8 +86,6 @@ MonoBehaviour:
   - name: Crystal Green
     floraIndex: 16
     blockID: 22
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.6
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 32165
@@ -111,8 +96,6 @@ MonoBehaviour:
   - name: dungeon
     floraIndex: 22
     blockID: 48
-    floraZoneScale: 1.3
-    floraZoneThreshold: 0.8
     floraPlacementScale: 15
     floraPlacementThreshold: 0.99
     placementOffset: 16586
@@ -184,4 +167,3 @@ MonoBehaviour:
     scale: 1
     threshold: 0.58
     noiseOffset: 9
-  material: {fileID: 2100000, guid: b700c0d6a3c2ea74a93fac79733e55d1, type: 2}

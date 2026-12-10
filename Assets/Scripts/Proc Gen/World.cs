@@ -1177,10 +1177,16 @@ public class World : MonoBehaviour
                         UndergroundStructures(globalPos, yGlobalPos, xzCoords); // underground crystals and mushrooms
                 }
 
+                byte bottomCaveBlockID;
+                if (weirdness < 0.2f) // if weirdness is high, use special caves
+                    bottomCaveBlockID = biome.caveBlockID3;
+                else
+                    bottomCaveBlockID = 31; // dark grey by default
+
                 if (yGlobalPos == 2)
                 {
                     if (Noise.Get2DPerlin(xzCoords, 1234, 0.8f) > 0.3f)
-                        return 31; // bedrock
+                        return bottomCaveBlockID;
                     else
                         return 0; // air
                 }
@@ -1216,7 +1222,7 @@ public class World : MonoBehaviour
                     //if (yGlobalPos < Mathf.FloorToInt(terrainHeight / 2))
                     //    voxelValue = 31; // dark grey core for all worlds
                     if (yGlobalPos < Mathf.FloorToInt(terrainHeight / 3))
-                        voxelValue = 31; // fill with dark grey stone as default (isAir carves first, then these caves)
+                        voxelValue = bottomCaveBlockID; // fill with dark grey stone as default (isAir carves first, then these caves)
 
                     if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
                         voxelValue = 0;
@@ -1590,7 +1596,7 @@ public class World : MonoBehaviour
             if (temperature < 0.5f) // warm
                 biomeIndex = 0; // mesa
             else if (temperature >= 0.5f) // hot
-                biomeIndex = 4; // volcano
+                biomeIndex = 3; // alpine
         }
         else if (humidity >= 0.35f && humidity < 0.5f) // temperate (common biomes)
         {
@@ -1601,7 +1607,7 @@ public class World : MonoBehaviour
             if (temperature < 0.5f) // freezing
                 biomeIndex = 1; // snow
             else if (temperature >= 0.5f) // cold
-                biomeIndex = 3; // alpine
+                biomeIndex = 4; // volcano
         }
         else if (humidity >= 0.65f) // wet (small biomes)
         {

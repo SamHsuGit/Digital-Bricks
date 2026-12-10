@@ -18,6 +18,7 @@ MonoBehaviour:
   soilBlock: 6
   caveBlockID1: 3
   caveBlockID2: 3
+  caveBlockID3: 31
   underwaterStructures:
   - name: Grass
     floraIndex: 16
