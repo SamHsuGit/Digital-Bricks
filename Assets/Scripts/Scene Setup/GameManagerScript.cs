@@ -43,6 +43,9 @@ public class GameManagerScript : MonoBehaviour
             seed = SettingsStatic.LoadedSettings.seed;
         }
 
+        if (dimensionID > world.dimensions.Length)
+            dimensionID = 0;
+
         world.dimensionID = dimensionID;
         world.seed = seed;
 

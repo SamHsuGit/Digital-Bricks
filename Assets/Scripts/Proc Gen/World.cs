@@ -442,6 +442,9 @@ public class World : MonoBehaviour
 
         if (_dimensionID <= numberofHardcodedDimensions) // 8 planets + 9 solid colored planets
         {
+            if (_dimensionID > dimensions.Length)
+                _dimensionID = 0;
+
             dim = dimensions[_dimensionID];
             //UnityEngine.Debug.Log("dimension id = " + _dimensionID);
 

@@ -162,33 +162,22 @@ public class Health : NetworkBehaviour
             }
         }
 
-        if (transform.position.y < -20) // hurt if falling below world
+        if (transform.position.y < -20) // if host falls below world, game ends for everyone
         {
             if (Settings.OnlinePlay && hasAuthority)
-                CmdRespawn();
+                CmdEndGame();
             else
-                Respawn();
+                EndGame();
 
-            // Set new DIM ID
-            int newDimID = World.Instance.dimensionID + 1;
-            if (newDimID > World.Instance.dimensions.Length)
-                newDimID = 0;
-
-            if (Settings.OnlinePlay && hasAuthority)
-            {
-                //CmdEditSelfHealth(-1);
-                CmdSetDimID(newDimID);
-            }
-            if (!Settings.OnlinePlay)
-            {
-                //EditSelfHealth(-1);
-                SetDimID(newDimID);
-            }
+            //if (Settings.OnlinePlay && hasAuthority)
+            //{
+            //    //CmdEditSelfHealth(-1);
+            //}
+            //if (!Settings.OnlinePlay)
+            //{
+            //    //EditSelfHealth(-1);
+            //}
             //PlayHurtSound();
-
-            //EXIT TO MAIN MENU
-            controller.RequestSaveWorld();
-            controller.gameMenuComponent.Quit();
         }
     }
 
@@ -259,19 +248,37 @@ public class Health : NetworkBehaviour
     }
 
     [Command]
-    public void CmdSetDimID(int _dimID)
+    public void CmdEndGame()
     {
-        SetDimID(_dimID);
+        EndGame();
     }
 
-    public void RpcSetDimID(int _dimID)
+    [ClientRpc]
+    public void RpcEndGame()
     {
-        SetDimID(_dimID);
+        EndGame();
     }
 
-    public void SetDimID(int _dimID)
+    public void EndGame()
     {
-        SettingsStatic.LoadedSettings.dimensionID = _dimID;
+        // Set new DIM ID
+        int newDimID = World.Instance.dimensionID + 1;
+        if (newDimID > World.Instance.dimensions.Length)
+            newDimID = 0;
+        //UnityEngine.Debug.Log("newDimID = " + newDimID);
+        SettingsStatic.LoadedSettings.dimensionID = newDimID; // players will need to re join the game to get new dim id
+
+        if (Settings.OnlinePlay && hasAuthority)
+            CmdResetPosition();
+        else
+            RespawnAtDefaultSpawnPoint();
+
+        controller.RequestSaveWorld();
+
+        //EXIT TO MAIN MENU
+        //controller.gameMenuComponent.OnOptions();
+        controller.gameMenuComponent.SaveSettings();
+        controller.gameMenuComponent.Quit(); // kicks all players off server
     }
 
     // runs from gun script when things are shot, runs in this script when object falls below certain height
@@ -334,10 +341,7 @@ public class Health : NetworkBehaviour
         for (int i = 1; i < toolbar.slots.Length; i++) // empty all but first slot
             toolbar.DropAllItemsFromSlot(i);
 
-        // teleport player to last save point (do not destroy as it breaks the multiplayer network connection)
-        int[] playerStats = controller.player.playerStats;
-        Vector3 respawnPoint = new Vector3(playerStats[0], playerStats[1], playerStats[2]);
-        transform.position = respawnPoint; // reset spawn point to current location (eventually add beds to reset spawn point again)
+        RespawnAtSavePoint(); // resets position of just this player
 
         hp = hpMax;
         // game menu updates hp UI based on this scripts hp value in its own update function
@@ -352,4 +356,31 @@ public class Health : NetworkBehaviour
                 ob.GetComponent<BoxCollider>().enabled = true;
         }
     }
+
+    [Command]
+    public void CmdResetPosition()
+    {
+        RespawnAtDefaultSpawnPoint();
+    }
+
+    [ClientRpc]
+    public void RpcResetPosition()
+    {
+        RespawnAtDefaultSpawnPoint();
+    }
+
+    public void RespawnAtSavePoint()
+    {
+        // teleport player to last save point (do not destroy as it breaks the multiplayer network connection)
+        int[] playerStats = controller.player.playerStats;
+        Vector3 respawnPoint = new Vector3(playerStats[0], playerStats[1], playerStats[2]);
+        transform.position = respawnPoint; // reset spawn point to current location (eventually add beds to reset spawn point again)
+    }
+
+    public void RespawnAtDefaultSpawnPoint()
+    {
+        Vector3 respawnPoint = Settings.DefaultSpawnPosition;
+        transform.position = respawnPoint; // reset spawn point to current location (eventually add beds to reset spawn point again)
+    }
+
 }

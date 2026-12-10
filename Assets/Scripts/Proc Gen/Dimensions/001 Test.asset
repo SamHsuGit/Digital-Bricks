@@ -19,5 +19,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9665b3b1574c1da44944a9219df3b4c4, type: 2}
   - {fileID: 11400000, guid: 9665b3b1574c1da44944a9219df3b4c4, type: 2}
   - {fileID: 11400000, guid: 9665b3b1574c1da44944a9219df3b4c4, type: 2}
-  waterBlockID: 36
+  waterBlockID: 47
   hasAtmosphere: 0
