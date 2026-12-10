@@ -53,16 +53,6 @@ MonoBehaviour:
     maxRadius: 0
   largeFlora: []
   undergroundStructures:
-  - name: Crystal Light Green
-    floraIndex: 21
-    blockID: 48
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.99
-    placementOffset: 21563
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
   - name: Crystal Green
     floraIndex: 16
     blockID: 22
@@ -73,16 +63,26 @@ MonoBehaviour:
     maxHeight: 5
     minRadius: 1
     maxRadius: 3
-  - name: dungeon
-    floraIndex: 22
-    blockID: 48
+  - name: Crystal Orange
+    floraIndex: 16
+    blockID: 26
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.99
-    placementOffset: 16586
-    minHeight: 0
+    floraPlacementThreshold: 0.895
+    placementOffset: 252423
+    minHeight: 2
     maxHeight: 5
-    minRadius: 0
-    maxRadius: 6
+    minRadius: 1
+    maxRadius: 3
+  - name: Crystal Red
+    floraIndex: 16
+    blockID: 30
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.898
+    placementOffset: 4325
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 3
   lodes:
   - nodeName: Ore Steel
     blockID: 19

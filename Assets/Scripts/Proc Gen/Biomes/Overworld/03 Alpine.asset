@@ -73,16 +73,16 @@ MonoBehaviour:
     minRadius: 2
     maxRadius: 10
   undergroundStructures:
-  - name: Crystal Light Green
-    floraIndex: 21
-    blockID: 48
+  - name: Tree Fall Green
+    floraIndex: 14
+    blockID: 15
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.99
-    placementOffset: 21563
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
+    floraPlacementThreshold: 0.8
+    placementOffset: 351542
+    minHeight: 5
+    maxHeight: 13
+    minRadius: 2
+    maxRadius: 6
   - name: Crystal Green
     floraIndex: 16
     blockID: 22

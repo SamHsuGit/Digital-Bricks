@@ -1177,11 +1177,11 @@ public class World : MonoBehaviour
                         UndergroundStructures(globalPos, yGlobalPos, xzCoords); // underground crystals and mushrooms
                 }
 
-                byte bottomCaveBlockID;
-                if (weirdness < 0.2f) // if weirdness is high, use special caves
-                    bottomCaveBlockID = biome.caveBlockID3;
-                else
-                    bottomCaveBlockID = 31; // dark grey by default
+                byte bottomCaveBlockID = biome.caveBlockID3; // use special caves
+                //if (weirdness < 0.2f) // if weirdness is high, use special caves
+                //    bottomCaveBlockID = biome.caveBlockID3;
+                //else
+                //    bottomCaveBlockID = 31; // dark grey by default
 
                 if (yGlobalPos == 2)
                 {
