@@ -216,7 +216,7 @@ public class World : MonoBehaviour
 
         playerCount = 0;
         if (useBiomes)
-            biomeScale = 0.06f; // smaller value = larger biomes
+            biomeScale = 0.04f; // smaller value = larger biomes
         biomeOffset = SettingsStatic.LoadedSettings.seed;
 
         // lowest acceptable drawDistance is 1
@@ -325,17 +325,19 @@ public class World : MonoBehaviour
 
         setSpawnPos = false;
         worldLoaded = false;
-        if (dimensionID == 0) // cache result for use in GetVoxel
-            isOverworld = true;
-        else
-            isOverworld = false;
 
         if(!Settings.WebGL)
         {
             worldData = SaveSystem.LoadWorldData(dimensionID, seed); // sets the worldData to the value determined by planetNumber and seed which are both set in the GameManger Script
-            singleChunk = worldData.singleChunk;
+            if(dimensionID == 0)
+                singleChunk = worldData.singleChunk;
         }
         SetWorldData(dimensionID);
+
+        if (worldData.dimensionID == 0) // cache result for use in GetVoxel
+            isOverworld = true;
+        else
+            isOverworld = false;
 
         if (Settings.Platform == 2 || Settings.WebGL)
             blockTypes[blockIDbase].voxelBoundObject = null;
@@ -441,6 +443,7 @@ public class World : MonoBehaviour
         if (_dimensionID <= numberofHardcodedDimensions) // 8 planets + 9 solid colored planets
         {
             dim = dimensions[_dimensionID];
+            //UnityEngine.Debug.Log("dimension id = " + _dimensionID);
 
             // worldData.blockIDsubsurface = dimension.blockIDsubsurface;
             // worldData.blockIDwater = dimension.blockIDwater;
@@ -451,9 +454,6 @@ public class World : MonoBehaviour
         {
             //randomize blockIDs based on seed values
             // Default ProcGen values based on seed
-            //worldData.blockIDsubsurface = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            //worldData.blockIDcore = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
-            //worldData.blockIDwater = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.biomes[0].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.biomes[1].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
             worldData.biomes[2].surfaceBlock = (byte)UnityEngine.Random.Range(minRandBlockID, maxRandBlockID);
@@ -477,16 +477,6 @@ public class World : MonoBehaviour
         }
         biomes = worldData.biomes;
         numberOfBiomes = biomes.Length;
-
-        //biomes[0].surfaceBlock = worldData.biomes[0].surfaceBlock;
-        //biomes[1].surfaceBlock = worldData.biomes[1].surfaceBlock;
-        //biomes[2].surfaceBlock = worldData.biomes[2].surfaceBlock;
-        //biomes[3].surfaceBlock = worldData.biomes[3].surfaceBlock;
-        //biomes[4].surfaceBlock = worldData.biomes[4].surfaceBlock;
-        //biomes[5].surfaceBlock = worldData.biomes[5].surfaceBlock;
-        //biomes[6].surfaceBlock = worldData.biomes[6].surfaceBlock;
-        //biomes[7].surfaceBlock = worldData.biomes[7].surfaceBlock;
-        //biomes[8].surfaceBlock = worldData.biomes[8].surfaceBlock;
     }
 
     public void LoadWorldChunks()

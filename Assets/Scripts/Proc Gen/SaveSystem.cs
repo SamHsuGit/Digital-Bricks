@@ -115,7 +115,7 @@ public static class SaveSystem
             {
                 GameObject playerOb = world.players[i].playerGameObject;
                 string playerSaveName = playerOb.GetComponent<Controller>().playerName;
-                int[] playerStats = GetPlayerStats(playerOb); // save player stats
+                int[] playerStats = GetAllPlayerStats(playerOb); // save player stats
 
                 //BinaryFormatter formatter = new BinaryFormatter(); // DEPRECIATED IN .NET due to insecure deserialization vulnerability https://devblogs.microsoft.com/dotnet/binaryformatter-removed-from-dotnet-9/
                 //FileStream stream = new FileStream(savePath + playerSaveName + ".stats", FileMode.Create);
@@ -131,17 +131,17 @@ public static class SaveSystem
         }
     }
 
-    public static int[] GetPlayerStats(GameObject playerGameObject)
+    public static int[] GetAllPlayerStats(GameObject playerGameObject)
     {
         // uses same savepath as SaveWorld
         //use serialized int array to represent byte id of block and qty for each inventory and toolbar slot
         int[] playerStats = new int[] // make playerstats int array
         {
-            Mathf.FloorToInt(playerGameObject.transform.position.x),
+            Mathf.FloorToInt(playerGameObject.transform.position.x), // (index 0)
             Mathf.FloorToInt(playerGameObject.transform.position.y + 1), // add 1 unit to ensure player is not inside ground
             Mathf.FloorToInt(playerGameObject.transform.position.z),
             Mathf.FloorToInt(playerGameObject.GetComponent<Health>().hp),
-            1, // slot 1 blockID (CREATIVE SLOT)
+            1, // slot 1 blockID (CREATIVE SLOT) (index 4)
             0, // slot 1 qty (CREATIVE SLOT)
             0, // slot 1 placedBrickID
             1, // slot 2 blockID
@@ -167,7 +167,7 @@ public static class SaveSystem
             0, // slot 8 placedBrickID
             1, // slot 9 blockID
             0, // slot 9 qty
-            0, // slot 9 placedBrickID
+            0, // slot 9 placedBrickID (index 30)
             1, // inventory slot 01 blockID
             0, // inventory slot 01 qty
             0, // inventory slot 01 placedBrickID
@@ -197,7 +197,7 @@ public static class SaveSystem
             0, // inventory slot 09 placedBrickID
             1, // inventory slot 10 blockID
             0, // inventory slot 10 qty
-            0, // inventory slot 10 placedBrickID
+            0, // inventory slot 10 placedBrickID (index 60)
             1, // inventory slot 11 blockID
             0, // inventory slot 11 qty
             0, // inventory slot 11 placedBrickID
@@ -227,7 +227,7 @@ public static class SaveSystem
             0, // inventory slot 19 placedBrickID
             1, // inventory slot 20 blockID
             0, // inventory slot 20 qty
-            0, // inventory slot 20 placedBrickID
+            0, // inventory slot 20 placedBrickID (index 90)
             1, // inventory slot 21 blockID
             0, // inventory slot 21 qty
             0, // inventory slot 21 placedBrickID
@@ -237,7 +237,7 @@ public static class SaveSystem
             1, // inventory slot 23 blockID
             0, // inventory slot 23 qty
             0, // inventory slot 23 placedBrickID
-            1, // inventory slot 24 blockID
+            1, // inventory slot 24 blockID (index 100)
             0, // inventory slot 24 qty
             0, // inventory slot 24 placedBrickID
             1, // inventory slot 25 blockID
@@ -296,7 +296,7 @@ public static class SaveSystem
         return playerStats;
     }
 
-    public static int[] LoadPlayerStats(GameObject player, string playerName)
+    public static int[] LoadAllPlayerStats(GameObject player, string playerName)
     {
         string loadPath = Settings.AppSaveDataPath + "/saves/" + SettingsStatic.LoadedSettings.seed + "/";
         string path = loadPath + playerName + ".stats";
@@ -336,11 +336,11 @@ public static class SaveSystem
         //use serialized int array to represent byte id of block and qty for each inventory and toolbar slot
         int[] stats = new int[]
         {
-            Mathf.FloorToInt(Settings.DefaultSpawnPosition.x),
+            Mathf.FloorToInt(Settings.DefaultSpawnPosition.x), // (index 0)
             Mathf.FloorToInt(Settings.DefaultSpawnPosition.y),
             Mathf.FloorToInt(Settings.DefaultSpawnPosition.x),
             hpMax,
-            1, // slot 1 blockID (CREATIVE SLOT)
+            1, // slot 1 blockID (CREATIVE SLOT) (index 4)
             0, // slot 1 qty (CREATIVE SLOT)
             0, // slot 1 placedBrickID
             1, // slot 2 blockID
@@ -366,7 +366,7 @@ public static class SaveSystem
             0, // slot 8 placedBrickID
             1, // slot 9 blockID
             0, // slot 9 qty
-            0, // slot 9 placedBrickID
+            0, // slot 9 placedBrickID (index 30)
             1, // inventory slot 01 blockID
             0, // inventory slot 01 qty
             0, // inventory slot 01 placedBrickID
@@ -396,7 +396,7 @@ public static class SaveSystem
             0, // inventory slot 09 placedBrickID
             1, // inventory slot 10 blockID
             0, // inventory slot 10 qty
-            0, // inventory slot 10 placedBrickID
+            0, // inventory slot 10 placedBrickID (index 60)
             1, // inventory slot 11 blockID
             0, // inventory slot 11 qty
             0, // inventory slot 11 placedBrickID
@@ -426,7 +426,7 @@ public static class SaveSystem
             0, // inventory slot 19 placedBrickID
             1, // inventory slot 20 blockID
             0, // inventory slot 20 qty
-            0, // inventory slot 20 placedBrickID
+            0, // inventory slot 20 placedBrickID (index 90)
             1, // inventory slot 21 blockID
             0, // inventory slot 21 qty
             0, // inventory slot 21 placedBrickID
@@ -436,7 +436,7 @@ public static class SaveSystem
             1, // inventory slot 23 blockID
             0, // inventory slot 23 qty
             0, // inventory slot 23 placedBrickID
-            1, // inventory slot 24 blockID
+            1, // inventory slot 24 blockID (index 100)
             0, // inventory slot 24 qty
             0, // inventory slot 24 placedBrickID
             1, // inventory slot 25 blockID

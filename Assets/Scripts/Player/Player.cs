@@ -20,7 +20,7 @@ public class Player
 
         //int[] playerStats;
         if (!Settings.WebGL && Settings.Platform != 2)
-            playerStats = SaveSystem.LoadPlayerStats(player, name); // load current player stats from save file
+            playerStats = SaveSystem.LoadAllPlayerStats(player, name); // load current player stats from save file
         else
             playerStats = SaveSystem.GetDefaultPlayerStats(playerGameObject);
 

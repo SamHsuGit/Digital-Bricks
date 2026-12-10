@@ -143,6 +143,7 @@ public class SetupMenu : MonoBehaviour
         {
             SettingsStatic.LoadedSettings.seed = 1; // default value
         }
+        SettingsStatic.LoadedSettings.dimensionID = 0; // reset to default value
         //CopyModelFiles(); // broken, could not resolve issue with loading from Settings.CustomModelsPath in LDrawConfigRuntime
         Play();
     }

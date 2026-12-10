@@ -165,10 +165,30 @@ public class Health : NetworkBehaviour
         if (transform.position.y < -20) // hurt if falling below world
         {
             if (Settings.OnlinePlay && hasAuthority)
-                CmdEditSelfHealth(-1);
+                CmdRespawn();
+            else
+                Respawn();
+
+            // Set new DIM ID
+            int newDimID = World.Instance.dimensionID + 1;
+            if (newDimID > World.Instance.dimensions.Length)
+                newDimID = 0;
+
+            if (Settings.OnlinePlay && hasAuthority)
+            {
+                //CmdEditSelfHealth(-1);
+                CmdSetDimID(newDimID);
+            }
             if (!Settings.OnlinePlay)
-                EditSelfHealth(-1);
-            PlayHurtSound();
+            {
+                //EditSelfHealth(-1);
+                SetDimID(newDimID);
+            }
+            //PlayHurtSound();
+
+            //EXIT TO MAIN MENU
+            controller.RequestSaveWorld();
+            controller.gameMenuComponent.Quit();
         }
     }
 
@@ -236,6 +256,22 @@ public class Health : NetworkBehaviour
     {
         hp = hp + amount;
         UpdateHP(hp, hp);
+    }
+
+    [Command]
+    public void CmdSetDimID(int _dimID)
+    {
+        SetDimID(_dimID);
+    }
+
+    public void RpcSetDimID(int _dimID)
+    {
+        SetDimID(_dimID);
+    }
+
+    public void SetDimID(int _dimID)
+    {
+        SettingsStatic.LoadedSettings.dimensionID = _dimID;
     }
 
     // runs from gun script when things are shot, runs in this script when object falls below certain height

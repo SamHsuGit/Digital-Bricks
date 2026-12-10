@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
+  m_Name: 00 Test
+  m_EditorClassIdentifier: 
+  generateClouds: 1
+  peaksAndValleysMultiplier: 1.4
+  ravinesThreshhold: 0.3
+  surfaceBlock: 46
+  subsurfaceBlockID: 47
+  soilBlock: 47
+  caveBlockID1: 47
+  caveBlockID2: 47
+  caveBlockID3: 47
+  underwaterStructures: []
+  smallFlora: []
+  largeFlora:
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 1
+    minHeight: 5
+    maxHeight: 5
+    minRadius: 6
+    maxRadius: 6
+  undergroundStructures:
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Crystal Red
+    floraIndex: 16
+    blockID: 30
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 32165
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 3
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 16586
+    minHeight: 0
+    maxHeight: 5
+    minRadius: 0
+    maxRadius: 6
+  lodes:
+  - nodeName: Ore Steel
+    blockID: 19
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.56
+    noiseOffset: 19
+  - nodeName: Crystal light green
+    blockID: 22
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.65
+    noiseOffset: 16
+  - nodeName: Ore Crystal light green DEEP
+    blockID: 16
+    minHeight: 1
+    maxHeight: 9
+    scale: 2
+    threshold: 0.69
+    noiseOffset: 17
+  - nodeName: Ore Crystal dark green
+    blockID: 23
+    minHeight: 1
+    maxHeight: 9
+    scale: 1
+    threshold: 0.585
+    noiseOffset: 123
+  - nodeName: Ore Crystal blue
+    blockID: 25
+    minHeight: 1
+    maxHeight: 9
+    scale: 1
+    threshold: 0.586
+    noiseOffset: 225
+  - nodeName: Ore Crystal orange
+    blockID: 27
+    minHeight: 1
+    maxHeight: 9
+    scale: 1
+    threshold: 0.587
+    noiseOffset: 327
+  - nodeName: Ore Crystal red
+    blockID: 29
+    minHeight: 1
+    maxHeight: 9
+    scale: 1
+    threshold: 0.588
+    noiseOffset: 429
+  - nodeName: Lava
+    blockID: 36
+    minHeight: 1
+    maxHeight: 256
+    scale: 1
+    threshold: 0.58
+    noiseOffset: 5
+  - nodeName: Water
+    blockID: 37
+    minHeight: 1
+    maxHeight: 256
+    scale: 1
+    threshold: 0.58
+    noiseOffset: 9

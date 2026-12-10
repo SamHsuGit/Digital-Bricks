@@ -115,6 +115,7 @@ public class Controller : NetworkBehaviour
     public GameObject charObRun;
     //public GameObject frameOb;
     public World world;
+    [HideInInspector] public GameMenu gameMenuComponent;
 
     // used to lookup a brick material when selecting a previously placed brick, derive from world not in Controller prefab
     public Material[] brickMaterials;
@@ -193,7 +194,6 @@ public class Controller : NetworkBehaviour
     private Health health;
     private Mining mining;
     private CanvasGroup backgroundMaskCanvasGroup;
-    private GameMenu gameMenuComponent;
     private Crafting craftingComponent;
     private BoxCollider playerCameraBoxCollider;
     private VoxelCollider playerCameraVoxelCollider;
@@ -720,7 +720,7 @@ public class Controller : NetworkBehaviour
 
         // set reach and mining range procedurally based on imported char model size
         grabDist = (cc.radius * 10f) + 1f;
-        tpsDist = -cc.radius * 30f; // Controls Cam distance from Model in third person mode, increased to create sense of mini scale
+        tpsDist = -cc.radius * 10f; // Controls Cam distance from Model in third person mode, increased to create sense of mini scale
     }
 
     public void SetDimensionIDServer(int oldValue, int newValue)
