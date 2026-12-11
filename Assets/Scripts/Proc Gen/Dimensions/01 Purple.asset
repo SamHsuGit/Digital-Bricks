@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 310320405d39bd747a911d1afc7cdf50, type: 3}
-  m_Name: 001 Test
+  m_Name: 01 Purple
   m_EditorClassIdentifier: 
   biomes:
   - {fileID: 11400000, guid: 9665b3b1574c1da44944a9219df3b4c4, type: 2}
@@ -20,4 +20,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9665b3b1574c1da44944a9219df3b4c4, type: 2}
   - {fileID: 11400000, guid: 9665b3b1574c1da44944a9219df3b4c4, type: 2}
   waterBlockID: 47
-  hasAtmosphere: 0
+  hasAtmosphere: 1
+  cameraBackgroundColor: {r: 0.20741367, g: 0.5566038, b: 0.24507141, a: 0}

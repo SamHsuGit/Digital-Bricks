@@ -220,7 +220,8 @@ public class GameMenu : MonoBehaviour
     public void SaveSettings()
     {
         // Save setttings when this function is called, otherwise settings will load from latest settings file upon game start
-        SettingsStatic.LoadedSettings.timeOfDay = lighting.timeOfDay; // only write this value when saving instead of every frame update
+        //if(lighting != null)
+        //    SettingsStatic.LoadedSettings.timeOfDay = lighting.timeOfDay; // only write this value when saving instead of every frame update
         SettingsStatic.LoadedSettings.currentBrickType = controller.currentBrickType;
         SettingsStatic.LoadedSettings.currentBrickIndex = controller.currentBrickIndex;
         SettingsStatic.LoadedSettings.currentBrickRotation = controller.currentBrickRotation;

@@ -7,4 +7,5 @@ public class Dimension : ScriptableObject
     public Biome[] biomes;
     public byte waterBlockID;
     public bool hasAtmosphere;
+    public Color cameraBackgroundColor;
 }

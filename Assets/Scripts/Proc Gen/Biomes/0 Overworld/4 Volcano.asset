@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
+  m_Name: 4 Volcano
+  m_EditorClassIdentifier: 
+  generateClouds: 1
+  peaksAndValleysMultiplier: 1
+  ravinesThreshhold: 0.5
+  weirdnessMultiplier: 1
+  continentalnessMultiplier: 1
+  cloudThreshholdMultiplier: 1
+  cloudBlockID: 4
+  surfaceBlock: 2
+  subsurfaceBlockID: 3
+  soilBlock: 2
+  caveBlockID1: 3
+  caveBlockID2: 3
+  caveBlockID3: 31
+  sandBlockID: 32
+  coreLavaBlockID: 36
+  lowestLevelBlockID: 2
+  underwaterStructures:
+  - name: Grass
+    floraIndex: 16
+    blockID: 17
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 6
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Grass Brown
+    floraIndex: 16
+    blockID: 65
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 65
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  smallFlora:
+  - name: Grass Brown
+    floraIndex: 16
+    blockID: 65
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 2
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  largeFlora: []
+  undergroundStructures:
+  - name: Crystal Green
+    floraIndex: 16
+    blockID: 22
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 32165
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 3
+  - name: Crystal Orange
+    floraIndex: 16
+    blockID: 26
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.895
+    placementOffset: 252423
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 3
+  - name: Crystal Red
+    floraIndex: 16
+    blockID: 30
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.898
+    placementOffset: 4325
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 3
+  lodes:
+  - nodeName: Ore Steel
+    blockID: 19
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.56
+    noiseOffset: 19
+  - nodeName: Crystal light green
+    blockID: 22
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.65
+    noiseOffset: 16
+  - nodeName: Ore Crystal light green DEEP
+    blockID: 16
+    minHeight: 1
+    maxHeight: 9
+    scale: 2
+    threshold: 0.69
+    noiseOffset: 17
+  - nodeName: Lava
+    blockID: 36
+    minHeight: 1
+    maxHeight: 256
+    scale: 1
+    threshold: 0.58
+    noiseOffset: 5
+  - nodeName: Water
+    blockID: 37
+    minHeight: 1
+    maxHeight: 256
+    scale: 1
+    threshold: 0.58
+    noiseOffset: 9

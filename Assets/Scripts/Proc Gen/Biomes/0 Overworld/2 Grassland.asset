@@ -10,17 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 02 Grassland
+  m_Name: 2 Grassland
   m_EditorClassIdentifier: 
   generateClouds: 1
   peaksAndValleysMultiplier: 1
   ravinesThreshhold: 0.5
+  weirdnessMultiplier: 1
+  continentalnessMultiplier: 1
+  cloudThreshholdMultiplier: 1
+  cloudBlockID: 4
   surfaceBlock: 13
   subsurfaceBlockID: 3
   soilBlock: 6
   caveBlockID1: 3
   caveBlockID2: 3
   caveBlockID3: 31
+  sandBlockID: 32
+  coreLavaBlockID: 36
+  lowestLevelBlockID: 2
   underwaterStructures:
   - name: Grass
     floraIndex: 16
@@ -127,34 +134,6 @@ MonoBehaviour:
     scale: 2
     threshold: 0.69
     noiseOffset: 17
-  - nodeName: Ore Crystal dark green
-    blockID: 23
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.585
-    noiseOffset: 123
-  - nodeName: Ore Crystal blue
-    blockID: 25
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.586
-    noiseOffset: 225
-  - nodeName: Ore Crystal orange
-    blockID: 27
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.587
-    noiseOffset: 327
-  - nodeName: Ore Crystal red
-    blockID: 29
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.588
-    noiseOffset: 429
   - nodeName: Lava
     blockID: 36
     minHeight: 1

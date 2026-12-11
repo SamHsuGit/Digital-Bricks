@@ -261,19 +261,19 @@ public class Health : NetworkBehaviour
 
     public void EndGame()
     {
-        // Set new DIM ID
-        int newDimID = World.Instance.dimensionID + 1;
-        if (newDimID > World.Instance.dimensions.Length)
-            newDimID = 0;
-        //UnityEngine.Debug.Log("newDimID = " + newDimID);
-        SettingsStatic.LoadedSettings.dimensionID = newDimID; // players will need to re join the game to get new dim id
-
         if (Settings.OnlinePlay && hasAuthority)
             CmdResetPosition();
         else
             RespawnAtDefaultSpawnPoint();
 
         controller.RequestSaveWorld();
+
+        // Set new DIM ID
+        int newDimID = World.Instance.dimensionID + 1;
+        if (newDimID > World.Instance.dimensions.Length - 1)
+            newDimID = 0;
+        //UnityEngine.Debug.Log("newDimID = " + newDimID);
+        SettingsStatic.LoadedSettings.dimensionID = newDimID; // players will need to re join the game to get new dim id
 
         //EXIT TO MAIN MENU
         //controller.gameMenuComponent.OnOptions();

@@ -7,12 +7,19 @@ public class Biome : ScriptableObject
     public bool generateClouds;
     public float peaksAndValleysMultiplier; // increased slightly for mesa
     public float ravinesThreshhold; // increased slightly for mesa
+    public float weirdnessMultiplier;
+    public float continentalnessMultiplier;
+    public byte highestLevelBlockID;
+    public byte cloudBlockID;
     public byte surfaceBlock;
     public byte subsurfaceBlockID;
     public byte soilBlock; // used to put a soil layer between top layer and subsurface layer
     public byte caveBlockID1;
     public byte caveBlockID2;
     public byte caveBlockID3;
+    public byte sandBlockID;
+    public byte coreLavaBlockID;
+    public byte lowestLevelBlockID;
     public SurfaceOb[] underwaterStructures; // for best performance do not add more than 2 values
     public SurfaceOb[] smallFlora; // for best performance do not add more than 2 values
     public SurfaceOb[] largeFlora; // for best performance do not add more than 2 values

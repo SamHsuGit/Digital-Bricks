@@ -99,6 +99,7 @@ MonoBehaviour:
   dimensions:
   - {fileID: 11400000, guid: ce5bf94516745e140ae79c79c921957a, type: 2}
   - {fileID: 11400000, guid: e611d5ea4e3799a41b7f34a7ffb8813d, type: 2}
+  - {fileID: 11400000, guid: 6b1c7e19611c06e4e8f9d82155a7cbd6, type: 2}
   worldPlayer: {fileID: 4673335178978187722, guid: 3845e21ad5f59fb4996c7fc759075f1a, type: 3}
   blockMaterialLit: {fileID: 2100000, guid: b6d6bb49e12b0aa42b47b718af208cff, type: 2}
   blockMaterialUnlit: {fileID: 2100000, guid: c4fc2d828d2dcb44a8674b462e40fda5, type: 2}

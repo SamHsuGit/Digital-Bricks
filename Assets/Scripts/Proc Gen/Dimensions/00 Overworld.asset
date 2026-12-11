@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 310320405d39bd747a911d1afc7cdf50, type: 3}
-  m_Name: 000 Overworld
+  m_Name: 00 Overworld
   m_EditorClassIdentifier: 
   biomes:
   - {fileID: 11400000, guid: f877be86e53ede244bf49ee3ed657d1b, type: 2}
@@ -19,6 +19,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e695c40dc6c234e479ed41f5c7b84394, type: 2}
   - {fileID: 11400000, guid: f7e9971761b16e441b2cb2465b306386, type: 2}
   - {fileID: 11400000, guid: 1f79fc23f66fa9c48b216cef8c3ef390, type: 2}
-  subsurfaceBlockID: 33
   waterBlockID: 37
   hasAtmosphere: 1
+  cameraBackgroundColor: {r: 0.5254902, g: 0.76862746, b: 1, a: 0}

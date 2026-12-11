@@ -429,6 +429,14 @@ public class Controller : NetworkBehaviour
 
         blocksMined = 0; // reset upon each session
         bricksPlaced = 0; // reset upon each session
+
+
+        if (SettingsStatic.LoadedSettings.dimensionID > world.dimensions.Length - 1)
+            SettingsStatic.LoadedSettings.dimensionID = 0;
+        gameMenuComponent.SaveSettings();
+
+        if (SettingsStatic.LoadedSettings.dimensionID < world.dimensions.Length && world.dimensions[SettingsStatic.LoadedSettings.dimensionID].cameraBackgroundColor != null)
+            playerCamera.GetComponent<Camera>().backgroundColor = world.dimensions[SettingsStatic.LoadedSettings.dimensionID].cameraBackgroundColor;
     }
 
     private void HideChunks()

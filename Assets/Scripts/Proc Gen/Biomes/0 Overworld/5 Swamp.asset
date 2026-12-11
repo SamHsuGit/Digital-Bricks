@@ -10,17 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 00 Mesa
+  m_Name: 5 Swamp
   m_EditorClassIdentifier: 
   generateClouds: 1
-  peaksAndValleysMultiplier: 1.4
-  ravinesThreshhold: 0.3
-  surfaceBlock: 33
-  subsurfaceBlockID: 33
-  soilBlock: 33
-  caveBlockID1: 33
-  caveBlockID2: 33
-  caveBlockID3: 33
+  peaksAndValleysMultiplier: 1
+  ravinesThreshhold: 0.5
+  weirdnessMultiplier: 1
+  continentalnessMultiplier: 1
+  cloudThreshholdMultiplier: 1
+  cloudBlockID: 4
+  surfaceBlock: 35
+  subsurfaceBlockID: 3
+  soilBlock: 6
+  caveBlockID1: 6
+  caveBlockID2: 6
+  caveBlockID3: 3
+  sandBlockID: 32
+  coreLavaBlockID: 36
+  lowestLevelBlockID: 2
   underwaterStructures:
   - name: Grass
     floraIndex: 16
@@ -43,27 +50,27 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass Brown
+  - name: Mushroom
     floraIndex: 16
-    blockID: 65
+    blockID: 18
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
-    placementOffset: 2
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
-  largeFlora:
-  - name: Cactus
-    floraIndex: 3
-    blockID: 0
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.9
+    floraPlacementThreshold: 0.87
     placementOffset: 1
-    minHeight: 7
-    maxHeight: 13
+    minHeight: 2
+    maxHeight: 5
     minRadius: 1
-    maxRadius: 1
+    maxRadius: 2
+  largeFlora:
+  - name: LargeMushroom
+    floraIndex: 4
+    blockID: 11
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.73
+    placementOffset: 1
+    minHeight: 2
+    maxHeight: 10
+    minRadius: 1
+    maxRadius: 6
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21
@@ -85,15 +92,15 @@ MonoBehaviour:
     maxHeight: 5
     minRadius: 1
     maxRadius: 3
-  - name: dungeon
-    floraIndex: 22
-    blockID: 48
+  - name: MushroomLarge
+    floraIndex: 4
+    blockID: 11
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.99
-    placementOffset: 16586
-    minHeight: 0
-    maxHeight: 5
-    minRadius: 0
+    floraPlacementThreshold: 0.9
+    placementOffset: 1
+    minHeight: 2
+    maxHeight: 10
+    minRadius: 6
     maxRadius: 6
   lodes:
   - nodeName: Ore Steel
@@ -117,34 +124,6 @@ MonoBehaviour:
     scale: 2
     threshold: 0.69
     noiseOffset: 17
-  - nodeName: Ore Crystal dark green
-    blockID: 23
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.585
-    noiseOffset: 123
-  - nodeName: Ore Crystal blue
-    blockID: 25
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.586
-    noiseOffset: 225
-  - nodeName: Ore Crystal orange
-    blockID: 27
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.587
-    noiseOffset: 327
-  - nodeName: Ore Crystal red
-    blockID: 29
-    minHeight: 1
-    maxHeight: 9
-    scale: 1
-    threshold: 0.588
-    noiseOffset: 429
   - nodeName: Lava
     blockID: 36
     minHeight: 1

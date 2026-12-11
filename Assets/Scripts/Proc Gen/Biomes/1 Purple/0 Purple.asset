@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
+  m_Name: 0 Purple
+  m_EditorClassIdentifier: 
+  generateClouds: 1
+  peaksAndValleysMultiplier: 1
+  ravinesThreshhold: 1
+  weirdnessMultiplier: 5
+  continentalnessMultiplier: 1.2
+  cloudThreshholdMultiplier: 1
+  cloudBlockID: 7
+  surfaceBlock: 46
+  subsurfaceBlockID: 47
+  soilBlock: 6
+  caveBlockID1: 47
+  caveBlockID2: 47
+  caveBlockID3: 47
+  sandBlockID: 47
+  coreLavaBlockID: 47
+  lowestLevelBlockID: 47
+  underwaterStructures: []
+  smallFlora: []
+  largeFlora:
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 1
+    minHeight: 5
+    maxHeight: 5
+    minRadius: 6
+    maxRadius: 6
+  undergroundStructures:
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Crystal Dark Green
+    floraIndex: 16
+    blockID: 24
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 32165
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 3
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 16586
+    minHeight: 0
+    maxHeight: 5
+    minRadius: 0
+    maxRadius: 6
+  lodes:
+  - nodeName: Crystal dark green
+    blockID: 24
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.65
+    noiseOffset: 16
+  - nodeName: Ore Crystal dark green DEEP
+    blockID: 23
+    minHeight: 1
+    maxHeight: 9
+    scale: 2
+    threshold: 0.69
+    noiseOffset: 17

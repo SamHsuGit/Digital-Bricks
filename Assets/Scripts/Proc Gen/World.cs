@@ -331,6 +331,12 @@ public class World : MonoBehaviour
             worldData = SaveSystem.LoadWorldData(dimensionID, seed); // sets the worldData to the value determined by planetNumber and seed which are both set in the GameManger Script
             if(dimensionID == 0)
                 singleChunk = worldData.singleChunk;
+            if (worldData.dimensionID > dimensions.Length - 1 || dimensionID > dimensions.Length - 1) // out of bounds check
+            {
+                worldData.dimensionID = 0;
+                dimensionID = 0;
+            }
+                
         }
         SetWorldData(dimensionID);
 
@@ -442,7 +448,7 @@ public class World : MonoBehaviour
 
         if (_dimensionID <= numberofHardcodedDimensions) // 8 planets + 9 solid colored planets
         {
-            if (_dimensionID > dimensions.Length)
+            if (_dimensionID > dimensions.Length - 1)
                 _dimensionID = 0;
 
             dim = dimensions[_dimensionID];
@@ -977,13 +983,6 @@ public class World : MonoBehaviour
         if (SettingsStatic.LoadedSettings.loadLdrawBaseFile && !Settings.WebGL && CheckMakeBase(globalPos))
             return 0;
 
-        // bottom of world is bedrock (Must appear as first return value to override all others)
-        if (yGlobalPos == 0)
-            return 2; // bedrock floor
-
-        if (yGlobalPos == 1)
-            return 36; // lava level
-
         //// LARGE 3D NOISE PASS (affects all height levels, breaks strata, already done by isAir so was commented out)
         //weirdnessLarge = Noise.Get2DPerlin(xzCoords, 0, 0.08f);
         //if (weirdnessLarge > 0.6f && yGlobalPos > 9 && continentalness > 0.5f) // quick check to see if should carve out large areas of air using 3D noise, should be rather rare
@@ -1008,6 +1007,16 @@ public class World : MonoBehaviour
             //biomeID = CalcBiome(); // cache for later to influence terrain shaping specific to certain biomes
             biome = biomes[biomeID];
         }
+
+        // highest and lowest levels, not much calculation needed
+        if (yGlobalPos == VoxelData.ChunkHeight - 2)
+            return biome.highestLevelBlockID; // ceiling
+
+        if (yGlobalPos == 0)
+            return biome.lowestLevelBlockID; // floor
+
+        if (yGlobalPos == 1)
+            return biome.coreLavaBlockID; // lava level
 
         ///* FARLANDS PASS */ // Removed
         // uses player transform coordinates (0 to 3200 for world size of 200)
@@ -1072,16 +1081,16 @@ public class World : MonoBehaviour
             {
                 //if (temperature < 0.75f && humidity > 0.25f && percolation > 0.5f) // low temp and high humidity ensure clouds only form in certain biomes, percolation creates scattered shape
                 //if (percolation > 0.5f && yGlobalPos == VoxelData.ChunkHeight - 2)
-                //    return 4;
+                //    return biome.cloudBlockID;
                 if (percolation < 0.5f && Noise.Get3DPerlin(globalPos, 0, 0.1f, 0.5f))
-                    return 4;
+                    return biome.cloudBlockID;
                 else
                     return 0;
             }
             if (biome.generateClouds && yGlobalPos == VoxelData.ChunkHeight / 2 - 2 && continentalness > 0.5f) // smaller clouds
             {
                 if (Noise.Get2DPerlin(xzCoords, 2315, 4f) < 0.30f)
-                    return 4;
+                    return biome.cloudBlockID;
                 else
                     return 0;
             }
@@ -1258,7 +1267,7 @@ public class World : MonoBehaviour
                 // add structures like monoliths and flora like trees and plants and mushrooms
                 // uses the tallest object height to limit the altitude at which objects can spawn
                 if (terrainHeightPercentChunk < seaLevelPercentChunk)
-                    voxelValue = 32; // sand block for underwater at terrainHeight
+                    voxelValue = biome.sandBlockID; // sand block for underwater at terrainHeight
 
                 if(drawSurfaceObjects)
                 {
@@ -1396,7 +1405,7 @@ public class World : MonoBehaviour
         //float perlinScaleModifier = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * 0.1f; // value that modifies perlin scales (0 to 0.1f) not used as these values have been refined to not stretch terrain
 
         // ORIGINAL WORLD TERRAIN GEN (used for more variation in terrain, not guaranteed islands)
-        continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f); // how far from coast, spline points scaled for 0.08f noise scale
+        continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * biome.continentalnessMultiplier; // how far from coast, spline points scaled for 0.08f noise scale
 
         // TEST ISLAND TERRAIN GEN (commented out due to predictable nature of terrain gen started looking too similar)
         // continentalness = 0 (low land), dips below sea level
@@ -1453,7 +1462,7 @@ public class World : MonoBehaviour
         // high density is block, low density is air
         float density = 1f; // initialize
 
-        if(weirdness < 0.2f || continentalness < 0.5f)
+        if(weirdness < 0.2f * biome.weirdnessMultiplier || continentalness < 0.5f)
             return false;
 
         // density is inversly proportional to height (smaller density at higher elevations)
