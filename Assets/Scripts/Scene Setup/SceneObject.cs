@@ -135,29 +135,67 @@ public class SceneObject : NetworkBehaviour
             Destroy(ob, 300); // dropped voxels destroyed after 5 min
     }
 
-    private void OnTriggerEnter(Collider collider) // DESTROY VOXEL RB AFTER CERTAIN NUMBER OF COLLISIONS (was OnCollisionEnter for Rb)
-    {
-        if(collider.gameObject.tag != "Player")
-            return;
-        if (gameObject.tag == "voxelRb") // method used to pick up dropped items
-        {
-            //Debug.Log("collision");
-            placedBrickName = 0;
-            if(!pickedUp) // try to avoid putting into inventory 2x for same object collision
-                controller.PutAwayBrick((byte)typeVoxel, placedBrickName, true); // put item into player toolbar
-            pickedUp = true;
-            Destroy(gameObject);
-        }
-        else if (gameObject.tag == "voxelBit")
-        {
-            //Debug.Log("collision");
-            placedBrickName = 3024;
+    //private void OnTriggerEnter(Collider collider) // DESTROY VOXEL RB AFTER CERTAIN NUMBER OF COLLISIONS (was OnCollisionEnter for Rb)
+    //{
+    //    if(collider.gameObject.tag != "Player")
+    //        return;
+    //    if (gameObject.tag == "voxelRb") // method used to pick up dropped items
+    //    {
+    //        //Debug.Log("collision");
+    //        placedBrickName = 0;
+    //        if(!pickedUp) // try to avoid putting into inventory 2x for same object collision
+    //            controller.PutAwayBrick((byte)typeVoxel, placedBrickName, true); // put item into player toolbar
+    //        pickedUp = true;
+    //        Destroy(gameObject);
+    //    }
+    //    else if (gameObject.tag == "voxelBit")
+    //    {
+    //        //Debug.Log("collision");
+    //        placedBrickName = 3024;
 
-            if(!pickedUp) // try to avoid putting into inventory 2x for same object collision
-                controller.PutAwayBrick((byte)typeVoxelBit, placedBrickName, false); // put item into player toolbar
-            pickedUp = true;
-            Destroy(gameObject);
+    //        if(!pickedUp) // try to avoid putting into inventory 2x for same object collision
+    //            controller.PutAwayBrick((byte)typeVoxelBit, placedBrickName, false); // put item into player toolbar
+    //        pickedUp = true;
+    //        Destroy(gameObject);
+    //    }
+    //}
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if(collision == null) return;
+
+        if(collision.collider == null) return;
+
+        if (collision.collider.gameObject.tag == "Player")
+        {
+            if (gameObject.tag == "voxelRb") // method used to pick up dropped items
+            {
+                //Debug.Log("collision");
+                placedBrickName = 0;
+                if (!pickedUp) // try to avoid putting into inventory 2x for same object collision
+                    controller.PutAwayBrick((byte)typeVoxel, placedBrickName, true); // put item into player toolbar
+                pickedUp = true;
+                Destroy(gameObject);
+            }
+            else if (gameObject.tag == "voxelBit")
+            {
+                //Debug.Log("collision");
+                placedBrickName = 3024;
+
+                if (!pickedUp) // try to avoid putting into inventory 2x for same object collision
+                    controller.PutAwayBrick((byte)typeVoxelBit, placedBrickName, false); // put item into player toolbar
+                pickedUp = true;
+                Destroy(gameObject);
+            }
         }
+        //if(collision.collider.gameObject.tag == "Chunk") // causes chain reaction crashes game
+        //{
+        //    Destroy(gameObject);
+        //    // spawn some particles as visual feedback
+        //    Vector3 spawnPos = transform.position;
+        //    byte blockID = (byte)typeVoxel;
+        //    controller.CmdSpawnObject(6, blockID, spawnPos);
+        //}
         
     }
 }

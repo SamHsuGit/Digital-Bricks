@@ -1198,8 +1198,8 @@ public class Controller : NetworkBehaviour
 
         // NORMAL CONTROLS IF PICKAXE IN HAND?
         // NORMAL MINING
-        if (!holdingGrab && !holdingBuild && inputHandler.mine)
-            PressedMine();
+        //if (!holdingGrab && !holdingBuild && inputHandler.mine)
+        //    PressedMine();
             
         //// NORMAL VOXEL BUILDING
         //if (!holdingGrab && !holdingBuild && inputHandler.use)
@@ -1225,9 +1225,9 @@ public class Controller : NetworkBehaviour
             if (holdingGrab && inputHandler.mine)
                PressedBuildWhileGrab();
 
-            // IF PRESSED BUILD (WHILE LOOKING IN AIR WITH VOXEL IN INVENTORY)
-            if (!holdingBuild && inputHandler.mine)
-               PressedBuild();
+            //// IF PRESSED BUILD (WHILE LOOKING IN AIR WITH VOXEL IN INVENTORY)
+            //if (!holdingBuild && inputHandler.mine)
+            //   PressedBuild();
 
             // IF HOLDING BUILD
             if (holdingBuild && inputHandler.mine)
@@ -1249,13 +1249,17 @@ public class Controller : NetworkBehaviour
 
     void SetTPSDist()
     {
-        ////commented out since Third Person Cam is now default, and want to use scroll wheel for inventory
-        //if (inputHandler.scrollWheel.y > 0)
-        //        tpsDist++;
-        //if (inputHandler.scrollWheel.y < 0)
-        //    tpsDist--;
-        //if (tpsDist >= 0)
-        //    tpsDist = -1;
+        //commented out since Third Person Cam is now default, and want to use scroll wheel for inventory
+        tpsDist = tpsDist -inputHandler.look.y * 0.05f;
+        //float increment = 0.25f;
+        //if (inputHandler.look.y > 0)
+        //    tpsDist = tpsDist + increment;
+        //if (inputHandler.look.y < 0)
+        //    tpsDist = tpsDist - increment;
+        if (tpsDist >= -3) // min value
+            tpsDist = -3;
+        if (tpsDist < -10) // max value
+            tpsDist = -10;
         playerCamera.transform.localPosition = new Vector3(0, cc.height / 4, tpsDist);
     }
 
@@ -2094,13 +2098,13 @@ public class Controller : NetworkBehaviour
             }
             else if (removePos.gameObject.activeSelf) // in the case the world is using chunk Meshes, allows player to pickup voxels
             {
-                // do nothing if trying to grab crystals/cannot grab crystals in non-developermode
-                int removePosID = World.Instance.GetVoxelState(removePos.position).id;
-                for(int i = 0; i < blockIDsProgression.Length; i++)
-                {
-                    if(removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode)
-                        return; 
-                }
+                //// do nothing if trying to grab crystals/cannot grab crystals in non-developermode
+                //int removePosID = World.Instance.GetVoxelState(removePos.position).id;
+                //for(int i = 0; i < blockIDsProgression.Length; i++)
+                //{
+                //    if(removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode)
+                //        return; 
+                //}
 
                 holdingGrab = true;
                 heldObjectIsBrick = false;
@@ -2112,14 +2116,14 @@ public class Controller : NetworkBehaviour
         }
         else if (removePos.gameObject.activeSelf) // if removePos is active from detecting a voxel
         {
-            // do nothing if trying to grab crystals/cannot grab crystals in non-developermode
-            int removePosID = World.Instance.GetVoxelState(removePos.position).id;
-            for(int i = 0; i < blockIDsProgression.Length; i++)
-            {
-                //Debug.Log(blockIDsCrystal[i]);
-                if(removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode)
-                    return;
-            }
+            //// do nothing if trying to grab crystals/cannot grab crystals in non-developermode
+            //int removePosID = World.Instance.GetVoxelState(removePos.position).id;
+            //for(int i = 0; i < blockIDsProgression.Length; i++)
+            //{
+            //    //Debug.Log(blockIDsCrystal[i]);
+            //    if(removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode)
+            //        return;
+            //}
 
             holdingGrab = true;
             heldObjectIsBrick = false;
@@ -2132,6 +2136,10 @@ public class Controller : NetworkBehaviour
             holdingGrab = true;
             heldObjectIsBrick = false;
             PlayerPickBrickFromInventory();
+        }
+        else
+        {
+            PressedBuild(); // placed a placedBrick
         }
     }
 
@@ -2374,21 +2382,56 @@ public class Controller : NetworkBehaviour
     public void PressedBuildWhileGrab()
     {
         // CONVERT BRICK BACK INTO VOXEL
-
-        if (!heldObjectIsBrick)
+        if (!holdingGrab)
             return;
-        inputHandler.use = false; // force the input to false
-        inputHandler.mine = false; // force the input to false
 
-        holdingGrab = false;
-        reticle.SetActive(true);
-        brickPlaceDown.Play();
-        PutAwayBrick((byte)currentBrickMaterialIndex, placedBrickName, false);
-        Destroy(placedBrick);
+        if (heldObjectIsBrick)
+        {
+            inputHandler.use = false; // force the input to false
+            inputHandler.mine = false; // force the input to false
 
-        placedBrick = null;
-        heldObjectIsBrick = false;
-        movingPlacedBrickUseStoredValues = false;
+            holdingGrab = false;
+            reticle.SetActive(true);
+            brickPlaceDown.Play();
+            PutAwayBrick((byte)currentBrickMaterialIndex, placedBrickName, false);
+            Destroy(placedBrick);
+
+            placedBrick = null;
+            heldObjectIsBrick = false;
+            movingPlacedBrickUseStoredValues = false;
+        }
+        else
+        {
+            // throw voxel rb
+            if (holdingGrab) // IF HOLDING SOMETHING
+            {
+                holdingGrab = false;
+                reticle.SetActive(true);
+
+                if (grabbedPrefab != null && !heldObjectIsBrick) // IF HOLDING VOXEL
+                {
+                    Vector3 position = holdPos.position;
+
+                    shootBricks.Play();
+
+                    SpawnVoxelRbFromWorld(position, blockID);
+
+                    UpdateGrabObject(blockID);
+                }
+                else if (heldObRb != null) // IF HOLDING NON-VOXEL RB
+                {
+                    //heldObRb.linearVelocity = playerCamera.transform.forward * 25; // give some velocity forwards
+                }
+
+                if (heldObRb != null)
+                {
+                    heldObRb.useGravity = true;
+                    heldObRb.detectCollisions = true;
+                }
+                heldObRb = null;
+            }
+        }
+
     }
 
     public void PutAwayBrick(byte _blockID, int _placedBrickName, bool fromPickup)
@@ -2763,17 +2806,19 @@ public class Controller : NetworkBehaviour
                     VoxelBc.material = physicMaterial;
                     VoxelBc.center = new Vector3(0.5f, 0.5f, 0.5f);
                     VoxelBc.size = new Vector3 (1f, 1f, 1f) * 1.5f; // set slightly larger to help players pick up items
-                    VoxelBc.isTrigger = true; // if is trigger cannot collide with world but more easily picked up by player
+                    VoxelBc.isTrigger = false; // if is trigger cannot collide with world but more easily picked up by player
                     ob.tag = "voxelRb";
                     sceneObject.controller = this;
                     rb = ob.GetComponent<Rigidbody>();
                     rb.useGravity = true;
-                    rb.isKinematic = true;
+                    rb.isKinematic = false;
                     VoxelCollider vc = ob.GetComponentInChildren<VoxelCollider>();
                         vc.isItem = true; // set true to spin object
                     ob.transform.rotation = Quaternion.Euler(0, 0, 0); //zero rotation
                     ob.transform.localScale = new Vector3(1, 1, 1) * 0.75f; // scale
                     ob.transform.position += new Vector3(0, 0, 0) * 0.25f; // move to center of voxel position
+
+                    rb.linearVelocity = playerCamera.transform.forward * 2f; // give some velocity forwards
                     break;
                 }
             case 2: // IF PROJECTILE
@@ -3234,7 +3279,10 @@ public class Controller : NetworkBehaviour
         
 
         // limit transform so player cannot look up or down past the specified angles
-        rotationY = Mathf.Clamp(rotationY, minCamAngle, maxCamAngle);
+        if(camMode == 1)
+            rotationY = Mathf.Clamp(rotationY, minCamAngle, maxCamAngle);
+        else if (camMode == 2) // limited cam angles for sprinting
+            rotationY = Mathf.Clamp(rotationY, 0f, 75f);
 
         return new Vector2(rotationX, rotationY);
     }

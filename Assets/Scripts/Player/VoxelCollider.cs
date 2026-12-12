@@ -88,19 +88,19 @@ public class VoxelCollider : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (isPlayer || isCamera || !isItem) //only apply this to items
-            return;
+    //private void Update()
+    //{
+    //    if (isPlayer || isCamera || !isItem) //only apply this to items
+    //        return;
 
-        //Vector3 velocity = CalculateVelocityItem(rb.linearVelocity);
-        //rb.linearVelocity += velocity; // add velocity to existing rigidbody velocity instead of replacing it
+    //    //Vector3 velocity = CalculateVelocityItem(rb.linearVelocity);
+    //    //rb.linearVelocity += velocity; // add velocity to existing rigidbody velocity instead of replacing it
 
-        // hover the position until picked up
-        if(childTransform != null)
-            childTransform.Rotate(Vector3.up * 36f * Time.deltaTime); // spin dropped block
-        //transform.position = new Vector3(transform.position.x, originalPos.y + 3 * Mathf.Sin(3f * Time.deltaTime), transform.position.z);
-    }
+    //    // hover the position until picked up
+    //    if(childTransform != null)
+    //        childTransform.Rotate(Vector3.up * 36f * Time.deltaTime); // spin dropped block
+    //    //transform.position = new Vector3(transform.position.x, originalPos.y + 3 * Mathf.Sin(3f * Time.deltaTime), transform.position.z);
+    //}
 
     public Vector3 CalculateVelocity(float horizontal, float vertical, bool isSprinting, bool jumpRequest)
     {
