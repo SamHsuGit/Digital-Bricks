@@ -2413,8 +2413,8 @@ public class Controller : NetworkBehaviour
                     Vector3 position = holdPos.position;
 
                     shootBricks.Play();
-
-                    SpawnVoxelRbFromWorld(position, blockID);
+                    // get blockID from held object
+                    SpawnVoxelRbFromWorld(position, grabbedBlockID);
 
                     UpdateGrabObject(blockID);
                 }
@@ -2818,7 +2818,7 @@ public class Controller : NetworkBehaviour
                     ob.transform.localScale = new Vector3(1, 1, 1) * 0.75f; // scale
                     ob.transform.position += new Vector3(0, 0, 0) * 0.25f; // move to center of voxel position
 
-                    rb.linearVelocity = playerCamera.transform.forward * 2f; // give some velocity forwards
+                    rb.linearVelocity = playerCamera.transform.forward * 10f; // give some velocity forwards (shoots somewhat random direction currently...)
                     break;
                 }
             case 2: // IF PROJECTILE

@@ -22,6 +22,8 @@ public class SceneObject : NetworkBehaviour
     public Controller controller;
     //int collisionsCounter = 0;
 
+    private int sceneObjectType;
+
     void SetVoxel(int oldValue, int newValue)
     {
         StartCoroutine(ChangeEquipment(0, newValue));
@@ -74,6 +76,7 @@ public class SceneObject : NetworkBehaviour
     // and on the server from CmdDropItem in the PlayerEquip script.
     public void SetEquippedItem(int type, int typeItem)
     {
+        sceneObjectType = type;
         //GameObject[] array = controller.world.voxelPrefabs;  // tried to get from World but could not
         GameObject[] array = voxel;
         switch (type)
@@ -188,14 +191,18 @@ public class SceneObject : NetworkBehaviour
                 Destroy(gameObject);
             }
         }
-        //if(collision.collider.gameObject.tag == "Chunk") // causes chain reaction crashes game
-        //{
-        //    Destroy(gameObject);
-        //    // spawn some particles as visual feedback
-        //    Vector3 spawnPos = transform.position;
-        //    byte blockID = (byte)typeVoxel;
-        //    controller.CmdSpawnObject(6, blockID, spawnPos);
-        //}
-        
+        if (sceneObjectType == 0 && collision.collider.gameObject.tag == "Chunk") // only valid if throws voxel
+        {
+            Destroy(gameObject);
+            // spawn some particles as visual feedback
+            Vector3 spawnPos = transform.position;
+            byte blockID = (byte)typeVoxel;
+            controller.CmdSpawnObject(6, blockID, spawnPos); // spawn voxelBits
+            controller.CmdSpawnObject(6, blockID, spawnPos);
+            controller.CmdSpawnObject(6, blockID, spawnPos);
+            controller.CmdSpawnObject(6, blockID, spawnPos);
+            controller.CmdSpawnObject(6, blockID, spawnPos);
+        }
+
     }
 }
