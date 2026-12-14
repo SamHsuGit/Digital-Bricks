@@ -292,6 +292,13 @@ public class GameMenu : MonoBehaviour
         masterAudioMixer.SetFloat("soundtrackVolume", Mathf.Log10(value) * 20); // uses log base 10 for log scale of master mixer volume (decibels)
     }
 
+    public void SetSFXVolume(float value)
+    {
+        if (!Settings.WebGL)
+            SettingsStatic.LoadedSettings.volumeSFX = value;
+        masterAudioMixer.SetFloat("sfxVolume", Mathf.Log10(value) * 20); // uses log base 10 for log scale of master mixer volume (decibels)
+    }
+
     public void SetLookSensitivity(float value)
     {
         if(!Settings.WebGL)
