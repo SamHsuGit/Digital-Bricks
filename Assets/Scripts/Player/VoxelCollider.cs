@@ -150,7 +150,7 @@ public class VoxelCollider : MonoBehaviour
             baseSprintSpeed = walkSpeed * 8; // faster speed for developer mode
 
         // if we're sprinting, use the sprint multiplier
-        //baseSprintSpeed = 2 * walkSpeed; // recalculate sprint speed (accounted for in MovePlayer)
+        baseSprintSpeed = 1 * walkSpeed; // match walkSpeed was increased in Controller.MovePlayer
         if (!Settings.WebGL && SettingsStatic.LoadedSettings.developerMode) // only for developer mode?
             velocityPlayer = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * baseSprintSpeed;
         else if (isSprinting)

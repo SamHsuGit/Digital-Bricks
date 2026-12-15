@@ -191,18 +191,18 @@ public class SceneObject : NetworkBehaviour
                 Destroy(gameObject);
             }
         }
-        if (sceneObjectType == 0 && collision.collider.gameObject.tag == "Chunk") // only valid if throws voxel
-        {
-            Destroy(gameObject);
-            // spawn some particles as visual feedback
-            Vector3 spawnPos = transform.position;
-            byte blockID = (byte)typeVoxel;
-            controller.CmdSpawnObject(6, blockID, spawnPos); // spawn voxelBits
-            controller.CmdSpawnObject(6, blockID, spawnPos);
-            controller.CmdSpawnObject(6, blockID, spawnPos);
-            controller.CmdSpawnObject(6, blockID, spawnPos);
-            controller.CmdSpawnObject(6, blockID, spawnPos);
-        }
+        //if (sceneObjectType == 0 && collision.collider.gameObject.tag == "Chunk") // only valid if throws voxel (commented out as do not want to accidentally destroy voxels)
+        //{
+        //    Destroy(gameObject);
+        //    // spawn some particles as visual feedback
+        //    Vector3 spawnPos = transform.position;
+        //    byte blockID = (byte)typeVoxel;
+        //    controller.CmdSpawnObject(6, blockID, spawnPos); // spawn voxelBits
+        //    controller.CmdSpawnObject(6, blockID, spawnPos);
+        //    controller.CmdSpawnObject(6, blockID, spawnPos);
+        //    controller.CmdSpawnObject(6, blockID, spawnPos);
+        //    controller.CmdSpawnObject(6, blockID, spawnPos);
+        //}
 
     }
 }

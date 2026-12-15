@@ -17,7 +17,7 @@ MonoBehaviour:
   ravinesThreshhold: 0.5
   weirdnessMultiplier: 1
   continentalnessMultiplier: 1
-  cloudThreshholdMultiplier: 1
+  highestLevelBlockID: 0
   cloudBlockID: 4
   surfaceBlock: 13
   subsurfaceBlockID: 3
@@ -55,7 +55,7 @@ MonoBehaviour:
     blockID: 17
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
-    placementOffset: 2
+    placementOffset: 6515
     minHeight: 0
     maxHeight: 0
     minRadius: 0
@@ -65,7 +65,7 @@ MonoBehaviour:
     blockID: 20
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
-    placementOffset: 3
+    placementOffset: 1651
     minHeight: 0
     maxHeight: 0
     minRadius: 0

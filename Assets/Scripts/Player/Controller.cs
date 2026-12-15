@@ -226,7 +226,7 @@ public class Controller : NetworkBehaviour
     private string[][] ldrawPartsTypes;
     private string[] currentLDrawPartsListStringArray = new string[] { };
     private bool obfuscateBRXFILE = true; // set to true to prevent cheaters from importing a base using ldraw file format
-    private int blocksMined = 0;
+    private int bricksMined = 0;
     private int bricksPlaced = 0;
 
     private float originalColliderHeight;
@@ -428,7 +428,7 @@ public class Controller : NetworkBehaviour
         else if(!Settings.WebGL)
             toolbar.SetInventoryFromSave();
 
-        blocksMined = 0; // reset upon each session
+        bricksMined = 0; // reset upon each session
         bricksPlaced = 0; // reset upon each session
 
 
@@ -896,7 +896,7 @@ public class Controller : NetworkBehaviour
     private void SingleChunkCheck()
     {
         //Debug.Log(transform.position.x);
-        if (bricksPlaced > 0 || SettingsStatic.LoadedSettings.developerMode)
+        if (bricksMined > 0 || SettingsStatic.LoadedSettings.developerMode)
         {
             world.worldData.singleChunk = false;
             world.singleChunk = false;
@@ -1995,7 +1995,7 @@ public class Controller : NetworkBehaviour
         if (!World.Instance.IsGlobalPosInsideBorder(position) || blockID == 0 || blockID == 1 || blockID == blockIDprocGen || blockID == blockIDbase) // if the blockID at position is air, barrier, base, procGenVBO, then skip to next position
             return;
 
-        EditVoxel(position, 0, true); // destroy voxel at position
+        //EditVoxel(position, 0, true); // destroy voxel at position (commented out unless using for mining, then want to use this to spawn a voxel at position)
         if (Settings.OnlinePlay)
             CmdSpawnObject(0, blockID, position);
         else
@@ -2955,9 +2955,9 @@ public class Controller : NetworkBehaviour
     {
         if (blockID != 0 && blockID != 1) // if block is not air or barrier block
         {
-            if (blocksMined == 0)
+            if (bricksMined == 0)
                 ShowChunks();
-            blocksMined++;
+            bricksMined++;
 
             if (Settings.OnlinePlay && hasAuthority)
                 CmdEditVoxel(pos, 0, true);
@@ -3054,8 +3054,8 @@ public class Controller : NetworkBehaviour
 
             if (world.CheckForVoxel(pos, false))
             {
-                if(inputHandler.use && placePos.position != lastPos)
-                    brickPickUp.Play();
+                if (inputHandler.use && placePos.position != lastPos)
+                    brickPickUp.Play(); //PlayBlockSound(grabbedBlockID); // too loud to use block sound when moving on grid clips the audioclip, doesn't finish
 
                 removePos.position = new Vector3(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
                 placePos.position = lastPos;
