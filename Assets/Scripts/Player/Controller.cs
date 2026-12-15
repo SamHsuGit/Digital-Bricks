@@ -231,6 +231,7 @@ public class Controller : NetworkBehaviour
 
     private float originalColliderHeight;
     private int blockTypesArraySize;
+    private float walkSpeedPercent;
 
     // THE ORDER OF EVENTS IS CRITICAL FOR MULTIPLAYER!!!
     // Order of network events: https://docs.unity3d.com/Manual/NetworkBehaviourCallbacks.html
@@ -996,14 +997,14 @@ public class Controller : NetworkBehaviour
             if(inventoryUIMode == 0)
             {
                 // PRESSED SPRINT
-                if (!holdingSprint && inputHandler.sprint)
+                if (!holdingSprint && walkSpeedPercent == 1) //inputHandler.sprint)
                     PressedSprint();
 
                 if (holdingSprint && inputHandler.sprint)
                     HoldingSprint();
 
                 // RELEASED SPRINT
-                if (holdingSprint && !inputHandler.sprint)
+                if (holdingSprint && walkSpeedPercent != 1) //!inputHandler.sprint)
                     ReleasedSprint();
             }
             
@@ -3157,11 +3158,25 @@ public class Controller : NetworkBehaviour
                 canMove = false;
         }
 
+        
+        if (canSprint && isMoving)
+            walkSpeedPercent += 0.01f; // increments walk speed to run
+        else
+            walkSpeedPercent = 0;
+
+        // out of bounds checking
+        if(walkSpeedPercent > 1)
+            walkSpeedPercent = 1;
+        if(walkSpeedPercent < 0)
+            walkSpeedPercent = 0;
+
         bool sprinting;
-        if (canSprint)
-            sprinting = inputHandler.sprint;
+        if(walkSpeedPercent == 1)
+            sprinting = true;
         else
             sprinting = false;
+
+        voxelCollider.walkSpeed = voxelCollider.maxWalkSpeed * (1 + walkSpeedPercent);
 
         // APPLY GRAVITY AND MOVE FORCES
         if (canMove)
