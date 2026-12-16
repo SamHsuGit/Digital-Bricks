@@ -729,7 +729,7 @@ public class Controller : NetworkBehaviour
 
         // set reach and mining range procedurally based on imported char model size
         grabDist = (cc.radius * 10f) + 1f;
-        tpsDist = -cc.radius * 10f; // Controls Cam distance from Model in third person mode, increased to create sense of mini scale
+        tpsDist = -cc.radius * 8f; // Controls Cam distance from Model in third person mode, increased to create sense of mini scale
     }
 
     public void SetDimensionIDServer(int oldValue, int newValue)
@@ -1054,7 +1054,7 @@ public class Controller : NetworkBehaviour
                                 SetDOF();
                             SetTPSDist();
 
-                            CheckWorldInteract();
+                            //CheckWorldInteract(); // DISABLED: can only modify world in fps mode due to block editing uses raycasts which comes from camera
                         }
 
                         lookAtConstraint.constraintActive = true;
@@ -1251,16 +1251,16 @@ public class Controller : NetworkBehaviour
     void SetTPSDist()
     {
         //commented out since Third Person Cam is now default, and want to use scroll wheel for inventory
-        tpsDist = tpsDist -inputHandler.look.y * 0.05f;
+        //tpsDist = tpsDist -inputHandler.look.y * 0.05f;
         //float increment = 0.25f;
         //if (inputHandler.look.y > 0)
         //    tpsDist = tpsDist + increment;
         //if (inputHandler.look.y < 0)
         //    tpsDist = tpsDist - increment;
-        if (tpsDist >= -3) // min value
-            tpsDist = -3;
-        if (tpsDist < -10) // max value
-            tpsDist = -10;
+        // if (tpsDist >= -3) // min value
+        //     tpsDist = -3;
+        // if (tpsDist < -10) // max value
+        //     tpsDist = -10;
         playerCamera.transform.localPosition = new Vector3(0, cc.height / 4, tpsDist);
     }
 
@@ -3344,6 +3344,7 @@ public class Controller : NetworkBehaviour
 
     void CamModeFPS()
     {
+        reticle.SetActive(true);
         playerHUD.SetActive(true);
         CinematicBars.SetActive(false);
 
@@ -3380,6 +3381,7 @@ public class Controller : NetworkBehaviour
 
     void CamModeTPS()
     {
+        reticle.SetActive(false);
         playerHUD.SetActive(true);
         CinematicBars.SetActive(false);
 
