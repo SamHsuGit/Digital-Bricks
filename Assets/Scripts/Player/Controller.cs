@@ -225,7 +225,7 @@ public class Controller : NetworkBehaviour
     private List<Material> cachedMaterials = new List<Material>();
     private string[][] ldrawPartsTypes;
     private string[] currentLDrawPartsListStringArray = new string[] { };
-    private bool obfuscateBRXFILE = true; // set to true to prevent cheaters from importing a base using ldraw file format
+    private bool useBRXFILE = true; // save brick positions into custom file format
     private int bricksMined = 0;
     private int bricksPlaced = 0;
 
@@ -552,7 +552,7 @@ public class Controller : NetworkBehaviour
         string jsonString = File.ReadAllText(path);
         string base64 = JsonSerializer.Deserialize<string>(jsonString)!;
 
-        if (obfuscateBRXFILE)
+        if (useBRXFILE)
         {
             // de-obfuscate
             //https://stackoverflow.com/questions/20010374/obfuscating-randomizing-a-string
@@ -1199,9 +1199,9 @@ public class Controller : NetworkBehaviour
 
         // NORMAL CONTROLS IF PICKAXE IN HAND?
         // NORMAL MINING
-        //if (!holdingGrab && !holdingBuild && inputHandler.mine)
-        //    PressedMine();
-            
+        if (!holdingGrab && !holdingBuild && inputHandler.mine)
+            PressedMine();
+
         //// NORMAL VOXEL BUILDING
         //if (!holdingGrab && !holdingBuild && inputHandler.use)
         //    PressedPlaceBlock();
@@ -1226,9 +1226,9 @@ public class Controller : NetworkBehaviour
             if (holdingGrab && inputHandler.mine)
                PressedBuildWhileGrab();
 
-            //// IF PRESSED BUILD (WHILE LOOKING IN AIR WITH VOXEL IN INVENTORY)
-            //if (!holdingBuild && inputHandler.mine)
-            //   PressedBuild();
+            // IF PRESSED BUILD (WHILE LOOKING IN AIR WITH VOXEL IN INVENTORY)
+            if (!holdingBuild && inputHandler.mine)
+                PressedBuild(); // must be separate from inputHandler.use
 
             // IF HOLDING BUILD
             if (holdingBuild && inputHandler.mine)
@@ -1583,70 +1583,70 @@ public class Controller : NetworkBehaviour
             CmdSpawnObject(6, blockID, spawnPos);
             CmdSpawnObject(6, blockID, spawnPos);
 
-            canMine = true; // set to true by default
-            for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
-            {
-                if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
-                    canMine = false; // allow the next code to mine the block
-            }
+            //canMine = true; // set to true by default
+            //for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
+            //{
+            //    if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
+            //        canMine = false; // allow the next code to mine the block
+            //}
 
-            // MINING DELAY
+            //// MINING DELAY
 
-            if(blockDamage * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].blockProperties.hardness * 30)
-            {
-                if (!World.Instance.IsGlobalPosInsideBorder(position)) // do not let player do this for blocks outside border of world (glitches)
-                    return;
+            //if(blockDamage * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].blockProperties.hardness * 30)
+            //{
+            //    if (!World.Instance.IsGlobalPosInsideBorder(position)) // do not let player do this for blocks outside border of world (glitches)
+            //        return;
 
-                if (blockID == blockIDprocGen || blockID == blockIDbase) // cannot destroy procGen.ldr or base.ldr (imported VBO)
-                    return;
+            //    if (blockID == blockIDprocGen || blockID == blockIDbase) // cannot destroy procGen.ldr or base.ldr (imported VBO)
+            //        return;
                 
-                //PutAwayBrick(blockID); // give player a voxel for removing one from world (give player voxel until drops can use voxelCollider/no chunk meshes to collide with)
-                if(canMine)
-                {
-                    shootBricks.Play();
-                    pop.Play();
+            //    //PutAwayBrick(blockID); // give player a voxel for removing one from world (give player voxel until drops can use voxelCollider/no chunk meshes to collide with)
+            //    if(canMine)
+            //    {
+            //        shootBricks.Play();
+            //        pop.Play();
 
-                    if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
-                    {
-                        PlayerRemoveVoxel(0);
+            //        if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
+            //        {
+            //            PlayerRemoveVoxel(0);
 
-                        if(toolID == 6) // blue pickaxe
-                        {
-                            bool blockIDisOre = false;
-                            for (int i = 0; i < ores.Length; i++)
-                            {
-                                if (blockID == ores[i]) // check if block is ore
-                                    blockIDisOre = true;
-                            }
-                            if (blockIDisOre) // if so, triple drop output
-                            {
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                            }
-                            else
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                        }
-                        else
-                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+            //            if(toolID == 6) // blue pickaxe
+            //            {
+            //                bool blockIDisOre = false;
+            //                for (int i = 0; i < ores.Length; i++)
+            //                {
+            //                    if (blockID == ores[i]) // check if block is ore
+            //                        blockIDisOre = true;
+            //                }
+            //                if (blockIDisOre) // if so, triple drop output
+            //                {
+            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+            //                }
+            //                else
+            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+            //            }
+            //            else
+            //                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
 
-                    }
-                    else if (toolID == 8) // red crystal
-                    {
-                        PlayerRemoveVoxel(2); // remove 3x3x1 square of blocks (remove larger face of cave wall)
-                    }
+            //        }
+            //        else if (toolID == 8) // red crystal
+            //        {
+            //            PlayerRemoveVoxel(2); // remove 3x3x1 square of blocks (remove larger face of cave wall)
+            //        }
 
-                    // spawn some particles when mining
-                    // CmdSpawnObject(6, blockID, shootPos.transform.position);
-                    // CmdSpawnObject(6, blockID, shootPos.transform.position);
-                    //CmdSpawnObject(6, blockID, shootPos.transform.position);
-                    //CmdSpawnObject(6, blockID, shootPos.transform.position);
+            //        // spawn some particles when mining
+            //        // CmdSpawnObject(6, blockID, shootPos.transform.position);
+            //        // CmdSpawnObject(6, blockID, shootPos.transform.position);
+            //        //CmdSpawnObject(6, blockID, shootPos.transform.position);
+            //        //CmdSpawnObject(6, blockID, shootPos.transform.position);
 
-                    mined = true; // used to stop turning off all chunks but first chunk
-                }
+            //        mined = true; // used to stop turning off all chunks but first chunk
+            //    }
                 
-                blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
-            }
+            //    blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
+            //}
         }
         // IF SHOT PLACEDBRICK SITTING IN WORLD, DESTROY IT
         else if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11) && hit.transform.gameObject.tag == "placedBrick")
@@ -1946,11 +1946,32 @@ public class Controller : NetworkBehaviour
         SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 0), 1);
         SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, -1.75f), 2);
         SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 0), 3);
-        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, -1.75f), 3);
-        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 1.75f), 3);
-        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 1.75f), 3);
-        SpawnSpecificBrick("2453", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, -1.75f), 3);
-        SpawnSpecificBrick("41539", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, 0), 0);
+
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1.6f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.2f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.8f, -1.75f), 3);
+
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1.6f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.2f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.8f, 1.75f), 3);
+
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1.6f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.2f, 1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.8f, 1.75f), 3);
+
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1.6f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.2f, -1.75f), 3);
+        SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.8f, -1.75f), 3);
+
+        SpawnSpecificBrick("41539", _brickMaterialIndex, camPos, new Vector3(0, -0.2f, 0), 0);
     }
 
     void SpawnSpecificBrick(string placedBrickNameNoSuffix, int _materialIndex, Vector3 _camPos, Vector3 _position, int _rotation)
@@ -2138,10 +2159,10 @@ public class Controller : NetworkBehaviour
             heldObjectIsBrick = false;
             PlayerPickBrickFromInventory();
         }
-        else
-        {
-            PressedBuild(); // placed a placedBrick
-        }
+        //else
+        //{
+        //    PressedBuild(); // placed a placedBrick (do not do here, do in CheckWorldInteract instead, breaks placement of frame object, must be separate from inputHandler.use)
+        //}
     }
 
     void PlayerRemoveBrick(GameObject ob)
@@ -3479,8 +3500,8 @@ public class Controller : NetworkBehaviour
     public void SaveWorld(WorldData worldData)
     {
         SaveSystem.SaveWorldDataToFile(worldData, world); // save specified worldData to disk (must pass in worldData since, clients set modified chunks from server)
-        ExportPlacedBricks(false);
-        ExportPlacedBricks(true);
+        ExportPlacedBricks(false); // save brx custom file format to reimport bricks
+        ExportPlacedBricks(true); // save placedBricks as .ldr file format for use in other programs
     }
 
     public void ExportPlacedBricks(bool ldraw)
@@ -3490,16 +3511,17 @@ public class Controller : NetworkBehaviour
             return;
 
         GameObject[] placedBrickObs = GameObject.FindGameObjectsWithTag("placedBrick");
+        GameObject[] placedBrickChildObs = GameObject.FindGameObjectsWithTag("placedBrickChild");
         string cmdstr = "";
         
         if(!ldraw) // save the brick data to an obfuscated file to be loaded in next time world is loaded
         {
-            foreach (GameObject ob in placedBrickObs)
+            foreach (GameObject ob in placedBrickChildObs)
             {
-                Vector3 pos = ob.transform.position;
+                Vector3 pos = new Vector3(ob.transform.position.x, ob.transform.position.y - 0.1f, ob.transform.position.z); // remove small y offset
                 Quaternion rot = ob.transform.rotation;
                 string partname = ob.name;
-                // if(!partname.Contains(".dat")) // add prefix only if not present
+                // if(!partname.Contains(".dat")) // add suffix only if not present
                 //     partname += ".dat";
                 if (ob.GetComponentInChildren<MeshRenderer>() == null)
                     continue;
@@ -3530,7 +3552,7 @@ public class Controller : NetworkBehaviour
             //stream.Close();
             string fileName = savePath + "placedBricks.brx";
             string jsonString;
-            if (obfuscateBRXFILE)
+            if (useBRXFILE)
                 jsonString = JsonSerializer.Serialize(base64);
             else
                 jsonString = JsonSerializer.Serialize(cmdstr);
@@ -3559,7 +3581,7 @@ public class Controller : NetworkBehaviour
                     continue;
                 
                 string partname = ob.name;
-                if(!partname.Contains(".dat")) // add prefix only if not present
+                if(!partname.Contains(".dat")) // add suffix only if not present
                     partname += ".dat";
                 string color = GetLDrawColorNumber(ob).ToString();
 
@@ -3573,7 +3595,8 @@ public class Controller : NetworkBehaviour
 
                 // brick width = 20 LDRAW UNITS LDU https://www.ldraw.org/article/218.html
                 // use sup-part for part offset and get position relative to first piece
-                Vector3 pos = (ob.transform.GetChild(0).transform.position - placedBrickObs[0].transform.position) * scaleFactor;
+                Vector3 obPos = new Vector3(ob.transform.GetChild(0).transform.position.x, ob.transform.GetChild(0).transform.position.y - 0.1f, ob.transform.GetChild(0).transform.position.z); // remove small y offset
+                Vector3 pos = (obPos - placedBrickObs[0].transform.position) * scaleFactor; // subtract first brick position in world space to get to center the bricks in ldraw space
 
                 Quaternion rot = ob.transform.rotation;
                 Matrix4x4 matrix = Matrix4x4.TRS(pos, rot, new Vector3(1, 1, 1));

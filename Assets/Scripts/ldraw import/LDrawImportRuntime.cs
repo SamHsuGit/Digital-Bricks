@@ -236,7 +236,7 @@ public class LDrawImportRuntime : MonoBehaviour
             {
                 child.parent = _modelOb.transform;
                 child.gameObject.layer = 0; // changed from 10 (Lego Piece) to 0 Default layer to be able to use hit collision
-                child.gameObject.tag = "placedBrick"; // mark pieces to be able to pick up later
+                child.gameObject.tag = "placedBrickChild"; // mark pieces to be able to pick up later
                 child.name = child.name + ".dat";
             }
             if (child.childCount > 0)
