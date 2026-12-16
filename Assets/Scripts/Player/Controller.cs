@@ -2416,6 +2416,9 @@ public class Controller : NetworkBehaviour
                     shootBricks.Play();
                     // get blockID from held object
                     SpawnVoxelRbFromWorld(position, grabbedBlockID);
+                    // also spawn a few particles
+                    CmdSpawnObject(6, grabbedBlockID, position);
+                    CmdSpawnObject(6, grabbedBlockID, position);
 
                     UpdateGrabObject(blockID);
                 }
