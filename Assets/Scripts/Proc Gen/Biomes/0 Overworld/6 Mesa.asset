@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
+  m_Name: 6 Mesa
+  m_EditorClassIdentifier: 
+  generateClouds: 1
+  generateUpperLevelTerrain: 1
+  peaksAndValleysMultiplier: 1.4
+  ravinesThreshhold: 0.3
+  weirdnessMultiplier: 1
+  continentalnessMultiplier: 1
+  highestLevelBlockID: 0
+  cloudBlockID: 4
+  surfaceBlock: 33
+  subsurfaceBlockID: 33
+  soilBlock: 33
+  caveBlockID1: 33
+  caveBlockID2: 33
+  caveBlockID3: 33
+  sandBlockID: 32
+  coreLavaBlockID: 36
+  lowestLevelBlockID: 2
+  underwaterStructures:
+  - name: Grass
+    floraIndex: 16
+    blockID: 17
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 6
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Grass Brown
+    floraIndex: 16
+    blockID: 65
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 65
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  smallFlora:
+  - name: Grass Brown
+    floraIndex: 16
+    blockID: 65
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 2
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  largeFlora:
+  - name: Cactus
+    floraIndex: 3
+    blockID: 0
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.9
+    placementOffset: 1
+    minHeight: 7
+    maxHeight: 13
+    minRadius: 1
+    maxRadius: 1
+  undergroundStructures:
+  - name: Crystal Light Green
+    floraIndex: 21
+    blockID: 48
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.99
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Crystal Green
+    floraIndex: 16
+    blockID: 22
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 32165
+    minHeight: 2
+    maxHeight: 5
+    minRadius: 1
+    maxRadius: 3
+  - name: dungeon
+    floraIndex: 22
+    blockID: 48
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.99
+    placementOffset: 16586
+    minHeight: 0
+    maxHeight: 5
+    minRadius: 0
+    maxRadius: 6
+  lodes:
+  - nodeName: Ore Steel
+    blockID: 19
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.56
+    noiseOffset: 19
+  - nodeName: Crystal light green
+    blockID: 22
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.65
+    noiseOffset: 16
+  - nodeName: Ore Crystal light green DEEP
+    blockID: 16
+    minHeight: 1
+    maxHeight: 9
+    scale: 2
+    threshold: 0.69
+    noiseOffset: 17
+  - nodeName: Lava
+    blockID: 36
+    minHeight: 1
+    maxHeight: 256
+    scale: 1
+    threshold: 0.58
+    noiseOffset: 5
+  - nodeName: Water
+    blockID: 37
+    minHeight: 1
+    maxHeight: 256
+    scale: 1
+    threshold: 0.58
+    noiseOffset: 9

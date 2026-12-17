@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: 0 Purple
   m_EditorClassIdentifier: 
   generateClouds: 1
+  generateUpperLevelTerrain: 1
   peaksAndValleysMultiplier: 1
   ravinesThreshhold: 1
   weirdnessMultiplier: 5
   continentalnessMultiplier: 1.2
-  cloudThreshholdMultiplier: 1
+  highestLevelBlockID: 0
   cloudBlockID: 7
   surfaceBlock: 46
   subsurfaceBlockID: 47

@@ -1096,7 +1096,7 @@ public class World : MonoBehaviour
             }
 
             // UPPER TERRAIN HEIGHT PASS
-            if (yGlobalPos <= upperTerrainHeight + 5 && continentalness > 0.6f)
+            if (biome.generateUpperLevelTerrain && yGlobalPos <= upperTerrainHeight + 5 && continentalness > 0.6f)
             {
                 if (Noise.Get3DPerlin(globalPos, 12f, 0.04f, 0.5f))
                 {
@@ -1598,27 +1598,27 @@ public class World : MonoBehaviour
         if (humidity > 0 && humidity <= 0.35f) // dry
         {
             if (temperature < 0.5f) // warm
-                biomeIndex = 0; // mesa
+                biomeIndex = 0; // desert
             else if (temperature >= 0.5f) // hot
-                biomeIndex = 3; // alpine
+                biomeIndex = 0; // desert
         }
         else if (humidity >= 0.35f && humidity < 0.5f) // temperate (common biomes)
         {
-            biomeIndex = 2; // grassland
+            biomeIndex = 0; // desert
         }
         else if (humidity >= 0.5f && humidity < 0.65f) // temperate (common biomes)
         {
             if (temperature < 0.5f) // freezing
                 biomeIndex = 1; // snow
             else if (temperature >= 0.5f) // cold
-                biomeIndex = 4; // volcano
+                biomeIndex = 1; // snow
         }
         else if (humidity >= 0.65f) // wet (small biomes)
         {
-            if (temperature < 0.5f) // freezing
-                biomeIndex = 0; // mesa
-            else if (temperature >= 0.5f) // hot
-                biomeIndex = 5; // swamp
+            if (temperature < 0.9f) // freezing
+                biomeIndex = 0; // desert
+            else if (temperature >= 0.9f) // hot
+                biomeIndex = 2; // Grassland
         }
 
         // out of bounds checking

@@ -5,6 +5,7 @@ public class Biome : ScriptableObject
 {
     [Header("Biome Attributes")]
     public bool generateClouds;
+    public bool generateUpperLevelTerrain;
     public float peaksAndValleysMultiplier; // increased slightly for mesa
     public float ravinesThreshhold; // increased slightly for mesa
     public float weirdnessMultiplier;

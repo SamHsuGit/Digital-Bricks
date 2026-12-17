@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Biome Template
   m_EditorClassIdentifier: 
   generateClouds: 1
+  generateUpperLevelTerrain: 1
   peaksAndValleysMultiplier: 1
   ravinesThreshhold: 0.5
   weirdnessMultiplier: 1
   continentalnessMultiplier: 1
-  cloudThreshholdMultiplier: 1
+  highestLevelBlockID: 0
   cloudBlockID: 4
   surfaceBlock: 13
   subsurfaceBlockID: 3

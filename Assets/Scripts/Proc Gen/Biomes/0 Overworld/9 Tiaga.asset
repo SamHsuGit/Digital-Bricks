@@ -10,21 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 0 Mesa
+  m_Name: 9 Tiaga
   m_EditorClassIdentifier: 
-  generateClouds: 1
-  peaksAndValleysMultiplier: 1.4
-  ravinesThreshhold: 0.3
+  generateClouds: 0
+  generateUpperLevelTerrain: 1
+  peaksAndValleysMultiplier: 1
+  ravinesThreshhold: 0.5
   weirdnessMultiplier: 1
   continentalnessMultiplier: 1
-  cloudThreshholdMultiplier: 1
+  highestLevelBlockID: 0
   cloudBlockID: 4
-  surfaceBlock: 33
-  subsurfaceBlockID: 33
-  soilBlock: 33
-  caveBlockID1: 33
-  caveBlockID2: 33
-  caveBlockID3: 33
+  surfaceBlock: 34
+  subsurfaceBlockID: 3
+  soilBlock: 4
+  caveBlockID1: 4
+  caveBlockID2: 66
+  caveBlockID3: 66
   sandBlockID: 32
   coreLavaBlockID: 36
   lowestLevelBlockID: 2
@@ -61,16 +62,16 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   largeFlora:
-  - name: Cactus
-    floraIndex: 3
-    blockID: 0
+  - name: Snowy Evergreen
+    floraIndex: 10
+    blockID: 4
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.9
+    floraPlacementThreshold: 0.8
     placementOffset: 1
     minHeight: 7
-    maxHeight: 13
-    minRadius: 1
-    maxRadius: 1
+    maxHeight: 24
+    minRadius: 2
+    maxRadius: 10
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 2 Grassland
   m_EditorClassIdentifier: 
   generateClouds: 1
+  generateUpperLevelTerrain: 1
   peaksAndValleysMultiplier: 1
   ravinesThreshhold: 0.5
   weirdnessMultiplier: 1
@@ -29,16 +30,6 @@ MonoBehaviour:
   coreLavaBlockID: 36
   lowestLevelBlockID: 2
   underwaterStructures:
-  - name: Grass
-    floraIndex: 16
-    blockID: 17
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
-    placementOffset: 6
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
   - name: Grass Brown
     floraIndex: 16
     blockID: 65

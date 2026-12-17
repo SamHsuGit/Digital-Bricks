@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 0 Dark
   m_EditorClassIdentifier: 
   generateClouds: 1
+  generateUpperLevelTerrain: 1
   peaksAndValleysMultiplier: 1
   ravinesThreshhold: 1
   weirdnessMultiplier: 5
