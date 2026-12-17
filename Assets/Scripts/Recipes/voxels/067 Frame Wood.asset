@@ -17,14 +17,41 @@ MonoBehaviour:
   recipeShapes:
   - slot1: 6
     slot2: 6
-    slot3: 6
+    slot3: 0
     slot4: 6
-    slot5: 0
+    slot5: 6
+    slot6: 0
+    slot7: 0
+    slot8: 0
+    slot9: 0
+  - slot1: 0
+    slot2: 6
+    slot3: 6
+    slot4: 0
+    slot5: 6
     slot6: 6
+    slot7: 0
+    slot8: 0
+    slot9: 0
+  - slot1: 0
+    slot2: 0
+    slot3: 0
+    slot4: 6
+    slot5: 6
+    slot6: 0
     slot7: 6
     slot8: 6
+    slot9: 0
+  - slot1: 0
+    slot2: 0
+    slot3: 0
+    slot4: 0
+    slot5: 6
+    slot6: 6
+    slot7: 0
+    slot8: 6
     slot9: 6
-  outputID: 67
+  outputID: 6
   outputPlacedBrickName: 9999
   outputQty: 1
   studs: 192

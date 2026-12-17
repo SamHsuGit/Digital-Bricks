@@ -1191,8 +1191,10 @@ public class Controller : NetworkBehaviour
     {
         CheckActiveHotbarSlot();
 
-        if (inputHandler.mine && removePos.gameObject.activeSelf)
+        if (inputHandler.use) //inputHandler.mine && removePos.gameObject.activeSelf)
+        {
             blockDamage++;
+        }
         else
             blockDamage = 0;
 
@@ -1648,62 +1650,67 @@ public class Controller : NetworkBehaviour
             //    blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
             //}
         }
-        // IF SHOT PLACEDBRICK SITTING IN WORLD, DESTROY IT
-        else if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11) && hit.transform.gameObject.tag == "placedBrick")
-        {
+        //// IF SHOT PLACEDBRICK SITTING IN WORLD, DESTROY IT
+        //else if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11) && hit.transform.gameObject.tag == "placedBrick")
+        //{
+        //    blockDamage++;
+        //    if (blockDamage >= 60) // must grab for time duration to prevent accidentally breaking builds
+        //    {
+        //        brickHit.Play(); // if brick detected, play sound of hitting brick
 
-            brickHit.Play(); // if brick detected, play sound of hitting brick
+        //        //if(miningCounter >= toolMiningSpeeds[toolID])
+        //        if (!toolbar.slots[toolbar.slotIndex].HasItem)
+        //        {
+        //            GameObject hitObject = hit.transform.gameObject;
 
-            //if(miningCounter >= toolMiningSpeeds[toolID])
-            if(!toolbar.slots[toolbar.slotIndex].HasItem)
-            {
-                GameObject hitObject = hit.transform.gameObject;
-                
-                Vector3 pos = hitObject.transform.position;
-                int currentBrickMaterialIndex = GetMaterialIndex(hitObject);
-                //PutAwayBrick((byte)currentBrickMaterialIndex);
+        //            Vector3 pos = hitObject.transform.position;
+        //            int currentBrickMaterialIndex = GetMaterialIndex(hitObject);
+        //            //PutAwayBrick((byte)currentBrickMaterialIndex);
 
-                int _lookupName;
-                if(hitObject.GetComponent<SceneObject>() != null) // IF VBO
-                {
-                    _lookupName = hitObject.GetComponent<SceneObject>().placedBrickName;
-                    blockID = (byte)hitObject.GetComponent<SceneObject>().typeVoxel;
-                }
-                else // IF PLACED BRICK
-                {
-                    //Debug.Log(hitObject.name);
-                    //_lookupName = Int32.Parse(hitObject.name);
+        //            int _lookupName;
+        //            if (hitObject.GetComponent<SceneObject>() != null) // IF VBO
+        //            {
+        //                _lookupName = hitObject.GetComponent<SceneObject>().placedBrickName;
+        //                blockID = (byte)hitObject.GetComponent<SceneObject>().typeVoxel;
+        //            }
+        //            else // IF PLACED BRICK
+        //            {
+        //                //Debug.Log(hitObject.name);
+        //                //_lookupName = Int32.Parse(hitObject.name);
 
-                    string nameToParse;
-                    if(hitObject.name.Contains("."))
-                        nameToParse = hitObject.name.Substring(0, hitObject.name.IndexOf("."));
-                    else
-                        nameToParse = hitObject.name;
+        //                string nameToParse;
+        //                if (hitObject.name.Contains("."))
+        //                    nameToParse = hitObject.name.Substring(0, hitObject.name.IndexOf("."));
+        //                else
+        //                    nameToParse = hitObject.name;
 
-                    int parsedObjectName = 0;
-                    if(Int32.TryParse(nameToParse, out parsedObjectName))
-                    {
-                        _lookupName = parsedObjectName;
-                        blockID = LookupPlacedBrickMaterial(hitObject.GetComponent<MeshRenderer>().material);
-                    }
-                    else _lookupName = 3024;
-                }
+        //                int parsedObjectName = 0;
+        //                if (Int32.TryParse(nameToParse, out parsedObjectName))
+        //                {
+        //                    _lookupName = parsedObjectName;
+        //                    blockID = LookupPlacedBrickMaterial(hitObject.GetComponent<MeshRenderer>().material);
+        //                }
+        //                else _lookupName = 3024;
+        //            }
 
-                // causes issue when shooting placed bricks loaded from file
-                int dropCount = LookupPlacedBrickSize(_lookupName);
-                for(int i = 0; i < dropCount; i++)
-                {
-                    if(Settings.OnlinePlay)
-                        CmdSpawnObject(3, blockID, pos);
-                    else
-                        SpawnObject(3, blockID, pos);
-                    //SpawnVoxelRbFromWorld(hit.transform.position, (byte)currentBrickMaterialIndex);
-                }
-                shootBricks.Play();
-                pop.Play();
-                Destroy(hit.transform.gameObject);
-            }
-        }
+        //            // causes issue when shooting placed bricks loaded from file
+        //            int dropCount = LookupPlacedBrickSize(_lookupName);
+        //            for (int i = 0; i < dropCount; i++)
+        //            {
+        //                if (Settings.OnlinePlay)
+        //                    CmdSpawnObject(3, blockID, pos);
+        //                else
+        //                    SpawnObject(3, blockID, pos);
+        //                //SpawnVoxelRbFromWorld(hit.transform.position, (byte)currentBrickMaterialIndex);
+        //            }
+        //            shootBricks.Play();
+        //            pop.Play();
+        //            Destroy(hit.transform.gameObject);
+        //        }
+
+        //        blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
+        //    }
+        //}
 
         reticle.SetActive(true);
     }
@@ -1941,36 +1948,45 @@ public class Controller : NetworkBehaviour
         Vector3 camPos = playerCamera.transform.position + playerCamera.transform.forward * cc.radius * 8;
         camPos = GetGridPosVoxel(camPos); // snap to nearest grid position
         // brickMaterialIndex only works for stone 3 and wood 6
-        SpawnSpecificBrick("41539", _brickMaterialIndex, camPos, new Vector3(0, -3.4f, 0), 0);
-        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, 1.75f), 0);
-        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 0), 1);
-        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, -1.75f), 2);
-        SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 0), 3);
 
+        // floor
+        SpawnSpecificBrick("41539", _brickMaterialIndex, camPos, new Vector3(0, -3.4f, 0), 0);
+
+        //// walls
+        //SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, 1.75f), 0);
+        //SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 0), 1);
+        //SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(0, -0.4f, -1.75f), 2);
+        //SpawnSpecificBrick("59349", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 0), 3);
+
+        // post 1
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1.6f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.2f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.8f, -1.75f), 3);
 
+        // post 2
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1.6f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.2f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.8f, 1.75f), 3);
 
+        // post 3
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -0.4f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -1.6f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.2f, 1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(-1.75f, -2.8f, 1.75f), 3);
-
+        
+        // post 4
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -0.4f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -1.6f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.2f, -1.75f), 3);
         SpawnSpecificBrick("3005", _brickMaterialIndex, camPos, new Vector3(1.75f, -2.8f, -1.75f), 3);
 
+        // roof
         SpawnSpecificBrick("41539", _brickMaterialIndex, camPos, new Vector3(0, -0.2f, 0), 0);
     }
 
@@ -2085,38 +2101,51 @@ public class Controller : NetworkBehaviour
             //if (hitObject != null && (hitObject.tag == "placedBrick" || hitObject.tag == "voxelRb")) // allow players to pickup dropped items
             if (hitObject != null && hitObject.tag == "placedBrick")
             {
-                // if (Settings.OnlinePlay) // disabled for multiplayer
-                //     return;
+                blockDamage++;
 
-                reticle.SetActive(false);
-                holdingGrab = true;
-                heldObjectIsBrick = true;
-                //brickPickUp.Play(); // play block sound instead
-
-                // save values from brick object
-                int brickMaterialIndex = GetMaterialIndex(hitObject);
-                if(brickMaterialIndex == 0) // non loaded colors, move object only
+                if (blockDamage >= 60) // must grab for time duration to prevent accidentally breaking builds
                 {
-                    // no loaded colors found so reset values to default
-                    SetCurrentBrickMaterialIndex(2, 2);
-                    SetCurrentBrickType(0, 0);
-                    SetCurrentBrickIndex(0, 0);
-                    currentBrickRotation = 0;
+                    pop.Play();
+                    // if (Settings.OnlinePlay) // disabled for multiplayer
+                    //     return;
 
-                    placedBrick = hitObject;
-                }
-                else // loaded colors found
-                {
-                    SetCurrentBrickMaterialIndex(brickMaterialIndex, brickMaterialIndex);
-                    Vector2Int indexAndType = GetBrickTypeAndIndex(hitObject);
-                    SetCurrentBrickType(indexAndType.x, indexAndType.x);
-                    SetCurrentBrickIndex(indexAndType.y, indexAndType.y);
-                    currentBrickRotation = GetRotationIndexFromQuaternion(hitObject.transform.rotation);
-                    
-                    placedBrick = hitObject;
-                }
-                // store values for later if moving bricks
+                    reticle.SetActive(false);
+                    holdingGrab = true;
+                    heldObjectIsBrick = true;
+                    //brickPickUp.Play(); // play block sound instead
+
+                    // save values from brick object
+                    int brickMaterialIndex = GetMaterialIndex(hitObject);
+                    int partNameInt = 0;
+                    if (Int32.TryParse(hitObject.name, out partNameInt))
+                    {
+                        placedBrickName = partNameInt;
+                    }
+                    if (brickMaterialIndex == 0) // non loaded colors, move object only
+                    {
+                        // no loaded colors found so reset values to default
+                        SetCurrentBrickMaterialIndex(2, 2);
+                        SetCurrentBrickType(0, 0);
+                        SetCurrentBrickIndex(0, 0);
+                        currentBrickRotation = 0;
+
+                        placedBrick = hitObject;
+                    }
+                    else // loaded colors found
+                    {
+                        SetCurrentBrickMaterialIndex(brickMaterialIndex, brickMaterialIndex);
+                        Vector2Int indexAndType = GetBrickTypeAndIndex(hitObject);
+                        SetCurrentBrickType(indexAndType.x, indexAndType.x);
+                        SetCurrentBrickIndex(indexAndType.y, indexAndType.y);
+                        currentBrickRotation = GetRotationIndexFromQuaternion(hitObject.transform.rotation);
+
+                        placedBrick = hitObject;
+                    }
+                    // store values for later if moving bricks
                     movingPlacedBrickUseStoredValues = true;
+
+                    blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
+                }
             }
             else if (removePos.gameObject.activeSelf) // in the case the world is using chunk Meshes, allows player to pickup voxels
             {

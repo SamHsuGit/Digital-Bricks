@@ -1609,15 +1609,15 @@ public class World : MonoBehaviour
         else if (humidity >= 0.5f && humidity < 0.65f) // temperate (common biomes)
         {
             if (temperature < 0.5f) // freezing
-                biomeIndex = 1; // snow
+                biomeIndex = 1; // tundra
             else if (temperature >= 0.5f) // cold
-                biomeIndex = 1; // snow
+                biomeIndex = 1; // tundra
         }
         else if (humidity >= 0.65f) // wet (small biomes)
         {
-            if (temperature < 0.9f) // freezing
+            if (temperature < 0.5f) // freezing
                 biomeIndex = 0; // desert
-            else if (temperature >= 0.9f) // hot
+            else if (temperature >= 0.5f) // hot
                 biomeIndex = 2; // Grassland
         }
 
