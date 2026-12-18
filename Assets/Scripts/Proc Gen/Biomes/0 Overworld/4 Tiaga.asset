@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 8 Fall Forest
+  m_Name: 4 Tiaga
   m_EditorClassIdentifier: 
-  generateClouds: 1
+  generateClouds: 0
   generateUpperLevelTerrain: 1
   peaksAndValleysMultiplier: 1
   ravinesThreshhold: 0.5
@@ -20,12 +20,12 @@ MonoBehaviour:
   continentalnessMultiplier: 1
   highestLevelBlockID: 0
   cloudBlockID: 4
-  surfaceBlock: 6
+  surfaceBlock: 34
   subsurfaceBlockID: 3
-  soilBlock: 6
-  caveBlockID1: 3
-  caveBlockID2: 3
-  caveBlockID3: 31
+  soilBlock: 4
+  caveBlockID1: 4
+  caveBlockID2: 66
+  caveBlockID3: 66
   sandBlockID: 32
   coreLavaBlockID: 36
   lowestLevelBlockID: 2
@@ -51,9 +51,9 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass
+  - name: Grass Brown
     floraIndex: 16
-    blockID: 17
+    blockID: 65
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
     placementOffset: 2
@@ -61,27 +61,17 @@ MonoBehaviour:
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  - name: Mushroom
-    floraIndex: 16
-    blockID: 18
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.9
-    placementOffset: 1
-    minHeight: 2
-    maxHeight: 5
-    minRadius: 1
-    maxRadius: 2
   largeFlora:
-  - name: TreeFall Red
-    floraIndex: 14
-    blockID: 40
+  - name: Snowy Evergreen
+    floraIndex: 10
+    blockID: 4
     floraPlacementScale: 15
     floraPlacementThreshold: 0.8
     placementOffset: 1
-    minHeight: 14
+    minHeight: 7
     maxHeight: 24
-    minRadius: 4
-    maxRadius: 6
+    minRadius: 2
+    maxRadius: 10
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21

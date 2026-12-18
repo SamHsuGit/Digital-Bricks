@@ -93,15 +93,15 @@ MonoBehaviour:
     maxHeight: 5
     minRadius: 1
     maxRadius: 3
-  - name: MushroomLarge
-    floraIndex: 4
-    blockID: 11
+  - name: dungeon
+    floraIndex: 22
+    blockID: 48
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.9
-    placementOffset: 1
-    minHeight: 2
-    maxHeight: 10
-    minRadius: 6
+    floraPlacementThreshold: 0.99
+    placementOffset: 16586
+    minHeight: 0
+    maxHeight: 5
+    minRadius: 0
     maxRadius: 6
   lodes:
   - nodeName: Ore Steel

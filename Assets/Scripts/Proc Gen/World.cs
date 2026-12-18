@@ -153,11 +153,12 @@ public class World : MonoBehaviour
 
     // hard coded values
     //private const int airBorderInChunks = 2;
+    private const float seaLevelThresholdSplinePoints = 0.5f;
     private const float seaLevelPercentChunk = 0.24f;
     private const float mainlandElevationPercent = 0.05f;
     private const float plateauElevationPercent = 0.25f;
     private const float continentalnessAmplitudeA = 0.4f; // heights of peaks (higher = higher)
-    //private float continentalnessFrequencyB = 0.02f; // size of islands (higher value = smaller island) varies with worldcoord from 0.01 to 0.1
+    private float continentalnessFrequencyB = 0.03f; // size of islands (higher value = smaller island) varies with worldcoord from 0.01 to 0.1
     private const float continentalnessOffset = 64f;
     private const float UpperTerrainHeightPercent = 0.5f;
 
@@ -241,12 +242,12 @@ public class World : MonoBehaviour
             // for aesthetic gameplay purposes make 50% of world ocean
             // use noise to vary scale of continentalness to make large continents or small islands
             new Vector2(0.000f, seaLevelPercentChunk - 0.20f), // deep ocean
-            new Vector2(0.100f, seaLevelPercentChunk - 0.18f), // deep ocean
-            new Vector2(0.110f, seaLevelPercentChunk - 0.06f), // ocean
-            new Vector2(0.490f, seaLevelPercentChunk - 0.05f), // ocean
-            new Vector2(0.500f, seaLevelPercentChunk), // mainland height
-            new Vector2(0.599f, seaLevelPercentChunk + step * 4),
-            new Vector2(0.600f, seaLevelPercentChunk + plateauElevationPercent), // plateau
+            new Vector2(seaLevelThresholdSplinePoints - 0.500f, seaLevelPercentChunk - 0.18f), // deep ocean
+            new Vector2(seaLevelThresholdSplinePoints - 0.490f, seaLevelPercentChunk - 0.06f), // ocean
+            new Vector2(seaLevelThresholdSplinePoints - 0.010f, seaLevelPercentChunk - 0.05f), // ocean
+            new Vector2(seaLevelThresholdSplinePoints, seaLevelPercentChunk), // mainland height
+            new Vector2(seaLevelThresholdSplinePoints + 0.099f, seaLevelPercentChunk + step * 4),
+            new Vector2(seaLevelThresholdSplinePoints + 0.100f, seaLevelPercentChunk + plateauElevationPercent), // plateau
             new Vector2(1.000f, seaLevelPercentChunk + plateauElevationPercent + step),
         };
 
@@ -1161,7 +1162,7 @@ public class World : MonoBehaviour
                     voxelValue = 0; // carve out air using 3D perlin noise
             }
 
-            if (voxelValue == 0 && continentalness < 0.5f)
+            if (voxelValue == 0 && continentalness < seaLevelThresholdSplinePoints)
             {
                 if (yGlobalPos == Mathf.FloorToInt(seaLevelPercentChunk * VoxelData.ChunkHeight)) // Generate water at sealevel
                     return dim.waterBlockID; // water
@@ -1405,7 +1406,7 @@ public class World : MonoBehaviour
         //float perlinScaleModifier = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * 0.1f; // value that modifies perlin scales (0 to 0.1f) not used as these values have been refined to not stretch terrain
 
         // ORIGINAL WORLD TERRAIN GEN (used for more variation in terrain, not guaranteed islands)
-        continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * biome.continentalnessMultiplier; // how far from coast, spline points scaled for 0.08f noise scale
+        //continentalness = Noise.Get2DPerlin(xzCoords, 0, 0.08f) * biome.continentalnessMultiplier; // how far from coast, spline points scaled for 0.08f noise scale
 
         // TEST ISLAND TERRAIN GEN (commented out due to predictable nature of terrain gen started looking too similar)
         // continentalness = 0 (low land), dips below sea level
@@ -1413,7 +1414,7 @@ public class World : MonoBehaviour
         // want to create high continentalness near x = 0, z = 0 but perlin noise does not guarantee this. Want to use something more regular like sinusoid as a function of both x and z coords
         // as distance from spawn increases continentalness decreases aka more ocean and then goes back up again in sinusoid
         //continentalnessFrequencyB = GetValueFromSplinePoints(Noise.Get2DPerlin(xzCoords, 0, 0.08f), continentSizeSplinePoints);
-        //continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB) + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), 0f, 1f);
+        continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB) + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), 0f, 1f);
 
         //erosion = Noise.Get2DPerlin(xzCoords, 1, 0.1f); // how flat or mountainous (reduced values near coast) // broken
         peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f);// + perlinScaleModifier);
@@ -1600,25 +1601,25 @@ public class World : MonoBehaviour
             if (temperature < 0.5f) // warm
                 biomeIndex = 0; // desert
             else if (temperature >= 0.5f) // hot
-                biomeIndex = 0; // desert
+                biomeIndex = 1; // mesa
         }
         else if (humidity >= 0.35f && humidity < 0.5f) // temperate (common biomes)
         {
-            biomeIndex = 0; // desert
+            biomeIndex = 2; // alpine
         }
         else if (humidity >= 0.5f && humidity < 0.65f) // temperate (common biomes)
         {
             if (temperature < 0.5f) // freezing
-                biomeIndex = 1; // tundra
+                biomeIndex = 3; // grassland
             else if (temperature >= 0.5f) // cold
-                biomeIndex = 1; // tundra
+                biomeIndex = 4; // tiaga
         }
         else if (humidity >= 0.65f) // wet (small biomes)
         {
             if (temperature < 0.5f) // freezing
-                biomeIndex = 0; // desert
+                biomeIndex = 5; // swamp
             else if (temperature >= 0.5f) // hot
-                biomeIndex = 2; // Grassland
+                biomeIndex = 6; // volcano
         }
 
         // out of bounds checking

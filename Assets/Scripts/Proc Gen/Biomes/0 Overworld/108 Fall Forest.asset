@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 3 Alpine
+  m_Name: 108 Fall Forest
   m_EditorClassIdentifier: 
   generateClouds: 1
   generateUpperLevelTerrain: 1
@@ -25,7 +25,7 @@ MonoBehaviour:
   soilBlock: 6
   caveBlockID1: 3
   caveBlockID2: 3
-  caveBlockID3: 8
+  caveBlockID3: 31
   sandBlockID: 32
   coreLavaBlockID: 36
   lowestLevelBlockID: 2
@@ -72,27 +72,27 @@ MonoBehaviour:
     minRadius: 1
     maxRadius: 2
   largeFlora:
-  - name: Evergreen
-    floraIndex: 10
-    blockID: 15
+  - name: TreeFall Red
+    floraIndex: 14
+    blockID: 40
     floraPlacementScale: 15
     floraPlacementThreshold: 0.8
     placementOffset: 1
-    minHeight: 7
+    minHeight: 14
     maxHeight: 24
-    minRadius: 2
-    maxRadius: 10
-  undergroundStructures:
-  - name: Tree Fall Green
-    floraIndex: 14
-    blockID: 15
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.8
-    placementOffset: 351542
-    minHeight: 5
-    maxHeight: 13
-    minRadius: 2
+    minRadius: 4
     maxRadius: 6
+  undergroundStructures:
+  - name: Crystal Light Green
+    floraIndex: 21
+    blockID: 48
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.99
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
   - name: Crystal Green
     floraIndex: 16
     blockID: 22

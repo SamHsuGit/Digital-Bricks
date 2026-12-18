@@ -10,22 +10,22 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 2 Grassland
+  m_Name: 101 Tundra
   m_EditorClassIdentifier: 
-  generateClouds: 1
-  generateUpperLevelTerrain: 1
-  peaksAndValleysMultiplier: 1
-  ravinesThreshhold: 0.5
-  weirdnessMultiplier: 1
+  generateClouds: 0
+  generateUpperLevelTerrain: 0
+  peaksAndValleysMultiplier: 0
+  ravinesThreshhold: 1
+  weirdnessMultiplier: 0
   continentalnessMultiplier: 1
   highestLevelBlockID: 0
   cloudBlockID: 4
-  surfaceBlock: 13
+  surfaceBlock: 34
   subsurfaceBlockID: 3
-  soilBlock: 6
-  caveBlockID1: 3
-  caveBlockID2: 3
-  caveBlockID3: 31
+  soilBlock: 4
+  caveBlockID1: 4
+  caveBlockID2: 66
+  caveBlockID3: 66
   sandBlockID: 32
   coreLavaBlockID: 36
   lowestLevelBlockID: 2
@@ -41,37 +41,17 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass
+  - name: Grass Brown
     floraIndex: 16
-    blockID: 17
+    blockID: 65
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
-    placementOffset: 6515
+    placementOffset: 2
     minHeight: 0
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  - name: Flower
-    floraIndex: 16
-    blockID: 20
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
-    placementOffset: 1651
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
-  largeFlora:
-  - name: Tree Fall Green
-    floraIndex: 14
-    blockID: 15
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.8
-    placementOffset: 351542
-    minHeight: 5
-    maxHeight: 13
-    minRadius: 2
-    maxRadius: 6
+  largeFlora: []
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21
@@ -132,10 +112,3 @@ MonoBehaviour:
     scale: 1
     threshold: 0.58
     noiseOffset: 5
-  - nodeName: Water
-    blockID: 37
-    minHeight: 1
-    maxHeight: 256
-    scale: 1
-    threshold: 0.58
-    noiseOffset: 9

@@ -1534,7 +1534,7 @@ public class Controller : NetworkBehaviour
         if (SettingsStatic.LoadedSettings.developerMode && toolbar.slotIndex == 0) // cannot do this function from first slot if in creative mode
             return;
 
-        RaycastHit hit;
+        //RaycastHit hit;
 
         // if has mushroom, and health is not max and the selected slot has a stack
         if (toolbar.slots[toolbar.slotIndex].HasItem && toolbar.slots[toolbar.slotIndex].itemSlot.stack.id == blockIDmushroom && health.hp < health.hpMax)

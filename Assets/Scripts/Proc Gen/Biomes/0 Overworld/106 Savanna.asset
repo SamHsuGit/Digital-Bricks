@@ -10,26 +10,36 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 1 Tundra
+  m_Name: 106 Savanna
   m_EditorClassIdentifier: 
-  generateClouds: 0
-  generateUpperLevelTerrain: 0
-  peaksAndValleysMultiplier: 0
-  ravinesThreshhold: 1
-  weirdnessMultiplier: 0
+  generateClouds: 1
+  generateUpperLevelTerrain: 1
+  peaksAndValleysMultiplier: 1
+  ravinesThreshhold: 0.5
+  weirdnessMultiplier: 1
   continentalnessMultiplier: 1
   highestLevelBlockID: 0
   cloudBlockID: 4
-  surfaceBlock: 34
+  surfaceBlock: 45
   subsurfaceBlockID: 3
-  soilBlock: 4
-  caveBlockID1: 4
-  caveBlockID2: 66
-  caveBlockID3: 66
+  soilBlock: 6
+  caveBlockID1: 3
+  caveBlockID2: 3
+  caveBlockID3: 31
   sandBlockID: 32
-  coreLavaBlockID: 37
+  coreLavaBlockID: 36
   lowestLevelBlockID: 2
   underwaterStructures:
+  - name: Grass
+    floraIndex: 16
+    blockID: 17
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 6
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
   - name: Grass Brown
     floraIndex: 16
     blockID: 65
@@ -51,7 +61,17 @@ MonoBehaviour:
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  largeFlora: []
+  largeFlora:
+  - name: TreeSavanna
+    floraIndex: 15
+    blockID: 0
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.8
+    placementOffset: 1
+    minHeight: 2
+    maxHeight: 10
+    minRadius: 1
+    maxRadius: 1
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21
@@ -112,3 +132,10 @@ MonoBehaviour:
     scale: 1
     threshold: 0.58
     noiseOffset: 5
+  - nodeName: Water
+    blockID: 37
+    minHeight: 1
+    maxHeight: 256
+    scale: 1
+    threshold: 0.58
+    noiseOffset: 9

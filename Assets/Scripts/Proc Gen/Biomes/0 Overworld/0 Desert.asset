@@ -27,7 +27,7 @@ MonoBehaviour:
   caveBlockID2: 3
   caveBlockID3: 31
   sandBlockID: 32
-  coreLavaBlockID: 37
+  coreLavaBlockID: 36
   lowestLevelBlockID: 2
   underwaterStructures:
   - name: Grass Brown

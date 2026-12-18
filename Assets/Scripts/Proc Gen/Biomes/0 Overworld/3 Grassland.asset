@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 7 Savanna
+  m_Name: 3 Grassland
   m_EditorClassIdentifier: 
   generateClouds: 1
   generateUpperLevelTerrain: 1
@@ -20,7 +20,7 @@ MonoBehaviour:
   continentalnessMultiplier: 1
   highestLevelBlockID: 0
   cloudBlockID: 4
-  surfaceBlock: 45
+  surfaceBlock: 13
   subsurfaceBlockID: 3
   soilBlock: 6
   caveBlockID1: 3
@@ -30,16 +30,6 @@ MonoBehaviour:
   coreLavaBlockID: 36
   lowestLevelBlockID: 2
   underwaterStructures:
-  - name: Grass
-    floraIndex: 16
-    blockID: 17
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
-    placementOffset: 6
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
   - name: Grass Brown
     floraIndex: 16
     blockID: 65
@@ -51,27 +41,37 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass Brown
+  - name: Grass
     floraIndex: 16
-    blockID: 65
+    blockID: 17
     floraPlacementScale: 15
     floraPlacementThreshold: 0.89
-    placementOffset: 2
+    placementOffset: 6515
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Flower
+    floraIndex: 16
+    blockID: 20
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.89
+    placementOffset: 1651
     minHeight: 0
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
   largeFlora:
-  - name: TreeSavanna
-    floraIndex: 15
-    blockID: 0
+  - name: Tree Fall Green
+    floraIndex: 14
+    blockID: 15
     floraPlacementScale: 15
     floraPlacementThreshold: 0.8
-    placementOffset: 1
-    minHeight: 2
-    maxHeight: 10
-    minRadius: 1
-    maxRadius: 1
+    placementOffset: 351542
+    minHeight: 5
+    maxHeight: 13
+    minRadius: 2
+    maxRadius: 6
   undergroundStructures:
   - name: Crystal Light Green
     floraIndex: 21
