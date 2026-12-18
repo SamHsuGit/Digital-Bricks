@@ -1901,6 +1901,9 @@ public class Controller : NetworkBehaviour
 
         if (!toolbar.slots[toolbar.slotIndex].itemSlot.HasItem && placedBrickName != 9999) // do not continue if placedBrick is not 9999 and no items in slot
         {
+            if (placedBrick != null && placedBrick.GetComponent<BoxCollider>() != null)
+                placedBrick.GetComponent<BoxCollider>().enabled = true;
+
             // remove temp piece
             if (!heldObjectIsBrick)
                 Destroy(placedBrick);
@@ -2618,6 +2621,10 @@ public class Controller : NetworkBehaviour
         else
             pos = GetGridPosStud(pos); // snap to grid
         ob.transform.position = pos; // throws error when build is released on host machine
+
+        placedBrick = ob;
+        if (ob.GetComponent<BoxCollider>() != null)
+            ob.GetComponent<BoxCollider>().enabled = false;
     }
 
     public Vector3 GetGridPosStud(Vector3 pos)
