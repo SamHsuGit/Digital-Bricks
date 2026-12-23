@@ -1414,7 +1414,21 @@ public class World : MonoBehaviour
         // want to create high continentalness near x = 0, z = 0 but perlin noise does not guarantee this. Want to use something more regular like sinusoid as a function of both x and z coords
         // as distance from spawn increases continentalness decreases aka more ocean and then goes back up again in sinusoid
         //continentalnessFrequencyB = GetValueFromSplinePoints(Noise.Get2DPerlin(xzCoords, 0, 0.08f), continentSizeSplinePoints);
-        continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB) + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), 0f, 1f);
+
+        // bool outsideBorder = false;
+        // if (globalPos.x > Mathf.FloorToInt(worldSizeInChunks * 0.040f) * VoxelData.ChunkWidth)
+        //    outsideBorder = true;
+        // if (globalPos.x < Mathf.FloorToInt(worldSizeInChunks * 0.020f) * VoxelData.ChunkWidth)
+        //    outsideBorder = true;
+        // if (globalPos.z > Mathf.FloorToInt(worldSizeInChunks * 0.040f) * VoxelData.ChunkWidth)
+        //    outsideBorder = true;
+        // if (globalPos.z < Mathf.FloorToInt(worldSizeInChunks * 0.020f) * VoxelData.ChunkWidth)
+        //     outsideBorder = true;
+
+        // if(outsideBorder)
+        //     continentalness = 0;
+        // else
+            continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB) + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), 0f, 1f);
 
         //erosion = Noise.Get2DPerlin(xzCoords, 1, 0.1f); // how flat or mountainous (reduced values near coast) // broken
         peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f);// + perlinScaleModifier);
