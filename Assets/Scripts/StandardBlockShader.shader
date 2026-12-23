@@ -31,6 +31,10 @@ Shader "Minecraft/Blocks" {
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
+            #pragma multi_compile_fragment _ _FORWARD_PLUS
+
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -120,18 +124,17 @@ Shader "Minecraft/Blocks" {
 
                 col.rgb += directSpecular * _SpecularStrength;
 
-                // 4. Screen Space Reflections (Environment / Surrounding Blocks)
-                #if defined(_SCREEN_SPACE_REFLECTION)
-                    half3 reflDirWS = reflect(-viewDirWS, normalWS);
-                    float2 screenUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                // 4. Environment Reflections (Probes + Skybox + SSR if active)
+                half3 reflDirWS = reflect(-viewDirWS, normalWS);
+                float2 screenUV = GetNormalizedScreenSpaceUV(i.positionCS);
 
-                    half3 reflection = GlossyEnvironmentReflection(
-                        reflDirWS, i.positionWS, perceptualRoughness, 1.0, screenUV
-                    );
+                half3 reflection = GlossyEnvironmentReflection(
+                    reflDirWS, i.positionWS, perceptualRoughness, 1.0, screenUV
+                );
 
-                    half fresnel = pow(1.0 - saturate(dot(normalWS, viewDirWS)), 4.0);
-                    col.rgb += reflection * _Smoothness * _ReflectionStrength * (0.25 + 0.75 * fresnel);
-                #endif
+                half fresnel = pow(1.0 - saturate(dot(normalWS, viewDirWS)), 4.0);
+                col.rgb += reflection * _Smoothness * _ReflectionStrength * (0.25 + 0.75 * fresnel);
+
 
                 return col;
             }

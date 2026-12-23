@@ -32,11 +32,11 @@ RenderSettings:
   m_FlareFadeSpeed: 3
   m_HaloTexture: {fileID: 0}
   m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
-  m_DefaultReflectionMode: 0
+  m_DefaultReflectionMode: 1
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
-  m_CustomReflection: {fileID: 0}
+  m_ReflectionIntensity: 0.1
+  m_CustomReflection: {fileID: 8900000, guid: 3628358b1eb2e40eb884de553fe4fc8f, type: 3}
   m_Sun: {fileID: 2529205028307385183}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3

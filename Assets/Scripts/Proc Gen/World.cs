@@ -1140,7 +1140,7 @@ public class World : MonoBehaviour
 
                             //if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
                             //    voxelValue = 0;
-                            //if (yGlobalPos < upperTerrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.01f, 0.6f + 0.1f * weirdness)) // medium cave (somewhat rare)
+                            //if (yGlobalPos < upperTerrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.05f, 0.55f + 0.1f * weirdness)) // medium cave (somewhat rare)
                             //    voxelValue = 0;
                             if (Noise.Get3DPerlin(globalPos, 30, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
                                 voxelValue = 0;
@@ -1231,9 +1231,9 @@ public class World : MonoBehaviour
 
                     if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
                         voxelValue = 0;
-                    if (yGlobalPos < terrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.01f + 0.1f * weirdness, 0.5f)) // medium cave (somewhat rare)
+                    if (yGlobalPos < terrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.05f, 0.55f + 0.1f * weirdness)) // medium cave (somewhat rare)
                         voxelValue = 0;
-                    if (Noise.Get3DPerlin(globalPos, 30, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
+                    if (Noise.Get3DPerlin(globalPos, 50, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
                         voxelValue = 0;
                 }
 
@@ -1415,23 +1415,25 @@ public class World : MonoBehaviour
         // as distance from spawn increases continentalness decreases aka more ocean and then goes back up again in sinusoid
         //continentalnessFrequencyB = GetValueFromSplinePoints(Noise.Get2DPerlin(xzCoords, 0, 0.08f), continentSizeSplinePoints);
 
-        // bool outsideBorder = false;
-        // if (globalPos.x > Mathf.FloorToInt(worldSizeInChunks * 0.040f) * VoxelData.ChunkWidth)
-        //    outsideBorder = true;
-        // if (globalPos.x < Mathf.FloorToInt(worldSizeInChunks * 0.020f) * VoxelData.ChunkWidth)
-        //    outsideBorder = true;
-        // if (globalPos.z > Mathf.FloorToInt(worldSizeInChunks * 0.040f) * VoxelData.ChunkWidth)
-        //    outsideBorder = true;
-        // if (globalPos.z < Mathf.FloorToInt(worldSizeInChunks * 0.020f) * VoxelData.ChunkWidth)
-        //     outsideBorder = true;
+        float continentalnessMinimum = 0.001f;
+        bool insideBorder = false;
+        if (xzCoords.x > Mathf.FloorToInt(worldSizeInChunks * 0.48f) * VoxelData.ChunkWidth && xzCoords.x < Mathf.FloorToInt(worldSizeInChunks * 0.52f) * VoxelData.ChunkWidth 
+            && xzCoords.y > Mathf.FloorToInt(worldSizeInChunks * 0.48f) * VoxelData.ChunkWidth && xzCoords.y < Mathf.FloorToInt(worldSizeInChunks * 0.52f) * VoxelData.ChunkWidth)
+            insideBorder = true;
 
-        // if(outsideBorder)
-        //     continentalness = 0;
-        // else
-            continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB) + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), 0f, 1f);
+        if (insideBorder)
+        {
+            continentalness = Mathf.Clamp(continentalnessAmplitudeA * (Mathf.Sin((xzCoords.x - continentalnessOffset) * continentalnessFrequencyB)
+                + Mathf.Sin((xzCoords.y - continentalnessOffset) * continentalnessFrequencyB)), continentalnessMinimum, 1f);
+        }
+        else
+            continentalness = continentalnessMinimum;
 
         //erosion = Noise.Get2DPerlin(xzCoords, 1, 0.1f); // how flat or mountainous (reduced values near coast) // broken
-        peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f);// + perlinScaleModifier);
+        if (insideBorder && continentalness > seaLevelThresholdSplinePoints)
+            peaksAndValleys = Noise.Get2DPerlin(xzCoords, 2, 0.5f);// + perlinScaleModifier);
+        else
+            peaksAndValleys = 0f;
 
         // use spline points to determine terrainHeight for each component
         // from example https://www.youtube.com/watch?v=CSa5O6knuwI&t=1360s
@@ -1619,12 +1621,12 @@ public class World : MonoBehaviour
         }
         else if (humidity >= 0.35f && humidity < 0.5f) // temperate (common biomes)
         {
-            biomeIndex = 2; // alpine
+            biomeIndex = 3; // grassland
         }
         else if (humidity >= 0.5f && humidity < 0.65f) // temperate (common biomes)
         {
             if (temperature < 0.5f) // freezing
-                biomeIndex = 3; // grassland
+                biomeIndex = 2; // alpine
             else if (temperature >= 0.5f) // cold
                 biomeIndex = 4; // tiaga
         }
