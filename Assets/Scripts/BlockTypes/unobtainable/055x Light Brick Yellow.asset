@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd285b3bd0c4f024c8fc4bbbd15d276f, type: 3}
-  m_Name: 055 Light Brick Yellow
+  m_Name: 055x Light Brick Yellow
   m_EditorClassIdentifier: 
   blockName: Light Brick Yellow
   blockProperties: {fileID: 11400000, guid: 31acc5ad8b51de84d9fa1953661662eb, type: 2}

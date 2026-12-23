@@ -10,28 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd285b3bd0c4f024c8fc4bbbd15d276f, type: 3}
-  m_Name: 027 Crystal Ore Orange
+  m_Name: 051x Trans Orange Block
   m_EditorClassIdentifier: 
-  blockName: Crystal Ore Orange
-  blockProperties: {fileID: 11400000, guid: cd5230ed405629d4da598de88b520f00, type: 2}
+  blockName: Trans Orange Block
+  blockProperties: {fileID: 11400000, guid: d45b220654500d948a634afc85505d71, type: 2}
   uses: 
-  id: 27
-  dropID: 27
+  id: 51
+  dropID: 51
   craftPlacedBricks: 0
-  hardness: 4.5
-  baseLightLevel: 0
-  icon: {fileID: 1785043899, guid: 3b4c7ae1aa4d9e84abed4f567cb3d43a, type: 3}
+  hardness: 3
+  opacity: 0
+  baseLightLevel: 1
+  icon: {fileID: 1332189716, guid: 3b4c7ae1aa4d9e84abed4f567cb3d43a, type: 3}
   colorHexValue: '#FF800D'
   ldrawHexValueCodeNumber: 38
   material: {fileID: 2100000, guid: d7310def111380841a7b6a033cf2926a, type: 2}
   isActive: 0
   voxelBoundObject: {fileID: 0}
-  voxelPrefab: {fileID: 3225992526758807777, guid: 18dee77d1a59e4620818abc89596e8e5, type: 3}
+  voxelPrefab: {fileID: 5196350964378782657, guid: d410dd1856f6046faaebf46193e16269, type: 3}
   voxelBitPrefab: {fileID: 3563555514074976273, guid: 3c39dba66cb1c4531a02222f2c282d55, type: 3}
-  backFaceTexture: 61
-  frontFaceTexture: 61
-  topFaceTexture: 128
-  bottomFaceTexture: 127
-  leftFaceTexture: 60
-  rightFaceTexture: 60
-  topFaceSmoothTexture: 128
+  backFaceTexture: 112
+  frontFaceTexture: 112
+  topFaceTexture: 113
+  bottomFaceTexture: 111
+  leftFaceTexture: 112
+  rightFaceTexture: 112
+  topFaceSmoothTexture: 114

@@ -10,29 +10,30 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd285b3bd0c4f024c8fc4bbbd15d276f, type: 3}
-  m_Name: 030 Crystal Red
+  m_Name: 064x pickaxe crystal red
   m_EditorClassIdentifier: 
-  blockName: Crystal Red
-  blockProperties: {fileID: 11400000, guid: dd5225ff6136f8946aa22ee8fadcb514, type: 2}
+  blockName: Pickaxe Crystal Red
+  blockProperties: {fileID: 11400000, guid: 8cef3c8d5b9308b419229065b8a5d061, type: 2}
   uses: 
-  id: 30
-  dropID: 30
-  craftPlacedBricks: 1
+  id: 64
+  dropID: 64
+  colorID: 30
+  craftPlacedBricks: 0
   hardness: 0
   opacity: 0
-  baseLightLevel: 1
-  icon: {fileID: 1360677399, guid: 3b4c7ae1aa4d9e84abed4f567cb3d43a, type: 3}
+  baseLightLevel: 0
+  icon: {fileID: 20475525, guid: 3b4c7ae1aa4d9e84abed4f567cb3d43a, type: 3}
   colorHexValue: '#C91A09'
   ldrawHexValueCodeNumber: 36
   material: {fileID: 2100000, guid: 5614c425159eeeb4d857612406d89a70, type: 2}
   isActive: 0
-  voxelBoundObject: {fileID: 6649896901485739460, guid: 201c35c9498814d8dadce4a0016bf24e, type: 3}
-  voxelPrefab: {fileID: 6649896901485739460, guid: 201c35c9498814d8dadce4a0016bf24e, type: 3}
+  voxelBoundObject: {fileID: 5196350964378782657, guid: f187448b77ec86d4d90005799af088c5, type: 3}
+  voxelPrefab: {fileID: 5196350964378782657, guid: f187448b77ec86d4d90005799af088c5, type: 3}
   voxelBitPrefab: {fileID: 3563555514074976273, guid: 3df256f72165a468691d9e9cbbc1aba3, type: 3}
-  backFaceTexture: 44
-  frontFaceTexture: 44
-  topFaceTexture: 5
-  bottomFaceTexture: 3
-  leftFaceTexture: 43
-  rightFaceTexture: 43
-  topFaceSmoothTexture: 46
+  backFaceTexture: 0
+  frontFaceTexture: 0
+  topFaceTexture: 0
+  bottomFaceTexture: 0
+  leftFaceTexture: 0
+  rightFaceTexture: 0
+  topFaceSmoothTexture: 0

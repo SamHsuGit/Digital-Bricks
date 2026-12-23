@@ -10,30 +10,28 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd285b3bd0c4f024c8fc4bbbd15d276f, type: 3}
-  m_Name: 062 pickaxe crystal blue
+  m_Name: 025x Crystal Ore Blue
   m_EditorClassIdentifier: 
-  blockName: Pickaxe Crystal Blue
-  blockProperties: {fileID: 11400000, guid: 8cef3c8d5b9308b419229065b8a5d061, type: 2}
+  blockName: Crystal Ore Blue
+  blockProperties: {fileID: 11400000, guid: cd5230ed405629d4da598de88b520f00, type: 2}
   uses: 
-  id: 62
-  dropID: 62
-  colorID: 26
+  id: 25
+  dropID: 25
   craftPlacedBricks: 0
-  hardness: 0
-  opacity: 0
+  hardness: 4.5
   baseLightLevel: 0
-  icon: {fileID: 1415346044, guid: 3b4c7ae1aa4d9e84abed4f567cb3d43a, type: 3}
+  icon: {fileID: -190682449, guid: 3b4c7ae1aa4d9e84abed4f567cb3d43a, type: 3}
   colorHexValue: '#0020A0'
   ldrawHexValueCodeNumber: 33
   material: {fileID: 2100000, guid: 4670f25f377687140a397cd0dfda87c6, type: 2}
   isActive: 0
-  voxelBoundObject: {fileID: 5196350964378782657, guid: d80ae64ca54597548b40cafd8bc34e02, type: 3}
-  voxelPrefab: {fileID: 5196350964378782657, guid: d80ae64ca54597548b40cafd8bc34e02, type: 3}
+  voxelBoundObject: {fileID: 0}
+  voxelPrefab: {fileID: 3225992526758807777, guid: 33f6f1dc842bf4b20b6f82689b381384, type: 3}
   voxelBitPrefab: {fileID: 3563555514074976273, guid: de3e6517c99f34ef89c31e76fa4d180f, type: 3}
-  backFaceTexture: 0
-  frontFaceTexture: 0
-  topFaceTexture: 0
-  bottomFaceTexture: 0
-  leftFaceTexture: 0
-  rightFaceTexture: 0
-  topFaceSmoothTexture: 0
+  backFaceTexture: 59
+  frontFaceTexture: 59
+  topFaceTexture: 126
+  bottomFaceTexture: 125
+  leftFaceTexture: 58
+  rightFaceTexture: 58
+  topFaceSmoothTexture: 126

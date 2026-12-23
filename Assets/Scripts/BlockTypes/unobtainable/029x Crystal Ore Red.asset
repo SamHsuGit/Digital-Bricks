@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd285b3bd0c4f024c8fc4bbbd15d276f, type: 3}
-  m_Name: 029 Crystal Ore Red
+  m_Name: 029x Crystal Ore Red
   m_EditorClassIdentifier: 
   blockName: Crystal Ore Red
   blockProperties: {fileID: 11400000, guid: cd5230ed405629d4da598de88b520f00, type: 2}

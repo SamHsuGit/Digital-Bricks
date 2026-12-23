@@ -20,7 +20,7 @@ MonoBehaviour:
   continentalnessMultiplier: 1
   highestLevelBlockID: 0
   cloudBlockID: 4
-  surfaceBlock: 33
+  surfaceBlock: 43
   subsurfaceBlockID: 33
   soilBlock: 33
   caveBlockID1: 33
