@@ -1845,17 +1845,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c1457b8f668f69141a4b0019e57d6b52, type: 2}
   - {fileID: 11400000, guid: f63df6064d76ec24881301c5ff77b069, type: 2}
   - {fileID: 11400000, guid: a5a025ad057327e469cd3055320ae3b5, type: 2}
-  - {fileID: 11400000, guid: 65256acc00ef995488a7c0492f907999, type: 2}
-  - {fileID: 11400000, guid: b8de894c591932946b5fc62356f91713, type: 2}
-  - {fileID: 11400000, guid: aafb633d6abdb584fa7cde08711ebfa2, type: 2}
-  - {fileID: 11400000, guid: bfa2702eb70b36f43802bad1172fc693, type: 2}
-  - {fileID: 11400000, guid: f9ea7e94ce96c344ea2805daaa80d7e3, type: 2}
-  - {fileID: 11400000, guid: e49e754a785f10c49ada90e92e342946, type: 2}
-  - {fileID: 11400000, guid: d103cb10c10f6934bbb70a3f7e29bd11, type: 2}
-  - {fileID: 11400000, guid: b521330dbdc893842b4dfaf2044371cf, type: 2}
   - {fileID: 11400000, guid: cb3787004f8df4c538829e195e8fcd47, type: 2}
   - {fileID: 11400000, guid: 88c7a532462de5a478d75cc9808ed1a1, type: 2}
   - {fileID: 11400000, guid: 5f2a05ce96656fa4bacd6e3550f31aef, type: 2}
+  - {fileID: 11400000, guid: 0d6e341cc18dc6b4ebb367a94fdb7eec, type: 2}
   uiMenus:
   - {fileID: 1459825749197423707}
   - {fileID: 7700088744635102066}

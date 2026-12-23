@@ -1273,6 +1273,9 @@ public class Controller : NetworkBehaviour
 
     public void RotateBrickLeft()
     {
+        if (!heldObjectIsBrick)
+            return;
+
         if (currentBrickRotation + 1 <= 3)
             currentBrickRotation++;
         else
@@ -1291,6 +1294,9 @@ public class Controller : NetworkBehaviour
 
     public void RotateBrickRight()
     {
+        if (!heldObjectIsBrick)
+            return;
+
         if (currentBrickRotation - 1 >= 0)
             currentBrickRotation--;
         else

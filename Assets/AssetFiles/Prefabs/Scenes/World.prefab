@@ -173,6 +173,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6d42a45ae526f164fa845891a9a2d133, type: 2}
   - {fileID: 11400000, guid: 6b136c79004290c498facb28ed6fddc4, type: 2}
   - {fileID: 11400000, guid: 58862d047187d47849329efb9f763578, type: 2}
+  - {fileID: 11400000, guid: 0663007d9a8dcac4080afc0af02bb646, type: 2}
+  - {fileID: 11400000, guid: a4c01264601feda45b8f2950da18f1dc, type: 2}
   voxelPrefabs: []
   voxelBitPrefabs: []
   placedBricks:
@@ -267,6 +269,9 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 01bd5b6628cbad742a508470fdc93c2c, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!82 &6273157275290195825
 AudioSource:
   m_ObjectHideFlags: 0

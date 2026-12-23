@@ -41,11 +41,11 @@ MonoBehaviour:
     minRadius: 0
     maxRadius: 0
   smallFlora:
-  - name: Grass
+  - name: Plant
     floraIndex: 16
-    blockID: 17
+    blockID: 68
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
+    floraPlacementThreshold: 0.82
     placementOffset: 6515
     minHeight: 0
     maxHeight: 0
@@ -55,7 +55,7 @@ MonoBehaviour:
     floraIndex: 16
     blockID: 20
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
+    floraPlacementThreshold: 0.9
     placementOffset: 1651
     minHeight: 0
     maxHeight: 0

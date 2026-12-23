@@ -10,32 +10,48 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7aa5e22c595c64606a494b45418420ba, type: 3}
-  m_Name: 058 Pickaxe Stone
+  m_Name: 000 Frame Wood
   m_EditorClassIdentifier: Assembly-CSharp::Recipe
-  isPlacedBrick: 0
+  isPlacedBrick: 1
   pickupSound: {fileID: 8300000, guid: ba465a935142c4ff6b706217e9b99988, type: 3}
   recipeShapes:
-  - is2x2: 0
-    slot1: 21
-    slot2: 21
-    slot3: 21
-    slot4: 0
-    slot5: 56
+  - slot1: 6
+    slot2: 6
+    slot3: 0
+    slot4: 6
+    slot5: 6
     slot6: 0
     slot7: 0
-    slot8: 56
+    slot8: 0
     slot9: 0
-  - is2x2: 0
-    slot1: 3
-    slot2: 3
-    slot3: 3
+  - slot1: 0
+    slot2: 6
+    slot3: 6
     slot4: 0
-    slot5: 56
-    slot6: 0
+    slot5: 6
+    slot6: 6
     slot7: 0
-    slot8: 56
+    slot8: 0
     slot9: 0
-  outputID: 58
-  outputPlacedBrickName: 0
+  - slot1: 0
+    slot2: 0
+    slot3: 0
+    slot4: 6
+    slot5: 6
+    slot6: 0
+    slot7: 6
+    slot8: 6
+    slot9: 0
+  - slot1: 0
+    slot2: 0
+    slot3: 0
+    slot4: 0
+    slot5: 6
+    slot6: 6
+    slot7: 0
+    slot8: 6
+    slot9: 6
+  outputID: 6
+  outputPlacedBrickName: 9999
   outputQty: 1
-  studs: 0
+  studs: 192
