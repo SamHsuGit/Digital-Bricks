@@ -1191,13 +1191,10 @@ public class Controller : NetworkBehaviour
     {
         CheckActiveHotbarSlot();
 
-        if (inputHandler.use) //inputHandler.mine && removePos.gameObject.activeSelf)
-        {
-            blockDamage++;
-        }
-        else
-            blockDamage = 0;
-
+        //if (inputHandler.mine && removePos.gameObject.activeSelf)
+        //    blockDamage++;
+        //else if(!inputHandler.mine && !inputHandler.use)
+        //    blockDamage = 0;
 
         // NORMAL CONTROLS IF PICKAXE IN HAND?
         // NORMAL MINING
@@ -1591,70 +1588,70 @@ public class Controller : NetworkBehaviour
             CmdSpawnObject(6, blockID, spawnPos);
             CmdSpawnObject(6, blockID, spawnPos);
 
-            //canMine = true; // set to true by default
-            //for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
-            //{
-            //    if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
-            //        canMine = false; // allow the next code to mine the block
-            //}
+            canMine = true; // set to true by default
+            for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
+            {
+                if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
+                    canMine = false; // allow the next code to mine the block
+            }
 
-            //// MINING DELAY
+            // MINING DELAY
 
-            //if(blockDamage * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].blockProperties.hardness * 30)
-            //{
-            //    if (!World.Instance.IsGlobalPosInsideBorder(position)) // do not let player do this for blocks outside border of world (glitches)
-            //        return;
+            if (blockDamage * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].blockProperties.hardness * 30)
+            {
+                if (!World.Instance.IsGlobalPosInsideBorder(position)) // do not let player do this for blocks outside border of world (glitches)
+                    return;
 
-            //    if (blockID == blockIDprocGen || blockID == blockIDbase) // cannot destroy procGen.ldr or base.ldr (imported VBO)
-            //        return;
-                
-            //    //PutAwayBrick(blockID); // give player a voxel for removing one from world (give player voxel until drops can use voxelCollider/no chunk meshes to collide with)
-            //    if(canMine)
-            //    {
-            //        shootBricks.Play();
-            //        pop.Play();
+                if (blockID == blockIDprocGen || blockID == blockIDbase) // cannot destroy procGen.ldr or base.ldr (imported VBO)
+                    return;
 
-            //        if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
-            //        {
-            //            PlayerRemoveVoxel(0);
+                //PutAwayBrick(blockID); // give player a voxel for removing one from world (give player voxel until drops can use voxelCollider/no chunk meshes to collide with)
+                if (canMine)
+                {
+                    shootBricks.Play();
+                    pop.Play();
 
-            //            if(toolID == 6) // blue pickaxe
-            //            {
-            //                bool blockIDisOre = false;
-            //                for (int i = 0; i < ores.Length; i++)
-            //                {
-            //                    if (blockID == ores[i]) // check if block is ore
-            //                        blockIDisOre = true;
-            //                }
-            //                if (blockIDisOre) // if so, triple drop output
-            //                {
-            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-            //                }
-            //                else
-            //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-            //            }
-            //            else
-            //                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                    if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
+                    {
+                        PlayerRemoveVoxel(0);
 
-            //        }
-            //        else if (toolID == 8) // red crystal
-            //        {
-            //            PlayerRemoveVoxel(2); // remove 3x3x1 square of blocks (remove larger face of cave wall)
-            //        }
+                        if (toolID == 6) // blue pickaxe
+                        {
+                            bool blockIDisOre = false;
+                            for (int i = 0; i < ores.Length; i++)
+                            {
+                                if (blockID == ores[i]) // check if block is ore
+                                    blockIDisOre = true;
+                            }
+                            if (blockIDisOre) // if so, triple drop output
+                            {
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                            }
+                            else
+                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+                        }
+                        else
+                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
 
-            //        // spawn some particles when mining
-            //        // CmdSpawnObject(6, blockID, shootPos.transform.position);
-            //        // CmdSpawnObject(6, blockID, shootPos.transform.position);
-            //        //CmdSpawnObject(6, blockID, shootPos.transform.position);
-            //        //CmdSpawnObject(6, blockID, shootPos.transform.position);
+                    }
+                    else if (toolID == 8) // red crystal
+                    {
+                        PlayerRemoveVoxel(2); // remove 3x3x1 square of blocks (remove larger face of cave wall)
+                    }
 
-            //        mined = true; // used to stop turning off all chunks but first chunk
-            //    }
-                
-            //    blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
-            //}
+                    // spawn some particles when mining
+                    // CmdSpawnObject(6, blockID, shootPos.transform.position);
+                    // CmdSpawnObject(6, blockID, shootPos.transform.position);
+                    //CmdSpawnObject(6, blockID, shootPos.transform.position);
+                    //CmdSpawnObject(6, blockID, shootPos.transform.position);
+
+                    mined = true; // used to stop turning off all chunks but first chunk
+                }
+
+                blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
+            }
         }
         //// IF SHOT PLACEDBRICK SITTING IN WORLD, DESTROY IT
         //else if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11) && hit.transform.gameObject.tag == "placedBrick")

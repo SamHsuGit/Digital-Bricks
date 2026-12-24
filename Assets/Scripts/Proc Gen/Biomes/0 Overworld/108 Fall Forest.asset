@@ -133,7 +133,7 @@ MonoBehaviour:
     minHeight: 1
     maxHeight: 9
     scale: 2
-    threshold: 0.69
+    threshold: 0.64
     noiseOffset: 17
   - nodeName: Lava
     blockID: 36
