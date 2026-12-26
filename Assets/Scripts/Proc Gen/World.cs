@@ -943,7 +943,7 @@ public class World : MonoBehaviour
         // try to calculate the most common block type first to minimize the # of checked conditions we run for each global position.
         // run the CalculateTerrainHeight first to separate code into above terrain height and below terrain height
 
-        // TERRAIN GEN ALGORITHM FOLLOWS THIS GENERAL ORDER:
+        // TERRAIN GEN ALGORITHM FOLLOWS THIS GENERAL ORDER (IN ORDER OF MOST COMMON FIRST)
         // DETERMINE IF BLOCK IS ABOVE/BELOW TERRAIN HEIGHT
         // DETERMINE BIOME (used for clouds, caves, surface)
         // IF ABOVE TERRAIN HEIGHT (60% of voxels)
@@ -984,14 +984,6 @@ public class World : MonoBehaviour
         if (SettingsStatic.LoadedSettings.loadLdrawBaseFile && !Settings.WebGL && CheckMakeBase(globalPos))
             return 0;
 
-        //// LARGE 3D NOISE PASS (affects all height levels, breaks strata, already done by isAir so was commented out)
-        //weirdnessLarge = Noise.Get2DPerlin(xzCoords, 0, 0.08f);
-        //if (weirdnessLarge > 0.6f && yGlobalPos > 9 && continentalness > 0.5f) // quick check to see if should carve out large areas of air using 3D noise, should be rather rare
-        //{
-        //    if (Noise.Get3DPerlin(globalPos, 0, 0.1f, 0.45f))
-        //        return 0;
-        //}
-
         /* BIOME SELECTION PASS */
         // Calculates biome (determines surface and subsurface blocktypes), must occur after temperature and humidity calculations
         temperature = Noise.Get2DPerlin(xzCoords, biomeOffset, biomeScale); // determines biome
@@ -1019,7 +1011,10 @@ public class World : MonoBehaviour
         if (yGlobalPos == 1)
             return biome.coreLavaBlockID; // lava level
 
-        ///* FARLANDS PASS */ // Removed
+        if(dimensionID == 2) // weird dimension custom code
+            return WeirdTerrainGen(globalPos, yGlobalPos, xzCoords, terrainHeight);
+
+        ///* FARLANDS PASS */
         // uses player transform coordinates (0 to 3200 for world size of 200)
         farlandsDetected = false;
         if (globalPos.x > Mathf.FloorToInt(worldSizeInChunks * 0.875f) * VoxelData.ChunkWidth)
@@ -1051,7 +1046,6 @@ public class World : MonoBehaviour
         // ravines (threshhold is size, perlin noise scale controls frequency)
         if (yGlobalPos >= Mathf.FloorToInt(seaLevelPercentChunk * VoxelData.ChunkHeight) && continentalness > 0.6f && ravinesNoise1 > biome.ravinesThreshhold && ravinesNoise2 > biome.ravinesThreshhold)
         {
-
             terrainHeight = Mathf.FloorToInt(seaLevelPercentChunk * VoxelData.ChunkHeight);
             upperTerrainHeight = terrainHeight;
         }
@@ -1080,9 +1074,6 @@ public class World : MonoBehaviour
 
             if (biome.generateClouds && yGlobalPos >= cloudHeightPercent * VoxelData.ChunkHeight && yGlobalPos < VoxelData.ChunkHeight - 4) // && !inBox) // determines cloud altitude
             {
-                //if (temperature < 0.75f && humidity > 0.25f && percolation > 0.5f) // low temp and high humidity ensure clouds only form in certain biomes, percolation creates scattered shape
-                //if (percolation > 0.5f && yGlobalPos == VoxelData.ChunkHeight - 2)
-                //    return biome.cloudBlockID;
                 if (percolation < 0.5f && Noise.Get3DPerlin(globalPos, 0, 0.1f, 0.5f))
                     return biome.cloudBlockID;
                 else
@@ -1100,68 +1091,10 @@ public class World : MonoBehaviour
             if (biome.generateUpperLevelTerrain && yGlobalPos <= upperTerrainHeight + 5 && continentalness > 0.6f)
             {
                 if (Noise.Get3DPerlin(globalPos, 12f, 0.04f, 0.5f))
-                {
-                    // using voxel values allows ores to generate
-                    voxelValue = 3; // stone as default
-                                    // ABOVE UPPER TERRAIN HEIGHT
-                    if (yGlobalPos > upperTerrainHeight)
-                        voxelValue = 0; // air above terrain height
-
-                    //AT UPPER TERRAIN HEIGHT
-                    if (yGlobalPos == upperTerrainHeight)
-                    {
-                        voxelValue = biome.surfaceBlock;
-                        //terrainHeight = upperTerrainHeight;
-                        SurfaceStructures(globalPos, yGlobalPos, xzCoords);
-                    }
-
-
-                    // BELOW UPPER TERRAIN HEIGHT
-                    else if (yGlobalPos < upperTerrainHeight)
-                    {
-                        isAir = GetIsAir(globalPos); // base terrain generation used to determine how much 3d noise should be used to carve out terrain (higher density at lower elevations)
-                        if (isAir && yGlobalPos < upperTerrainHeight - 10)
-                            voxelValue = 0;
-                        else if (yGlobalPos < upperTerrainHeight - 3)
-                            voxelValue = biome.subsurfaceBlockID;
-                        else
-                            voxelValue = biome.soilBlock;
-
-                        /* CAVE PASS */// (20% of blocks underground?)
-                        //3D noise used for caves
-                        // weirdness varies size of caves
-                        if (yGlobalPos < upperTerrainHeight - 10 && peaksAndValleys < 0.5f) // checks to keep caves underground to keep caves dark and keep mountains solid
-                        {
-                            // STRATA PASS // (25% of blocks underground)
-                            //if (yGlobalPos < Mathf.FloorToInt(terrainHeight / 2))
-                            //    voxelValue = 31; // dark grey core for all worlds
-                            //if (yGlobalPos < Mathf.FloorToInt(upperTerrainHeight / 3))
-                            //    voxelValue = 31; // fill with dark grey stone as default (isAir carves first, then these caves)
-
-                            //if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
-                            //    voxelValue = 0;
-                            //if (yGlobalPos < upperTerrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.05f, 0.55f + 0.1f * weirdness)) // medium cave (somewhat rare)
-                            //    voxelValue = 0;
-                            if (Noise.Get3DPerlin(globalPos, 30, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
-                                voxelValue = 0;
-                        }
-
-                        if (drawLodes && voxelValue != 0)
-                        {
-                            //voxelValue = Lodes(globalPos, yGlobalPos);
-                            foreach (Lode lode in biome.lodes) // cannot move into own function, glitches terrain when running this multiple times
-                            {
-                                if (yGlobalPos > lode.minHeight && yGlobalPos < lode.maxHeight) // if position is within allowable lode range
-                                    if (Noise.Get3DPerlin(globalPos, lode.noiseOffset, lode.scale, lode.threshold)) // look into spawning more ores if air block to sides
-                                        voxelValue = lode.blockID;
-                            }
-                        }
-                    }
-                }
+                    voxelValue = UpperTerrainHeightGen(globalPos, yGlobalPos, xzCoords, upperTerrainHeight, biome);
                 else
                     voxelValue = 0; // carve out air using 3D perlin noise
             }
-
             if (voxelValue == 0 && continentalness < seaLevelThresholdSplinePoints)
             {
                 if (yGlobalPos == Mathf.FloorToInt(seaLevelPercentChunk * VoxelData.ChunkHeight)) // Generate water at sealevel
@@ -1195,13 +1128,6 @@ public class World : MonoBehaviour
                     else
                         return 0; // air
                 }
-
-                // // ceilings to separate rock layers for progression (5% of blocks underground) // commented out as makes large caves too small?
-                // revise to use to make underground biome (mushrooms)
-                // if (yGlobalPos == Mathf.FloorToInt(terrainHeight / 2))
-                //     return 3;
-                // if (yGlobalPos == Mathf.FloorToInt(terrainHeight / 3))
-                //     return 31;
 
                 if (isAir)
                     return 0;
@@ -1281,6 +1207,128 @@ public class World : MonoBehaviour
         }
         
         return voxelValue;
+    }
+
+    public byte UpperTerrainHeightGen(Vector3Int _globalPos, int _yGlobalPos, Vector2 _xzCoords, int _upperTerrainHeight, Biome _biome)
+    {
+        // using voxel values allows ores to generate
+         byte _voxelValue = 3; // stone as default
+                        // ABOVE UPPER TERRAIN HEIGHT
+        if (_yGlobalPos > _upperTerrainHeight)
+            _voxelValue = 0; // air above terrain height
+
+        //AT UPPER TERRAIN HEIGHT
+        if (_yGlobalPos == _upperTerrainHeight)
+        {
+            _voxelValue = _biome.surfaceBlock;
+            //terrainHeight = upperTerrainHeight;
+            SurfaceStructures(_globalPos, _yGlobalPos, _xzCoords);
+        }
+
+
+        // BELOW UPPER TERRAIN HEIGHT
+        else if (_yGlobalPos < _upperTerrainHeight)
+        {
+            isAir = GetIsAir(_globalPos); // base terrain generation used to determine how much 3d noise should be used to carve out terrain (higher density at lower elevations)
+            if (isAir && _yGlobalPos < _upperTerrainHeight - 10)
+                _voxelValue = 0;
+            else if (_yGlobalPos < _upperTerrainHeight - 3)
+                _voxelValue = _biome.subsurfaceBlockID;
+            else
+                _voxelValue = _biome.soilBlock;
+
+            /* CAVE PASS */// (20% of blocks underground?)
+            //3D noise used for caves
+            // weirdness varies size of caves
+            if (_yGlobalPos < _upperTerrainHeight - 10 && peaksAndValleys < 0.5f) // checks to keep caves underground to keep caves dark and keep mountains solid
+            {
+                // STRATA PASS // (25% of blocks underground)
+                //if (yGlobalPos < Mathf.FloorToInt(terrainHeight / 2))
+                //    voxelValue = 31; // dark grey core for all worlds
+                //if (yGlobalPos < Mathf.FloorToInt(upperTerrainHeight / 3))
+                //    voxelValue = 31; // fill with dark grey stone as default (isAir carves first, then these caves)
+
+                //if (yGlobalPos < 10 && Noise.Get3DPerlin(globalPos, 30, 0.04f, 0.6f + 0.1f * weirdness)) // large cave (rare)
+                //    voxelValue = 0;
+                //if (yGlobalPos < upperTerrainHeight - 20 && Noise.Get3DPerlin(globalPos, 40, 0.05f, 0.55f + 0.1f * weirdness)) // medium cave (somewhat rare)
+                //    voxelValue = 0;
+                if (Noise.Get3DPerlin(_globalPos, 30, 0.06f, 0.5f + 0.1f * weirdness)) // small cave (common)
+                    _voxelValue = 0;
+            }
+
+            if (drawLodes && _voxelValue != 0)
+            {
+                //voxelValue = Lodes(globalPos, yGlobalPos);
+                foreach (Lode lode in _biome.lodes) // cannot move into own function, glitches terrain when running this multiple times
+                {
+                    if (_yGlobalPos > lode.minHeight && _yGlobalPos < lode.maxHeight) // if position is within allowable lode range
+                        if (Noise.Get3DPerlin(_globalPos, lode.noiseOffset, lode.scale, lode.threshold)) // look into spawning more ores if air block to sides
+                            _voxelValue = lode.blockID;
+                }
+            }
+        }
+        return _voxelValue;
+    }
+
+    public byte WeirdTerrainGen(Vector3Int _globalPos, int _yGlobalPos, Vector2 _xzCoords, int _terrainHeight)
+    {
+        byte _voxelValue = FarlandsPosZ(_globalPos);
+
+        fertility = Noise.Get2DPerlin(_xzCoords, 1111, .9f); // calculate for plants and structure determination
+        //fertility = Noise.Get2DPerlin(xzCoords, 234252, 1f); // calculate for plants and structure determination to overlay areas of dense and sparse vegetation
+
+        isAir = GetIsAir(_globalPos); // base terrain generation used to determine how much 3d noise should be used to carve out terrain (higher density at lower elevations)
+        if (isAir && _yGlobalPos < _terrainHeight - 10)
+            _voxelValue = 0;
+
+        ///* BELOW TERRAIN HEIGHT *///
+        if (_yGlobalPos < _terrainHeight && _yGlobalPos > 0)
+        {
+
+            undergroundTerrainHeight = 2;
+            if (_yGlobalPos == undergroundTerrainHeight && _yGlobalPos > 0)
+            {
+                if (drawSurfaceObjects)
+                    UndergroundStructures(_globalPos, _yGlobalPos, _xzCoords); // underground crystals and mushrooms
+            }
+
+            byte bottomCaveBlockID = biome.caveBlockID3; // use special caves
+            if (_yGlobalPos == 2)
+            {
+                if (Noise.Get2DPerlin(_xzCoords, 1234, 0.8f) > 0.3f)
+                    return bottomCaveBlockID;
+                else
+                    return 0; // air
+            }
+
+            // subsurface block pass (50% of blocks underground)
+            // _voxelValue = biome.subsurfaceBlockID;
+            // if(_yGlobalPos > _terrainHeight - 20)
+            //     _voxelValue = biome.caveBlockID2;
+            // if(_yGlobalPos > _terrainHeight - 10)
+            //     _voxelValue = biome.caveBlockID1;
+            // if(_yGlobalPos >= _terrainHeight - 3)
+            //     _voxelValue = biome.soilBlock;
+
+            if (drawLodes && _voxelValue != 0)
+                {
+                    //voxelValue = Lodes(globalPos, yGlobalPos);
+                    foreach (Lode lode in biome.lodes) // cannot move into own function, glitches terrain when running this multiple times
+                    {
+                        if (_yGlobalPos > lode.minHeight && _yGlobalPos < lode.maxHeight) // if position is within allowable lode range
+                            if (Noise.Get3DPerlin(_globalPos, lode.noiseOffset, lode.scale, lode.threshold)) // look into spawning more ores if air block to sides
+                                _voxelValue = lode.blockID;
+                    }
+                }
+        }
+        //AT UPPER TERRAIN HEIGHT
+        else if (_yGlobalPos == _terrainHeight)
+        {
+            _voxelValue = biome.surfaceBlock;
+            SurfaceStructures(_globalPos, _yGlobalPos, _xzCoords);
+        }
+
+        return _voxelValue;
     }
 
     public void UndergroundStructures(Vector3Int globalPos, int yGlobalPos, Vector2 xzCoords)

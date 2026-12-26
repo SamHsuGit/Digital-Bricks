@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
+  m_Name: 0 Purple
+  m_EditorClassIdentifier: 
+  generateClouds: 1
+  generateUpperLevelTerrain: 1
+  peaksAndValleysMultiplier: 1
+  ravinesThreshhold: 1
+  weirdnessMultiplier: 5
+  continentalnessMultiplier: 1.2
+  highestLevelBlockID: 0
+  cloudBlockID: 8
+  surfaceBlock: 46
+  subsurfaceBlockID: 47
+  soilBlock: 47
+  caveBlockID1: 7
+  caveBlockID2: 47
+  caveBlockID3: 47
+  sandBlockID: 47
+  coreLavaBlockID: 47
+  lowestLevelBlockID: 47
+  underwaterStructures: []
+  smallFlora:
+  - name: Yellow Leaves
+    floraIndex: 16
+    blockID: 41
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.7
+    placementOffset: 6515
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  largeFlora:
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  undergroundStructures:
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  - name: Light Brick
+    floraIndex: 16
+    blockID: 55
+    floraPlacementScale: 15
+    floraPlacementThreshold: 0.88
+    placementOffset: 21563
+    minHeight: 0
+    maxHeight: 0
+    minRadius: 0
+    maxRadius: 0
+  lodes:
+  - nodeName: Crystal blue
+    blockID: 26
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.6
+    noiseOffset: 16
+  - nodeName: Ore Crystal blue DEEP
+    blockID: 25
+    minHeight: 1
+    maxHeight: 9
+    scale: 2
+    threshold: 0.6
+    noiseOffset: 17
+  - nodeName: Crystal red
+    blockID: 30
+    minHeight: 9
+    maxHeight: 128
+    scale: 1
+    threshold: 0.6
+    noiseOffset: 40
+  - nodeName: Ore Crystal red DEEP
+    blockID: 29
+    minHeight: 1
+    maxHeight: 9
+    scale: 2
+    threshold: 0.6
+    noiseOffset: 42

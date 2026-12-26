@@ -2212,9 +2212,17 @@ PrefabInstance:
       propertyPath: m_BackGroundColor.r
       value: 0.5254902
       objectReference: {fileID: 0}
+    - target: {fileID: 8515854233035542482, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542484, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: m_Name
       value: Main Camera (Game)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8515854233035542485, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542486, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: world

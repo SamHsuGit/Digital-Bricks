@@ -154,7 +154,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: -5672199657276546509, guid: a04d52d1510f7a74895a2e19335ea64f, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 7ebe9a863a849a1409658575d9b7c7ab, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
@@ -251,7 +251,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 6199369301176100920, guid: a04d52d1510f7a74895a2e19335ea64f, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 93557a0f7eeda974ea91f4dd3b91b46e, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1

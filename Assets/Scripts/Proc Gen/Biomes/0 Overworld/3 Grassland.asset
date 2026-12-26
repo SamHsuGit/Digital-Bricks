@@ -45,7 +45,7 @@ MonoBehaviour:
     floraIndex: 16
     blockID: 68
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.82
+    floraPlacementThreshold: 0.7
     placementOffset: 6515
     minHeight: 0
     maxHeight: 0

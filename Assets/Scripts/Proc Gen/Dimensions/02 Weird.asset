@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 310320405d39bd747a911d1afc7cdf50, type: 3}
+  m_Name: 02 Weird
+  m_EditorClassIdentifier: 
+  biomes:
+  - {fileID: 11400000, guid: 8d544b7de23934d09ad87157ab51aa86, type: 2}
+  - {fileID: 11400000, guid: 8d544b7de23934d09ad87157ab51aa86, type: 2}
+  - {fileID: 11400000, guid: 9665b3b1574c1da44944a9219df3b4c4, type: 2}
+  - {fileID: 11400000, guid: 5aacf8531b1134e358810ffab1a5429e, type: 2}
+  - {fileID: 11400000, guid: afb48a9a2d4754cc49541c3c26ccdfff, type: 2}
+  - {fileID: 11400000, guid: 8d544b7de23934d09ad87157ab51aa86, type: 2}
+  waterBlockID: 47
+  hasAtmosphere: 1
+  cameraBackgroundColor: {r: 0.4666667, g: 1, b: 0.8301825, a: 0}
