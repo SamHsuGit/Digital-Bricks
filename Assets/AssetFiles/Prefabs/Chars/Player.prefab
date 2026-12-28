@@ -906,6 +906,7 @@ MonoBehaviour:
   movingPlacedBrickUseStoredValues: 0
   blockID: 0
   blockIDStanding: 0
+  blockIDAdjacent: 0
   grabbedBlockID: 0
   blockSoundNo: 0
   checkIncrement: 0.1
