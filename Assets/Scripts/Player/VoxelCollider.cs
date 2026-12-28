@@ -141,7 +141,7 @@ public class VoxelCollider : MonoBehaviour
 
         // if we're running on road, increase road multiplier.
         int roadFactor = 1;
-        if (PlayerIsTouchingBlockID(roadBlockID))
+        if (controller.blockIDStanding == roadBlockID)
             roadFactor = 2;
         else
             roadFactor = 1;

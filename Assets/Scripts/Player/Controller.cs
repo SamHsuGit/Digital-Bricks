@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.InputSystem;
 using System.Text.Json;
+using System.Collections;
 
 public class Controller : NetworkBehaviour
 {
@@ -50,6 +51,7 @@ public class Controller : NetworkBehaviour
     public bool heldObjectIsBrick = false;
     public bool movingPlacedBrickUseStoredValues = false;
     public byte blockID;
+    public byte blockIDStanding;
     public byte grabbedBlockID;
     public int blockSoundNo;
     public float checkIncrement = 0.1f;
@@ -103,6 +105,10 @@ public class Controller : NetworkBehaviour
     public GameObject shootPosPrefab;
     public GameObject placePosPrefab;
     public GameObject holdPosPrefab;
+    public GameObject standingPosPrefab;
+    public GameObject playerFeetPrefab;
+    public GameObject playerTorsoPrefab;
+    public GameObject playerHeadPrefab;
     public Toolbar toolbar;
     public GameObject playerHUD;
     public GameObject CinematicBars;
@@ -205,6 +211,7 @@ public class Controller : NetworkBehaviour
     private GameObject undefinedPrefabToSpawn;
     private RaycastHit raycastHit;
     private Rigidbody heldObRb;
+    private Vector3Int lastStandPos;
 
     //Initializers & Constants
     private int blockIDprocGen = 1; // leftover, was 11, now set as barrier
@@ -1017,6 +1024,7 @@ public class Controller : NetworkBehaviour
             }
 
             CheckInventorySlotsForUpgrades();
+            GetPlayerStandingBlockState(standingPosPrefab);
 
             switch (camMode)
             {
@@ -2230,7 +2238,15 @@ public class Controller : NetworkBehaviour
 
         brickAudioSource.clip = World.Instance.blockTypes[blockID].blockProperties.blockSounds[blockSoundNo];
         blockSoundNo++;
-        
+
+        brickAudioSource.Play();
+        //float lengthOfOriginalSound = brickAudioSource.clip.length;
+        //StartCoroutine(delayedPlay(lengthOfOriginalSound));
+    }
+
+    IEnumerator delayedPlay(float timeToWait)
+    {
+        yield return new WaitForSeconds(timeToWait);
         brickAudioSource.Play();
     }
 
@@ -3139,6 +3155,22 @@ public class Controller : NetworkBehaviour
         removePos.gameObject.SetActive(false);
         shootPos.gameObject.SetActive(false);
         placePos.gameObject.SetActive(false);
+    }
+
+    private void GetPlayerStandingBlockState(GameObject ob)
+    {
+        Vector3 pos = ob.transform.position;
+        Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
+
+        if (world.CheckForVoxel(pos, false))
+        {
+            blockIDStanding = world.GetVoxel(posInt);
+
+            //if (posInt != lastStandPos)
+            //    PlayBlockSound(blockIDStanding); // footstep sound when moving on voxels
+
+            lastStandPos = posInt;
+        }
     }
 
     void CCShapeAlternate(CapsuleCollider cc, float offset)
