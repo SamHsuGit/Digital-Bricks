@@ -6,26 +6,29 @@ public class Health : NetworkBehaviour
     public AudioSource death;
     public PhysicsMaterial physicMaterial;
 
-    public int minPieces = 1; // chars must have at least 1 piece
-    public int maxPieces = 500; // limited based on performance of min pc spec model load time
+    [HideInInspector] public int minPieces = 1; // chars must have at least 1 piece
+    [HideInInspector] public int maxPieces = 500; // limited based on performance of min pc spec model load time
     //private int minBaseMoveSpeed = 5; // min speed
     //private int maxBaseMoveSpeed = 100; // max speed
-    public int jumpHungerThreshold = 160; // Minecraft jumpHungerThreshold = 40
-    public int blockHungerThreshold = 320; // Minecraft blockHungerThreshold = 320
+    [HideInInspector]public int jumpHungerThreshold = 160; // Minecraft jumpHungerThreshold = 40
+    [HideInInspector] public int blockHungerThreshold = 320; // Minecraft blockHungerThreshold = 320
     [SyncVar(hook = nameof(UpdateHP))] public int hp; // uses hp SyncVar hook to syncronize # pieces an object has across all online players when hp value changes
-    public int hpMax;
-    public float piecesRbMass = 0.0001f;
-    public int jumpCounter = 0;
-    public int blockCounter = 0;
-    public bool isAlive = false;
+    [HideInInspector] public int hpMax;
+    [HideInInspector] public float piecesRbMass = 0.0001f;
+    [HideInInspector] public int jumpCounter = 0;
+    [HideInInspector] public int blockCounter = 0;
+    [HideInInspector] public bool isAlive = false;
 
     private int brickCount;
-    int lastPlayerPos = 0;
+    private byte lavaBlockID = 36;
+    private int damageCounter = 0;
+    private int lastPlayerPos = 0;
 
-    Controller controller;
-    VoxelCollider voxelCollider;
-    GameObject ob;
-    public List<GameObject> modelPieces;
+    private Controller controller;
+    private VoxelCollider voxelCollider;
+    private GameObject ob;
+
+    [HideInInspector] public List<GameObject> modelPieces;
     readonly SyncList<GameObject> modelPiecesSyncList = new SyncList<GameObject>();
 
     void Awake()
@@ -150,7 +153,7 @@ public class Health : NetworkBehaviour
     {
         if (gameObject.layer == 11) // if it is a player
         {
-            //CheckDamage(); // Disabled (causes hp issues upon spawning which breaks online multiplayer) need to update spawning code to spawn on ground vs in air
+            CheckDamage(); // Disabled (causes hp issues upon spawning which breaks online multiplayer) need to update spawning code to spawn on ground vs in air
 
             // Respawn
             if (hp < 1)
@@ -185,14 +188,11 @@ public class Health : NetworkBehaviour
     {
         // https://gaming.stackexchange.com/questions/30618/does-the-hunger-meter-decrease-at-a-constant-rate
         // Minecraft: if player walked more than 800 blocks cause hunger
-        if (gameObject.transform.position.magnitude - lastPlayerPos > 800)
-        {
-            if (Settings.OnlinePlay && hasAuthority)
-                CmdEditSelfHealth(-1);
-            if (!Settings.OnlinePlay)
-                EditSelfHealth(-1);
-            lastPlayerPos = Mathf.FloorToInt(gameObject.transform.position.magnitude);
-        }
+        //if (gameObject.transform.position.magnitude - lastPlayerPos > 800)
+        //{
+        //    DamageSelf(30);
+        //    lastPlayerPos = Mathf.FloorToInt(gameObject.transform.position.magnitude);
+        //}
 
         // code for fall damage
         // store last position
@@ -200,23 +200,36 @@ public class Health : NetworkBehaviour
         // if current pos.y - lastpos.y > threshold then damage player equivalent to # of blocks fallen
 
         // causes hunger if jumpCounter > jumpHungerThreshold
-        if (jumpCounter > jumpHungerThreshold)
-        {
-            if (Settings.OnlinePlay && hasAuthority)
-                CmdEditSelfHealth(-1);
-            if (!Settings.OnlinePlay)
-                EditSelfHealth(-1);
-            jumpCounter = 0;
-        }
+        //if (jumpCounter > jumpHungerThreshold)
+        //{
+        //    DamageSelf(30);
+        //    jumpCounter = 0;
+        //}
 
         // causes hunger if blockCounter > blockHungerThreshold
-        if (blockCounter > blockHungerThreshold)
+        //if (blockCounter > blockHungerThreshold)
+        //{
+        //    DamageSelf(30);
+        //    blockCounter = 0;
+        //}
+
+        // Damage player touching lava
+        if (controller.blockIDStanding == lavaBlockID)
+            DamageSelf(30);
+    }
+
+    private void DamageSelf(int damageTimer)
+    {
+        damageCounter++;
+        if (damageCounter > damageTimer)
         {
+            death.Play();
             if (Settings.OnlinePlay && hasAuthority)
                 CmdEditSelfHealth(-1);
             if (!Settings.OnlinePlay)
                 EditSelfHealth(-1);
-            blockCounter = 0;
+
+            damageCounter = 0;
         }
     }
 
@@ -305,17 +318,25 @@ public class Health : NetworkBehaviour
             for (int i = 0; i < modelPartsList.Count; i++) // for all modelParts
             {
                 GameObject obToSpawn = modelPartsList[i];
-                if (i >= hp && obToSpawn.GetComponent<MeshRenderer>() != null && obToSpawn.GetComponent<MeshRenderer>().enabled) // if modelPart index >= hp and not hidden, hide it
-                {
-                    // cannot spawn voxel bits because this code cannot run on clients, gave error cannot spawn objects without active server...
-                    // cannot spawn a copy of the character model piece that was shot because cannot pass gameobject to server command CmdSpawnObject
 
-                    // turn off components, do not disable gameobject since multiplayer networking needs a reference to the object and disabling gameobject breaks this reference!
-                    if (obToSpawn.GetComponent<MeshRenderer>() != null)
-                        obToSpawn.GetComponent<MeshRenderer>().enabled = false;
-                    if (obToSpawn.GetComponent<BoxCollider>() != null)
-                        obToSpawn.GetComponent<BoxCollider>().enabled = false;
+                if(hp >= hpMax)
+                {
+                    obToSpawn.GetComponent<MeshRenderer>().enabled = true;
+                    return;
                 }
+
+                // BROKEN
+                //if (i >= hp && obToSpawn.GetComponent<MeshRenderer>() != null && obToSpawn.GetComponent<MeshRenderer>().enabled) // if modelPart index >= hp and not hidden, hide it
+                //{
+                //    // cannot spawn voxel bits because this code cannot run on clients, gave error cannot spawn objects without active server...
+                //    // cannot spawn a copy of the character model piece that was shot because cannot pass gameobject to server command CmdSpawnObject
+
+                //    // turn off components, do not disable gameobject since multiplayer networking needs a reference to the object and disabling gameobject breaks this reference!
+                //    if (obToSpawn.GetComponent<MeshRenderer>() != null)
+                //        obToSpawn.GetComponent<MeshRenderer>().enabled = false;
+                //    if (obToSpawn.GetComponent<BoxCollider>() != null)
+                //        obToSpawn.GetComponent<BoxCollider>().enabled = false;
+                //}
             }
         }
     }

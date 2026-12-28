@@ -39,47 +39,53 @@ public class Controller : NetworkBehaviour
 
     [Header("Debug States")]
     [SerializeField] float collisionDamage;
-    public bool isGrounded;
+    [HideInInspector]public bool isGrounded;
+    [HideInInspector] public bool wasGrounded;
+    [HideInInspector] public bool landed;
     [SyncVar(hook = nameof(SetIsMoving))] public bool isMoving = false;
-    public bool isCrouching;
-    public bool holdingSprint;
-    public bool dropButtonPressed;
-    public bool options = false;
-    public bool rotateBrick = false;
-    public bool holdingGrab = false;
-    public bool holdingBuild = false;
-    public bool heldObjectIsBrick = false;
-    public bool movingPlacedBrickUseStoredValues = false;
-    public byte blockID;
+    [HideInInspector] public bool isCrouching;
+    [HideInInspector] public bool holdingSprint;
+    [HideInInspector] public bool dropButtonPressed;
+    [HideInInspector] public bool options = false;
+    [HideInInspector] public bool rotateBrick = false;
+    [HideInInspector] public bool holdingGrab = false;
+    [HideInInspector] public bool holdingBuild = false;
+    [HideInInspector] public bool heldObjectIsBrick = false;
+    [HideInInspector] public bool movingPlacedBrickUseStoredValues = false;
+    [HideInInspector] public byte blockID;
     public byte blockIDStanding;
-    public byte grabbedBlockID;
-    public int blockSoundNo;
-    public float checkIncrement = 0.1f;
-    public float sphereCastRadius;
-    public float grabDist = 5f; // defines how far player can reach to use/use voxels (updated later to match player created models), minecraft uses 5 blocks
-    public float tpsDist;
-    public float maxFocusDistance = 2f;
-    public float focusDistanceIncrement = 0.03f;
-    public float baseAnimRate = 2; // health script overrides this
-    public float animRate = 2; // health script overrides this
-    public bool animStateInit;
-    public int camMode;
-    public bool toggleCamMode = false;
-    public int inventoryUIMode = 0;
-    public bool hasCraftingBoost = false;
-    public bool hasFlight = false;
-    public bool hasSpeedBoost = false;
-    public bool hasJumpBoost = false;
-    public bool hasFire = false;
-    public bool hasGrabEnabled = false;
-    public int slotsFilled;
-    public bool canSprint = true;
-
-    public float lookVelocity = 0.1f;
-    public float lookSpeed = 0.1f;
-    public bool invertY = false;
-    public bool mined = false;
-    public byte orientation;
+    public byte blockIDAdjacent;
+    [HideInInspector] public byte grabbedBlockID;
+    [HideInInspector] public int blockSoundNo;
+    [HideInInspector] public float checkIncrement = 0.1f;
+    [HideInInspector] public float sphereCastRadius;
+    [HideInInspector] public float grabDist = 5f; // defines how far player can reach to use/use voxels (updated later to match player created models), minecraft uses 5 blocks
+    [HideInInspector] public float tpsDist;
+    [HideInInspector] public float maxFocusDistance = 2f;
+    [HideInInspector] public float focusDistanceIncrement = 0.03f;
+    [HideInInspector] public float baseAnimRate = 2; // health script overrides this
+    [HideInInspector] public float animRate = 2; // health script overrides this
+    [HideInInspector] public bool animStateInit;
+    [HideInInspector] public int camMode;
+    [HideInInspector] public bool toggleCamMode = false;
+    [HideInInspector] public int inventoryUIMode = 0;
+    [HideInInspector] public bool hasCraftingBoost = false;
+    [HideInInspector] public bool hasFlight = false;
+    [HideInInspector] public bool hasSpeedBoost = false;
+    [HideInInspector] public bool hasJumpBoost = false;
+    [HideInInspector] public bool hasFire = false;
+    [HideInInspector] public bool hasGrabEnabled = false;
+    [HideInInspector] public int slotsFilled;
+    [HideInInspector] public bool canSprint = true;
+    [HideInInspector] public float lookVelocity = 0.1f;
+    [HideInInspector] public float lookSpeed = 0.1f;
+    [HideInInspector] public bool invertY = false;
+    [HideInInspector] public bool mined = false;
+    [HideInInspector] public byte orientation;
+    [HideInInspector] public bool canMine = false;
+    [HideInInspector] public int blockDamage = 0;
+    [HideInInspector] public int toolID = 0;
+    [HideInInspector] public int toolIDRight = 0;
 
     [Header("GameObject References")]
     [NonSerialized] public Player player;
@@ -108,7 +114,6 @@ public class Controller : NetworkBehaviour
     public GameObject standingPosPrefab;
     public GameObject playerFeetPrefab;
     public GameObject playerTorsoPrefab;
-    public GameObject playerHeadPrefab;
     public Toolbar toolbar;
     public GameObject playerHUD;
     public GameObject CinematicBars;
@@ -119,17 +124,10 @@ public class Controller : NetworkBehaviour
     public GameObject sceneObjectPrefab;
     public GameObject charObIdle;
     public GameObject charObRun;
-    //public GameObject frameOb;
     public World world;
     [HideInInspector] public GameMenu gameMenuComponent;
-
     // used to lookup a brick material when selecting a previously placed brick, derive from world not in Controller prefab
     public Material[] brickMaterials;
-
-    public bool canMine = false;
-    public int blockDamage = 0;
-    public int toolID = 0;
-    public int toolIDRight = 0;
 
     private int[] ores = new int[]
     {
@@ -995,7 +993,13 @@ public class Controller : NetworkBehaviour
         daytime = lighting.daytime;
 
         // player normally uses voxel collision in voxelCollider to check grounded, unless standing on imported ldraw parts which have physics collisions, then mark player as grounded
+
         isGrounded = CheckGroundedCollider();
+        if (isGrounded != wasGrounded)
+            landed = true;
+        else
+            landed = false;
+        wasGrounded = isGrounded;
 
         SetToolID();
 
@@ -1024,7 +1028,9 @@ public class Controller : NetworkBehaviour
             }
 
             CheckInventorySlotsForUpgrades();
-            GetPlayerStandingBlockState(standingPosPrefab);
+            blockIDStanding = GetPlayerStandingBlockState(standingPosPrefab);
+            if (blockIDStanding != 0)
+                PlayerBlockMoveSounds();
 
             switch (camMode)
             {
@@ -1548,13 +1554,15 @@ public class Controller : NetworkBehaviour
         //RaycastHit hit;
 
         // if has mushroom, and health is not max and the selected slot has a stack
-        if (toolbar.slots[toolbar.slotIndex].HasItem && toolbar.slots[toolbar.slotIndex].itemSlot.stack.id == blockIDmushroom && health.hp < health.hpMax)
+        byte blockIDTest = toolbar.slots[toolbar.slotIndex].itemSlot.stack.id;
+        if (toolbar.slots[toolbar.slotIndex].HasItem && blockIDTest == blockIDmushroom && health.hp < health.hpMax)
         {
             // remove qty 1 from stack
             health.RequestEditSelfHealth(1);
             eat.Play();
             TakeFromCurrentSlot(1);
         }
+
         // else if (holdingGrab) // IF HOLDING SOMETHING
         // {
         //     holdingGrab = false;
@@ -1585,7 +1593,7 @@ public class Controller : NetworkBehaviour
         else if (shootPos.gameObject.activeSelf && camMode != 3) // IF MINE WORLD/VOXEL (cannot destroy world in free cam mode)
         {
             //brickHit.Play(); // if block detected, play sound of hitting block
-            PlayBlockSound(blockID);
+            PlayBlockSound(blockID, 1f);
 
 
             Vector3 position = shootPos.position;
@@ -2228,7 +2236,7 @@ public class Controller : NetworkBehaviour
         Destroy(ob);
     }
 
-    void PlayBlockSound(byte blockID)
+    void PlayBlockSound(byte blockID, float volume)
     {
         if (World.Instance.blockTypes[blockID].blockProperties.blockSounds.Length < 1)
             return;
@@ -2239,15 +2247,15 @@ public class Controller : NetworkBehaviour
         brickAudioSource.clip = World.Instance.blockTypes[blockID].blockProperties.blockSounds[blockSoundNo];
         blockSoundNo++;
 
-        brickAudioSource.Play();
-        //float lengthOfOriginalSound = brickAudioSource.clip.length;
-        //StartCoroutine(delayedPlay(lengthOfOriginalSound));
+        //brickAudioSource.Play();
+        float lengthOfOriginalSound = brickAudioSource.clip.length;
+        StartCoroutine(delayedPlay(lengthOfOriginalSound, volume));
     }
 
-    IEnumerator delayedPlay(float timeToWait)
+    IEnumerator delayedPlay(float timeToWait, float volume)
     {
+        brickAudioSource.PlayOneShot(brickAudioSource.clip, volume);
         yield return new WaitForSeconds(timeToWait);
-        brickAudioSource.Play();
     }
 
     void PlayerRemoveVoxel(int _mineType)
@@ -3059,7 +3067,7 @@ public class Controller : NetworkBehaviour
 
     void EditVoxel(Vector3 position, byte id, bool remove)
     {
-        PlayBlockSound(blockID);
+        PlayBlockSound(blockID, 1f);
 
         byte oldBlockID = World.Instance.GetChunkFromVector3(position).GetVoxelFromGlobalVector3(position).id;
         if (oldBlockID == 1) // cannot use barrier blocks
@@ -3157,20 +3165,67 @@ public class Controller : NetworkBehaviour
         placePos.gameObject.SetActive(false);
     }
 
-    private void GetPlayerStandingBlockState(GameObject ob)
+    public byte GetPlayerStandingBlockState(GameObject ob)
     {
         Vector3 pos = ob.transform.position;
         Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
 
         if (world.CheckForVoxel(pos, false))
+            return world.GetVoxel(posInt);
+        else
+            return 0;
+    }
+
+    private void PlayerBlockMoveSounds()
+    {
+        Vector3 pos = standingPosPrefab.transform.position;
+        Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
+        float testValue = Mathf.Abs((posInt - lastStandPos).magnitude);
+        //Debug.Log(testValue);
+        bool isLanded;
+
+        if (SettingsStatic.LoadedSettings.drawChunkMeshes)
+            isLanded = landed; // use mesh defined landed definition
+        else
+            isLanded = voxelCollider.landed; // use voxel collider definition for landed
+
+        if (testValue > 2f || isLanded) // when moving on voxels
         {
-            blockIDStanding = world.GetVoxel(posInt);
-
-            //if (posInt != lastStandPos)
-            //    PlayBlockSound(blockIDStanding); // footstep sound when moving on voxels
-
+            //brickMove.PlayOneShot(brickPlaceDown.clip, 0.75f); // generic footstep sound
+            PlayBlockSound(blockIDStanding, 0.25f); // block dependent footstep sound
             lastStandPos = posInt;
         }
+    }
+
+    public bool PlayerTouchingBlockID(byte _blockID) // BROKEN
+    {
+        bool returnValue = false;
+        returnValue = ObTouchingBlockID(standingPosPrefab, _blockID);
+        returnValue = ObTouchingBlockID(playerFeetPrefab, _blockID);
+        returnValue = ObTouchingBlockID(playerTorsoPrefab, _blockID);
+
+        return returnValue;
+    }
+
+    private bool ObTouchingBlockID(GameObject ob, byte _blockID)
+    {
+        bool returnValue = false;
+        returnValue = PosTouchingBlockID(new Vector3(ob.transform.position.x + 1, ob.transform.position.y, ob.transform.position.z), _blockID);
+        returnValue = PosTouchingBlockID(new Vector3(ob.transform.position.x - 1, ob.transform.position.y, ob.transform.position.z), _blockID);
+        returnValue = PosTouchingBlockID(new Vector3(ob.transform.position.x, ob.transform.position.y, ob.transform.position.z + 1), _blockID);
+        returnValue = PosTouchingBlockID(new Vector3(ob.transform.position.x, ob.transform.position.y, ob.transform.position.z - 1), _blockID);
+        return returnValue;
+    }
+
+    private bool PosTouchingBlockID(Vector3 pos, byte _blockID)
+    {
+        Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
+        blockIDAdjacent = world.GetVoxel(posInt); // BROKEN
+        //Debug.Log(blockIDAdjacent);
+        if (world.CheckForVoxel(pos, false) && blockIDAdjacent == _blockID)
+            return true;
+        else
+            return false;
     }
 
     void CCShapeAlternate(CapsuleCollider cc, float offset)

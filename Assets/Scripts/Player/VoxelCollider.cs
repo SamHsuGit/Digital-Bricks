@@ -2,32 +2,32 @@
 
 public class VoxelCollider : MonoBehaviour
 {
-    public float walkSpeed = 7;
-    public float maxWalkSpeed = 7;
+    [HideInInspector] public float walkSpeed = 7;
+    [HideInInspector] public float maxWalkSpeed = 7;
     [HideInInspector] public float baseSprintSpeed;
-    public float baseJumpForce = 15f;
-    public bool isMoving = false;
-    public bool isGrounded = false;
-    public int maxJumps;
-    public int currentJumps;
+    [HideInInspector] public float baseJumpForce = 15f;
+    [HideInInspector] public bool isMoving = false;
+    [HideInInspector] public bool isGrounded = false;
+    [HideInInspector] public bool wasGrounded = false;
+    [HideInInspector] public bool landed = false;
+    [HideInInspector] public int maxJumps;
+    [HideInInspector] public int currentJumps;
 
     public World world;
     public Controller controller;
     public Rigidbody rb;
     public Vector3 center;
-    public float halfColliderHeight;
-    public int stepHeight;
+    [HideInInspector] public float halfColliderHeight;
+    [HideInInspector] public int stepHeight;
     public Vector3 stepUpOffset;
-    public float colliderOffset = 1;
+    [HideInInspector] public float colliderOffset = 1;
 
-    public bool isPlayer = false;
-    public bool isCamera = false;
-    public bool isItem = false;
-    public int voxelID = 0;
+    [HideInInspector] public bool isPlayer = false;
+    [HideInInspector] public bool isCamera = false;
+    [HideInInspector] public bool isItem = false;
+    [HideInInspector] public int voxelID = 0;
 
-    //public GameObject[] voxelBits;
-
-    CapsuleCollider cc;
+    private CapsuleCollider cc;
     private float gravity = -9.8f * 3; // multiply to account for scaled geometry
     private float verticalMomentum = 0;
     public float width;
@@ -38,11 +38,9 @@ public class VoxelCollider : MonoBehaviour
 
     private Vector3 originalPos;
     private Transform childTransform;
-
-    byte[] adjacentVoxelIDs;
-
-    byte waterBlockID = 37;
-    byte roadBlockID = 3;
+    private byte[] adjacentVoxelIDs;
+    private byte waterBlockID = 37;
+    private byte roadBlockID = 3;
 
     // Start is called before the first frame update
     void Start()
@@ -115,7 +113,7 @@ public class VoxelCollider : MonoBehaviour
         if (Settings.WebGL || !SettingsStatic.LoadedSettings.developerMode)
         {
             // reset jumps when grounded
-            if (isGrounded || (isPlayer && controller.isGrounded) || PlayerIsTouchingBlockID(waterBlockID))
+            if (isGrounded || (isPlayer && controller.isGrounded) || controller.PlayerTouchingBlockID(waterBlockID))
                 currentJumps = 0;
 
             //sets unlimited jumps for jumpboost
@@ -164,7 +162,12 @@ public class VoxelCollider : MonoBehaviour
             velocityPlayer += Vector3.up * verticalMomentum * Time.fixedDeltaTime;
         }
 
-        isGrounded = CheckGrounded(velocityPlayer.y);
+        isGrounded = CheckGroundedVoxelCollider(velocityPlayer.y);
+        if (isGrounded != wasGrounded)
+            landed = true;
+        else
+            landed = false;
+        wasGrounded = isGrounded;
 
         // voxel based collision detection (no chunk meshes due to performance cost of updating chunk meshes)
         if (Settings.WebGL || !SettingsStatic.LoadedSettings.developerMode)
@@ -199,7 +202,7 @@ public class VoxelCollider : MonoBehaviour
         if(!World.Instance.CheckForVoxel(new Vector3(position.x, position.y - 1f, position.z), true))
             velocity += Vector3.up * verticalMomentum * Time.fixedDeltaTime;
 
-        isGrounded = CheckGrounded(velocity.y);
+        isGrounded = CheckGroundedVoxelCollider(velocity.y);
         if(isGrounded)
             return Vector3.zero;
 
@@ -232,7 +235,7 @@ public class VoxelCollider : MonoBehaviour
             velocityCamera = ((transform.forward * vertical) + (transform.right * horizontal)) * Time.fixedDeltaTime * walkSpeed;
 
         {
-            isGrounded = CheckGrounded(velocityCamera.y);
+            isGrounded = CheckGroundedVoxelCollider(velocityCamera.y);
             
             // horizontal collision detection
             if ((velocityCamera.z > 0 && front) || (velocityCamera.z < 0 && back)) // (Global East/West)
@@ -249,7 +252,7 @@ public class VoxelCollider : MonoBehaviour
         return velocityCamera;
     }
 
-    public bool CheckGrounded(float downSpeed) // checks in cross pattern
+    public bool CheckGroundedVoxelCollider(float downSpeed) // checks in cross pattern
     {
         float distToVoxelBelow = center.y - halfColliderHeight + downSpeed;
 
