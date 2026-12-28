@@ -25,37 +25,17 @@ MonoBehaviour:
   soilBlock: 11
   caveBlockID1: 5
   caveBlockID2: 11
-  caveBlockID3: 11
+  caveBlockID3: 40
   sandBlockID: 11
   coreLavaBlockID: 11
   lowestLevelBlockID: 11
   underwaterStructures: []
-  smallFlora:
-  - name: Red Leaves
-    floraIndex: 16
-    blockID: 40
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.7
-    placementOffset: 6515
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
-  largeFlora:
-  - name: Light Brick
-    floraIndex: 16
-    blockID: 55
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.88
-    placementOffset: 21563
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
+  smallFlora: []
+  largeFlora: []
   undergroundStructures:
-  - name: Light Brick
+  - name: Crystal blue
     floraIndex: 16
-    blockID: 55
+    blockID: 26
     floraPlacementScale: 15
     floraPlacementThreshold: 0.88
     placementOffset: 21563
@@ -63,9 +43,9 @@ MonoBehaviour:
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  - name: Light Brick
+  - name: Crystal red
     floraIndex: 16
-    blockID: 55
+    blockID: 30
     floraPlacementScale: 15
     floraPlacementThreshold: 0.88
     placementOffset: 21563

@@ -10,52 +10,32 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 3 Yellow
+  m_Name: 0 Grid
   m_EditorClassIdentifier: 
-  generateClouds: 1
-  generateUpperLevelTerrain: 1
+  generateClouds: 0
+  generateUpperLevelTerrain: 0
   peaksAndValleysMultiplier: 1
   ravinesThreshhold: 1
-  weirdnessMultiplier: 5
-  continentalnessMultiplier: 1.2
+  weirdnessMultiplier: 1
+  continentalnessMultiplier: 1
   highestLevelBlockID: 0
-  cloudBlockID: 8
-  surfaceBlock: 46
-  subsurfaceBlockID: 7
-  soilBlock: 7
-  caveBlockID1: 8
-  caveBlockID2: 7
-  caveBlockID3: 7
-  sandBlockID: 7
-  coreLavaBlockID: 7
-  lowestLevelBlockID: 7
+  cloudBlockID: 0
+  surfaceBlock: 13
+  subsurfaceBlockID: 13
+  soilBlock: 13
+  caveBlockID1: 13
+  caveBlockID2: 13
+  caveBlockID3: 13
+  sandBlockID: 13
+  coreLavaBlockID: 13
+  lowestLevelBlockID: 13
   underwaterStructures: []
-  smallFlora:
-  - name: Purple Block
-    floraIndex: 16
-    blockID: 47
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.7
-    placementOffset: 6515
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
-  largeFlora:
-  - name: Light Brick
-    floraIndex: 16
-    blockID: 55
-    floraPlacementScale: 15
-    floraPlacementThreshold: 0.88
-    placementOffset: 21563
-    minHeight: 0
-    maxHeight: 0
-    minRadius: 0
-    maxRadius: 0
+  smallFlora: []
+  largeFlora: []
   undergroundStructures:
-  - name: Light Brick
+  - name: Crystal blue
     floraIndex: 16
-    blockID: 55
+    blockID: 26
     floraPlacementScale: 15
     floraPlacementThreshold: 0.88
     placementOffset: 21563
@@ -63,9 +43,9 @@ MonoBehaviour:
     maxHeight: 0
     minRadius: 0
     maxRadius: 0
-  - name: Light Brick
+  - name: Crystal red
     floraIndex: 16
-    blockID: 55
+    blockID: 30
     floraPlacementScale: 15
     floraPlacementThreshold: 0.88
     placementOffset: 21563

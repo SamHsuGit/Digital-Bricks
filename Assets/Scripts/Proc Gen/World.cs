@@ -6,6 +6,7 @@ using System.Threading;
 using UnityEngine;
 using System.Diagnostics;
 using Unity.Profiling;
+using System.IO.Compression;
 
 public class World : MonoBehaviour
 {
@@ -866,35 +867,35 @@ public class World : MonoBehaviour
         worldLoaded = true;
     }
 
-    byte FarlandsPosX(Vector3Int globalPos)
+    byte FarlandsPosX(Vector3Int globalPos, byte _blockID) // GRID
     {
         farlandsDetected = true;
         byte voxelValue = 0;
 
         int dist = 8;
         if (globalPos.x % dist == 0 && globalPos.y % dist == 0)
-            voxelValue = 13;
+            voxelValue = _blockID;
         else if (globalPos.z % dist == 0 && globalPos.y % dist == 0)
-            voxelValue = 13;
+            voxelValue = _blockID;
         else if (globalPos.x % dist == 0 && globalPos.z % dist == 0)
-            voxelValue = 13;
+            voxelValue = _blockID;
 
         return voxelValue;
     }
 
-    byte FarlandsNegX(Vector3Int globalPos)
+    byte FarlandsNegX(Vector3Int globalPos, byte _blockID) // POINTS
     {
         farlandsDetected = true;
         byte voxelValue = 0;
 
         int dist = 8;
         if (globalPos.x % dist == 0 && globalPos.y % dist == 0 && globalPos.z % dist == 0)
-            voxelValue = 13;
+            voxelValue = _blockID;
 
         return voxelValue;
     }
 
-    byte FarlandsPosZ(Vector3Int globalPos)
+    byte FarlandsPosZ(Vector3Int globalPos) // 3D NOISE
     {
         farlandsDetected = true;
         byte voxelValue = 0;
@@ -921,7 +922,7 @@ public class World : MonoBehaviour
         return voxelValue;
     }
 
-    byte FarlandsNegZ(Vector3Int globalPos)
+    byte FarlandsNegZ(Vector3Int globalPos) // Classic Farlands
     {
         farlandsDetected = true;
         byte voxelValue = 13; // grass dirt as default, would be overridden later
@@ -1011,16 +1012,16 @@ public class World : MonoBehaviour
         if (yGlobalPos == 1)
             return biome.coreLavaBlockID; // lava level
 
-        if(dimensionID == 2) // weird dimension custom code
-            return WeirdTerrainGen(globalPos, yGlobalPos, xzCoords, terrainHeight);
+        if(dimensionID != 0) // weird dimension custom code
+            return WeirdTerrainGen(globalPos, yGlobalPos, xzCoords, terrainHeight, dimensionID);
 
         ///* FARLANDS PASS */
         // uses player transform coordinates (0 to 3200 for world size of 200)
         farlandsDetected = false;
         if (globalPos.x > Mathf.FloorToInt(worldSizeInChunks * 0.875f) * VoxelData.ChunkWidth)
-           return FarlandsPosX(globalPos);
+           return FarlandsPosX(globalPos, 13);
         else if (globalPos.x < Mathf.FloorToInt(worldSizeInChunks * 0.125f) * VoxelData.ChunkWidth)
-           return FarlandsNegX(globalPos);
+           return FarlandsNegX(globalPos, 13);
         else if (globalPos.z > Mathf.FloorToInt(worldSizeInChunks * 0.875f) * VoxelData.ChunkWidth)
            return FarlandsPosZ(globalPos);
         else if (globalPos.z < Mathf.FloorToInt(worldSizeInChunks * 0.125f) * VoxelData.ChunkWidth)
@@ -1270,13 +1271,25 @@ public class World : MonoBehaviour
         return _voxelValue;
     }
 
-    public byte WeirdTerrainGen(Vector3Int _globalPos, int _yGlobalPos, Vector2 _xzCoords, int _terrainHeight)
+    public byte WeirdTerrainGen(Vector3Int _globalPos, int _yGlobalPos, Vector2 _xzCoords, int _terrainHeight, int _dimensionID)
     {
-        byte _voxelValue = FarlandsPosZ(_globalPos);
+        byte _voxelValue = 3;
+        if(_dimensionID == 1)
+            _voxelValue = FarlandsPosZ(_globalPos); // 3D Noise
+        else if(_dimensionID == 2)
+            return FarlandsPosX(_globalPos, biome.surfaceBlock); // Grid
+        else if (_dimensionID == 3)
+        {
+            for(int i = 2; i < blockTypes.Length; i++)
+            {
+                if(Mathf.FloorToInt(Noise.Get2DPerlin(_xzCoords, 2413, 1f) * blockTypes.Length) < i)
+                    return FarlandsNegX(_globalPos, (byte)i); // Points
+            }
+            return 0; // no match
+        }
 
         fertility = Noise.Get2DPerlin(_xzCoords, 1111, .9f); // calculate for plants and structure determination
-        //fertility = Noise.Get2DPerlin(xzCoords, 234252, 1f); // calculate for plants and structure determination to overlay areas of dense and sparse vegetation
-
+        
         isAir = GetIsAir(_globalPos); // base terrain generation used to determine how much 3d noise should be used to carve out terrain (higher density at lower elevations)
         if (isAir && _yGlobalPos < _terrainHeight - 10)
             _voxelValue = 0;
@@ -1301,15 +1314,6 @@ public class World : MonoBehaviour
                     return 0; // air
             }
 
-            // subsurface block pass (50% of blocks underground)
-            // _voxelValue = biome.subsurfaceBlockID;
-            // if(_yGlobalPos > _terrainHeight - 20)
-            //     _voxelValue = biome.caveBlockID2;
-            // if(_yGlobalPos > _terrainHeight - 10)
-            //     _voxelValue = biome.caveBlockID1;
-            // if(_yGlobalPos >= _terrainHeight - 3)
-            //     _voxelValue = biome.soilBlock;
-
             if (drawLodes && _voxelValue != 0)
                 {
                     //voxelValue = Lodes(globalPos, yGlobalPos);
@@ -1320,12 +1324,6 @@ public class World : MonoBehaviour
                                 _voxelValue = lode.blockID;
                     }
                 }
-        }
-        //AT UPPER TERRAIN HEIGHT
-        else if (_yGlobalPos == _terrainHeight)
-        {
-            _voxelValue = biome.surfaceBlock;
-            SurfaceStructures(_globalPos, _yGlobalPos, _xzCoords);
         }
 
         return _voxelValue;
