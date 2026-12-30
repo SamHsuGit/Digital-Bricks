@@ -4,6 +4,7 @@ using UnityEngine;
 public class Biome : ScriptableObject
 {
     [Header("Biome Attributes")]
+    public int terrainGenAlgorithm; // selectable terrainGenAlgorithm
     public bool generateClouds;
     public bool generateUpperLevelTerrain;
     public float peaksAndValleysMultiplier; // increased slightly for mesa

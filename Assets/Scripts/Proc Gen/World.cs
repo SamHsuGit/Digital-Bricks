@@ -867,7 +867,7 @@ public class World : MonoBehaviour
         worldLoaded = true;
     }
 
-    byte FarlandsPosX(Vector3Int globalPos, byte _blockID) // GRID
+    byte TerrainGenAlgorithm02Grid(Vector3Int globalPos, byte _blockID)
     {
         farlandsDetected = true;
         byte voxelValue = 0;
@@ -883,7 +883,7 @@ public class World : MonoBehaviour
         return voxelValue;
     }
 
-    byte FarlandsNegX(Vector3Int globalPos, byte _blockID) // POINTS
+    byte TerrainGenAlgorithm03Points(Vector3Int globalPos, byte _blockID)
     {
         farlandsDetected = true;
         byte voxelValue = 0;
@@ -895,7 +895,7 @@ public class World : MonoBehaviour
         return voxelValue;
     }
 
-    byte FarlandsPosZ(Vector3Int globalPos) // 3D NOISE
+    byte TerrainGenAlgorithm01Noise3D(Vector3Int globalPos)
     {
         farlandsDetected = true;
         byte voxelValue = 0;
@@ -922,7 +922,7 @@ public class World : MonoBehaviour
         return voxelValue;
     }
 
-    byte FarlandsNegZ(Vector3Int globalPos) // Classic Farlands
+    byte TerrainGenAlgorithm04Farlands(Vector3Int globalPos)
     {
         farlandsDetected = true;
         byte voxelValue = 13; // grass dirt as default, would be overridden later
@@ -936,6 +936,8 @@ public class World : MonoBehaviour
 
     public byte GetVoxel(Vector3Int globalPos)
     {
+        //if (globalPos.y >= VoxelData.ChunkHeight)
+        //    return 0; // air at top of chunk to avoid rendering bug (doesn't work)
 
         // The main algorithm used in the procedural world generation
         // used to determine voxelID at each position in a chunk if not previously calculated.
@@ -1003,7 +1005,7 @@ public class World : MonoBehaviour
         }
 
         // highest and lowest levels, not much calculation needed
-        if (yGlobalPos == VoxelData.ChunkHeight - 2)
+        if (yGlobalPos == VoxelData.ChunkHeight - 2 && biome.highestLevelBlockID != 0)
             return biome.highestLevelBlockID; // ceiling
 
         if (yGlobalPos == 0)
@@ -1019,14 +1021,14 @@ public class World : MonoBehaviour
         // uses player transform coordinates (0 to 3200 for world size of 200)
         farlandsDetected = false;
         if (globalPos.x > Mathf.FloorToInt(worldSizeInChunks * 0.875f) * VoxelData.ChunkWidth)
-           return FarlandsPosX(globalPos, 13);
+           return TerrainGenAlgorithm02Grid(globalPos, 13);
         else if (globalPos.x < Mathf.FloorToInt(worldSizeInChunks * 0.125f) * VoxelData.ChunkWidth)
-           return FarlandsNegX(globalPos, 13);
+           return TerrainGenAlgorithm03Points(globalPos, 13);
         else if (globalPos.z > Mathf.FloorToInt(worldSizeInChunks * 0.875f) * VoxelData.ChunkWidth)
-           return FarlandsPosZ(globalPos);
+           return TerrainGenAlgorithm01Noise3D(globalPos);
         else if (globalPos.z < Mathf.FloorToInt(worldSizeInChunks * 0.125f) * VoxelData.ChunkWidth)
         {
-           voxelValue = FarlandsNegZ(globalPos);
+           voxelValue = TerrainGenAlgorithm04Farlands(globalPos);
            if (voxelValue == 0)
                return voxelValue;
         }
@@ -1274,19 +1276,43 @@ public class World : MonoBehaviour
     public byte WeirdTerrainGen(Vector3Int _globalPos, int _yGlobalPos, Vector2 _xzCoords, int _terrainHeight, int _dimensionID)
     {
         byte _voxelValue = 3;
-        if(_dimensionID == 1)
-            _voxelValue = FarlandsPosZ(_globalPos); // 3D Noise
-        else if(_dimensionID == 2)
-            return FarlandsPosX(_globalPos, biome.surfaceBlock); // Grid
-        else if (_dimensionID == 3)
-        {
-            for(int i = 2; i < blockTypes.Length; i++)
-            {
-                if(Mathf.FloorToInt(Noise.Get2DPerlin(_xzCoords, 2413, 1f) * blockTypes.Length) < i)
-                    return FarlandsNegX(_globalPos, (byte)i); // Points
-            }
+        if(biome.terrainGenAlgorithm < 0 || biome.terrainGenAlgorithm > dimensions.Length)
             return 0; // no match
-        }
+
+        switch (biome.terrainGenAlgorithm)
+            {
+                case 1:
+                    {
+                        _voxelValue = TerrainGenAlgorithm01Noise3D(_globalPos); // 3D Noise
+                        break;
+                    }
+                case 2:
+                    {
+                        return TerrainGenAlgorithm02Grid(_globalPos, biome.surfaceBlock); // Grid
+                    }
+                case 3:
+                    {
+                        for (int i = 2; i < blockTypes.Length; i++)
+                        {
+                            if (Mathf.FloorToInt(Noise.Get2DPerlin(_xzCoords, 2413, 1f) * blockTypes.Length) < i)
+                                return TerrainGenAlgorithm03Points(_globalPos, (byte)i); // Points
+                        }
+                        return 0; // no match
+                    }
+            }
+        //if(_dimensionID == 1)
+        //    _voxelValue = FarlandsPosZ(_globalPos); // 3D Noise
+        //else if(_dimensionID == 2)
+        //    return FarlandsPosX(_globalPos, biome.surfaceBlock); // Grid
+        //else if (_dimensionID == 3)
+        //{
+        //    for(int i = 2; i < blockTypes.Length; i++)
+        //    {
+        //        if(Mathf.FloorToInt(Noise.Get2DPerlin(_xzCoords, 2413, 1f) * blockTypes.Length) < i)
+        //            return FarlandsNegX(_globalPos, (byte)i); // Points
+        //    }
+        //    return 0; // no match
+        //}
 
         fertility = Noise.Get2DPerlin(_xzCoords, 1111, .9f); // calculate for plants and structure determination
         

@@ -15,16 +15,16 @@ public class Controller : NetworkBehaviour
 {
     // NOTE: this class assumes world has already been activated
 
-    [SyncVar(hook = nameof(SetName))] public string playerName = "PlayerName";
-    [SyncVar(hook = nameof(SetCharIdle))] public string playerCharIdle;
-    [SyncVar(hook = nameof(SetCharRun))] public string playerCharRun;
-    [SyncVar(hook = nameof(SetProjectile))] public string playerProjectile;
+    [HideInInspector][SyncVar(hook = nameof(SetName))] public string playerName = "PlayerName";
+    [HideInInspector][SyncVar(hook = nameof(SetCharIdle))] public string playerCharIdle;
+    [HideInInspector][SyncVar(hook = nameof(SetCharRun))] public string playerCharRun;
+    [HideInInspector][SyncVar(hook = nameof(SetProjectile))] public string playerProjectile;
     //[SyncVar(hook = nameof(SetFrame))] public string playerFrame; // caused issues with network play
-    [SyncVar(hook = nameof(SetCurrentBrickType))] public int currentBrickType;
-    [SyncVar(hook = nameof(SetCurrentBrickIndex))] public int currentBrickIndex;
-    [SyncVar(hook = nameof(SetCurrentBrickName))] public int placedBrickName;
-    [SyncVar(hook = nameof(SetCurrentBrickMaterialIndex))] public int currentBrickMaterialIndex;
-    [SyncVar(hook = nameof(SetCurrentBrickRotation))] public int currentBrickRotation;
+    [HideInInspector][SyncVar(hook = nameof(SetCurrentBrickType))] public int currentBrickType;
+    [HideInInspector][SyncVar(hook = nameof(SetCurrentBrickIndex))] public int currentBrickIndex;
+    [HideInInspector][SyncVar(hook = nameof(SetCurrentBrickName))] public int placedBrickName;
+    [HideInInspector][SyncVar(hook = nameof(SetCurrentBrickMaterialIndex))] public int currentBrickMaterialIndex;
+    [HideInInspector][SyncVar(hook = nameof(SetCurrentBrickRotation))] public int currentBrickRotation;
 
     // Server Values (server generates these values upon start, all clients get these values from server upon connecting)
     [SyncVar(hook = nameof(SetTime))] private float timeOfDayServer;
@@ -39,7 +39,7 @@ public class Controller : NetworkBehaviour
 
     [Header("Debug States")]
     [SerializeField] float collisionDamage;
-    [HideInInspector]public bool isGrounded;
+    [HideInInspector] public bool isGrounded;
     [HideInInspector] public bool wasGrounded;
     [HideInInspector] public bool landed;
     [SyncVar(hook = nameof(SetIsMoving))] public bool isMoving = false;
@@ -53,8 +53,8 @@ public class Controller : NetworkBehaviour
     [HideInInspector] public bool heldObjectIsBrick = false;
     [HideInInspector] public bool movingPlacedBrickUseStoredValues = false;
     [HideInInspector] public byte blockID;
-    public byte blockIDStanding;
-    public byte blockIDAdjacent;
+    [HideInInspector] public byte blockIDStanding;
+    [HideInInspector] public byte blockIDAdjacent;
     [HideInInspector] public byte grabbedBlockID;
     [HideInInspector] public int blockSoundNo;
     [HideInInspector] public float checkIncrement = 0.1f;
@@ -82,9 +82,11 @@ public class Controller : NetworkBehaviour
     [HideInInspector] public bool invertY = false;
     [HideInInspector] public bool mined = false;
     [HideInInspector] public byte orientation;
-    [HideInInspector] public bool canMine = false;
-    [HideInInspector] public int blockDamage = 0;
-    [HideInInspector] public int toolID = 0;
+    public bool canGrab = false;
+    public bool canMine = false;
+    public int blockDamageGrab = 0;
+    public int blockDamageMine = 0;
+    public int toolID = 0;
     [HideInInspector] public int toolIDRight = 0;
 
     [Header("GameObject References")]
@@ -157,9 +159,9 @@ public class Controller : NetworkBehaviour
     {
         // 2 = blackstone, 3 = stone, 19 = steel ore, 16/22 = crystal light green, 23/24 = crystal dark green, 25/26 = crystal blue, 27/28 = crystal orange, 29/30 = crystal red
         // defines blocks that the given tool cannot create a drop for
-        new int[] {2,                                          16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 0 = punch (cannot create drop for blackstone, stone, crystal, or gold)
-        new int[] {2,                                          16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 1 = wood (allows to mine stone faster)
-        new int[] {2,                                          16,                    22, 23, 24, 25, 26, 27, 28, 29, 30,    }, // tool ID 2 = stone (allows to mine gold)
+        new int[] {2, 3,                                       16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 0 = punch (cannot create drop for blackstone, stone, crystal, or steel)
+        new int[] {2,                                          16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 1 = wood (allows to mine stone)
+        new int[] {2,                                          16,                    22, 23, 24, 25, 26, 27, 28, 29, 30,    }, // tool ID 2 = stone (allows to mine steel)
         new int[] {2,                                                                     23, 24, 25, 26, 27, 28, 29, 30,    }, // tool ID 3 = steel (allows to mine crystal)
         new int[] {                                                                                                          }, // tool ID 4 = crystal light green (mine any block)
         new int[] {                                                                                                          }, // tool ID 5 = crystal dark green (mine any block)
@@ -1205,10 +1207,15 @@ public class Controller : NetworkBehaviour
     {
         CheckActiveHotbarSlot();
 
-        //if (inputHandler.mine && removePos.gameObject.activeSelf)
-        //    blockDamage++;
-        //else if(!inputHandler.mine && !inputHandler.use)
-        //    blockDamage = 0;
+        if (inputHandler.use && removePos.gameObject.activeSelf)
+            blockDamageGrab++;
+        else if (!inputHandler.use && !inputHandler.use)
+            blockDamageGrab = 0;
+
+        if (inputHandler.mine && removePos.gameObject.activeSelf)
+            blockDamageMine++;
+        else if (!inputHandler.mine && !inputHandler.use)
+            blockDamageMine = 0;
 
         // NORMAL CONTROLS IF PICKAXE IN HAND?
         // NORMAL MINING
@@ -1551,16 +1558,19 @@ public class Controller : NetworkBehaviour
         if (SettingsStatic.LoadedSettings.developerMode && toolbar.slotIndex == 0) // cannot do this function from first slot if in creative mode
             return;
 
-        //RaycastHit hit;
+        RaycastHit hit;
 
         // if has mushroom, and health is not max and the selected slot has a stack
-        byte blockIDTest = toolbar.slots[toolbar.slotIndex].itemSlot.stack.id;
-        if (toolbar.slots[toolbar.slotIndex].HasItem && blockIDTest == blockIDmushroom && health.hp < health.hpMax)
+        if (toolbar.slots[toolbar.slotIndex].itemSlot.stack != null)
         {
-            // remove qty 1 from stack
-            health.RequestEditSelfHealth(1);
-            eat.Play();
-            TakeFromCurrentSlot(1);
+            byte blockIDTest = toolbar.slots[toolbar.slotIndex].itemSlot.stack.id;
+            if (toolbar.slots[toolbar.slotIndex].HasItem && blockIDTest == blockIDmushroom && health.hp < health.hpMax)
+            {
+                // remove qty 1 from stack
+                health.RequestEditSelfHealth(1);
+                eat.Play();
+                TakeFromCurrentSlot(1);
+            }
         }
 
         // else if (holdingGrab) // IF HOLDING SOMETHING
@@ -1590,146 +1600,148 @@ public class Controller : NetworkBehaviour
         //     }
         //     heldObRb = null;
         // }
-        else if (shootPos.gameObject.activeSelf && camMode != 3) // IF MINE WORLD/VOXEL (cannot destroy world in free cam mode)
+        if (shootPos.gameObject.activeSelf && camMode != 3) // IF MINE WORLD/VOXEL (cannot destroy world in free cam mode)
         {
             //brickHit.Play(); // if block detected, play sound of hitting block
-            PlayBlockSound(blockID, 1f);
+            PlayBlockSound(blockID, 1f, false);
 
 
             Vector3 position = shootPos.position;
             blockID = World.Instance.GetVoxelState(position).id; // need current blockID to test if can mine
 
-            // spawn some particles as visual feedback
+            // spawn some particles as visual feedback and to convert to plates
             Vector3 spawnPos = new Vector3(shootPos.transform.position.x, shootPos.transform.position.y + 1, shootPos.transform.position.z);
             CmdSpawnObject(6, blockID, spawnPos);
             CmdSpawnObject(6, blockID, spawnPos);
-
-            canMine = true; // set to true by default
-            for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
-            {
-                if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
-                    canMine = false; // allow the next code to mine the block
-            }
-
-            // MINING DELAY
-
-            if (blockDamage * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].blockProperties.hardness * 30)
-            {
-                if (!World.Instance.IsGlobalPosInsideBorder(position)) // do not let player do this for blocks outside border of world (glitches)
-                    return;
-
-                if (blockID == blockIDprocGen || blockID == blockIDbase) // cannot destroy procGen.ldr or base.ldr (imported VBO)
-                    return;
-
-                //PutAwayBrick(blockID); // give player a voxel for removing one from world (give player voxel until drops can use voxelCollider/no chunk meshes to collide with)
-                if (canMine)
-                {
-                    shootBricks.Play();
-                    pop.Play();
-
-                    if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
-                    {
-                        PlayerRemoveVoxel(0);
-
-                        if (toolID == 6) // blue pickaxe
-                        {
-                            bool blockIDisOre = false;
-                            for (int i = 0; i < ores.Length; i++)
-                            {
-                                if (blockID == ores[i]) // check if block is ore
-                                    blockIDisOre = true;
-                            }
-                            if (blockIDisOre) // if so, triple drop output
-                            {
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                            }
-                            else
-                                SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-                        }
-                        else
-                            SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
-
-                    }
-                    else if (toolID == 8) // red crystal
-                    {
-                        PlayerRemoveVoxel(2); // remove 3x3x1 square of blocks (remove larger face of cave wall)
-                    }
-
-                    // spawn some particles when mining
-                    // CmdSpawnObject(6, blockID, shootPos.transform.position);
-                    // CmdSpawnObject(6, blockID, shootPos.transform.position);
-                    //CmdSpawnObject(6, blockID, shootPos.transform.position);
-                    //CmdSpawnObject(6, blockID, shootPos.transform.position);
-
-                    mined = true; // used to stop turning off all chunks but first chunk
-                }
-
-                blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
-            }
         }
-        //// IF SHOT PLACEDBRICK SITTING IN WORLD, DESTROY IT
-        //else if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11) && hit.transform.gameObject.tag == "placedBrick")
-        //{
-        //    blockDamage++;
-        //    if (blockDamage >= 60) // must grab for time duration to prevent accidentally breaking builds
+        //    canMine = true; // set to true by default
+        //    for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
         //    {
-        //        brickHit.Play(); // if brick detected, play sound of hitting brick
+        //        if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
+        //            canMine = false; // allow the next code to mine the block
+        //    }
 
-        //        //if(miningCounter >= toolMiningSpeeds[toolID])
-        //        if (!toolbar.slots[toolbar.slotIndex].HasItem)
+        //    // MINING DELAY
+
+        //    if (blockDamageMine * toolMultiplier[toolID] >= World.Instance.blockTypes[blockID].blockProperties.hardness * 30)
+        //    {
+        //        if (!World.Instance.IsGlobalPosInsideBorder(position)) // do not let player do this for blocks outside border of world (glitches)
+        //            return;
+
+        //        if (blockID == blockIDprocGen || blockID == blockIDbase) // cannot destroy procGen.ldr or base.ldr (imported VBO)
+        //            return;
+
+        //        //PutAwayBrick(blockID); // give player a voxel for removing one from world (give player voxel until drops can use voxelCollider/no chunk meshes to collide with)
+        //        if (canMine)
         //        {
-        //            GameObject hitObject = hit.transform.gameObject;
-
-        //            Vector3 pos = hitObject.transform.position;
-        //            int currentBrickMaterialIndex = GetMaterialIndex(hitObject);
-        //            //PutAwayBrick((byte)currentBrickMaterialIndex);
-
-        //            int _lookupName;
-        //            if (hitObject.GetComponent<SceneObject>() != null) // IF VBO
-        //            {
-        //                _lookupName = hitObject.GetComponent<SceneObject>().placedBrickName;
-        //                blockID = (byte)hitObject.GetComponent<SceneObject>().typeVoxel;
-        //            }
-        //            else // IF PLACED BRICK
-        //            {
-        //                //Debug.Log(hitObject.name);
-        //                //_lookupName = Int32.Parse(hitObject.name);
-
-        //                string nameToParse;
-        //                if (hitObject.name.Contains("."))
-        //                    nameToParse = hitObject.name.Substring(0, hitObject.name.IndexOf("."));
-        //                else
-        //                    nameToParse = hitObject.name;
-
-        //                int parsedObjectName = 0;
-        //                if (Int32.TryParse(nameToParse, out parsedObjectName))
-        //                {
-        //                    _lookupName = parsedObjectName;
-        //                    blockID = LookupPlacedBrickMaterial(hitObject.GetComponent<MeshRenderer>().material);
-        //                }
-        //                else _lookupName = 3024;
-        //            }
-
-        //            // causes issue when shooting placed bricks loaded from file
-        //            int dropCount = LookupPlacedBrickSize(_lookupName);
-        //            for (int i = 0; i < dropCount; i++)
-        //            {
-        //                if (Settings.OnlinePlay)
-        //                    CmdSpawnObject(3, blockID, pos);
-        //                else
-        //                    SpawnObject(3, blockID, pos);
-        //                //SpawnVoxelRbFromWorld(hit.transform.position, (byte)currentBrickMaterialIndex);
-        //            }
         //            shootBricks.Play();
         //            pop.Play();
-        //            Destroy(hit.transform.gameObject);
+
+        //            if (toolID < 8) // wood, stone, gold, crystal, dark green crystal, blue crystal
+        //            {
+        //                PlayerRemoveVoxel(0);
+
+        //                if (toolID == 6) // blue pickaxe
+        //                {
+        //                    bool blockIDisOre = false;
+        //                    for (int i = 0; i < ores.Length; i++)
+        //                    {
+        //                        if (blockID == ores[i]) // check if block is ore
+        //                            blockIDisOre = true;
+        //                    }
+        //                    if (blockIDisOre) // if so, triple drop output
+        //                    {
+        //                        SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+        //                        SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+        //                        SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+        //                    }
+        //                    else
+        //                        SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+        //                }
+        //                else
+        //                    SpawnVoxelRbFromWorld(position, blockID); // drop voxel item
+
+        //            }
+        //            else if (toolID == 8) // red crystal
+        //            {
+        //                PlayerRemoveVoxel(2); // remove 3x3x1 square of blocks (remove larger face of cave wall)
+        //            }
+
+        //            // spawn some particles when mining
+        //            // CmdSpawnObject(6, blockID, shootPos.transform.position);
+        //            // CmdSpawnObject(6, blockID, shootPos.transform.position);
+        //            //CmdSpawnObject(6, blockID, shootPos.transform.position);
+        //            //CmdSpawnObject(6, blockID, shootPos.transform.position);
+
+        //            mined = true; // used to stop turning off all chunks but first chunk
         //        }
 
-        //        blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
+        //        blockDamageMine = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
         //    }
         //}
+        // IF SHOT PLACEDBRICK SITTING IN WORLD, DESTROY IT
+        if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11) && hit.transform.gameObject.tag == "placedBrick")
+        {
+            if (blockDamageMine >= 30) // must press for time duration to prevent accidentally breaking builds
+            {
+                brickHit.Play(); // if brick detected, play sound of hitting brick
+
+                //if(miningCounter >= toolMiningSpeeds[toolID])
+                //if (!toolbar.slots[toolbar.slotIndex].HasItem)
+                {
+                    GameObject hitObject = hit.transform.gameObject;
+
+                    Vector3 pos = hitObject.transform.position;
+                    int currentBrickMaterialIndex = GetMaterialIndex(hitObject);
+                    //PutAwayBrick((byte)currentBrickMaterialIndex);
+
+                    int _lookupName;
+                    //if (hitObject.GetComponent<SceneObject>() != null) // IF VBO
+                    //{
+                    //    _lookupName = hitObject.GetComponent<SceneObject>().placedBrickName;
+                    //    blockID = (byte)hitObject.GetComponent<SceneObject>().typeVoxel;
+                    //}
+                    //else // IF PLACED BRICK
+                    {
+                        //Debug.Log(hitObject.name);
+                        //_lookupName = Int32.Parse(hitObject.name);
+
+                        string nameToParse;
+                        if (hitObject.name.Contains("."))
+                            nameToParse = hitObject.name.Substring(0, hitObject.name.IndexOf("."));
+                        else
+                            nameToParse = hitObject.name;
+
+                        int parsedObjectName = 0;
+                        if (Int32.TryParse(nameToParse, out parsedObjectName))
+                        {
+                            _lookupName = parsedObjectName;
+                            blockID = LookupPlacedBrickMaterial(hitObject.GetComponent<MeshRenderer>().material);
+                        }
+                        else _lookupName = 3024;
+                    }
+
+                    
+                    int dropCount = LookupPlacedBrickSize(_lookupName);
+                    //for (int i = 0; i < dropCount; i++) // causes issue when shooting placed bricks loaded from file (commented out since cannot collide with spawned 1x1 plates)
+                    //{
+                    //    if (Settings.OnlinePlay)
+                    //        CmdSpawnObject(3, blockID, pos);
+                    //    else
+                    //        SpawnObject(3, blockID, pos);
+                    //    //SpawnVoxelRbFromWorld(hit.transform.position, (byte)currentBrickMaterialIndex);
+                    //}
+                    for (int i = 0; i < dropCount; i++)
+                        PutAwayBrick(blockID, 3024, false);
+
+                    shootBricks.Play();
+                    pop.Play();
+                    Destroy(hit.transform.gameObject);
+                }
+
+                blockDamageMine = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
+            }
+        }
 
         reticle.SetActive(true);
     }
@@ -2115,6 +2127,13 @@ public class Controller : NetworkBehaviour
         if (!World.Instance.IsGlobalPosInsideBorder(removePos.position)) // do not let player do this for blocks outside border of world (glitches)
             return;
 
+        //canGrab = true; // set to true by default (BROKEN FOR GRAB)
+        //for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
+        //{
+        //    if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
+        //        canGrab = false; // allow the next code to mine the block
+        //}
+
         // check if cursor aimed at previously spawned piece
         RaycastHit hit;
         if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11))
@@ -2123,9 +2142,9 @@ public class Controller : NetworkBehaviour
             //if (hitObject != null && (hitObject.tag == "placedBrick" || hitObject.tag == "voxelRb")) // allow players to pickup dropped items
             if (hitObject != null && hitObject.tag == "placedBrick")
             {
-                blockDamage++;
+                blockDamageGrab++;
 
-                if (blockDamage >= 60) // must grab for time duration to prevent accidentally breaking builds
+                if (blockDamageGrab >= 60) // must grab for time duration to prevent accidentally breaking builds
                 {
                     pop.Play();
                     // if (Settings.OnlinePlay) // disabled for multiplayer
@@ -2166,19 +2185,18 @@ public class Controller : NetworkBehaviour
                     // store values for later if moving bricks
                     movingPlacedBrickUseStoredValues = true;
 
-                    blockDamage = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
+                    blockDamageGrab = 0; // reset mining counter after successful mine to avoid instamine after mine 1 block
                 }
             }
-            else if (removePos.gameObject.activeSelf) // in the case the world is using chunk Meshes, allows player to pickup voxels
+            else if (removePos.gameObject.activeSelf)// && canGrab) // in the case the world is using chunk Meshes, allows player to pickup voxels
             {
-                //// do nothing if trying to grab crystals/cannot grab crystals in non-developermode
-                //int removePosID = World.Instance.GetVoxelState(removePos.position).id;
-                //for(int i = 0; i < blockIDsProgression.Length; i++)
-                //{
-                //    if(removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode)
-                //        return; 
-                //}
-
+                // do nothing if trying to grab crystals/cannot grab crystals in non-developermode and doesn't have toolID >= 4
+                int removePosID = World.Instance.GetVoxelState(removePos.position).id;
+                for (int i = 0; i < blockIDsProgression.Length; i++)
+                {
+                    if (removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode && toolID < 4)
+                        return;
+                }
                 holdingGrab = true;
                 heldObjectIsBrick = false;
 
@@ -2187,17 +2205,16 @@ public class Controller : NetworkBehaviour
             else
                 return; // do not spawn object if hit previously existing object
         }
-        else if (removePos.gameObject.activeSelf) // if removePos is active from detecting a voxel
+        else if (removePos.gameObject.activeSelf)// && canGrab) // if removePos is active from detecting a voxel (doesn't work if chunk meshes enabled)
         {
-            //// do nothing if trying to grab crystals/cannot grab crystals in non-developermode
-            //int removePosID = World.Instance.GetVoxelState(removePos.position).id;
-            //for(int i = 0; i < blockIDsProgression.Length; i++)
-            //{
-            //    //Debug.Log(blockIDsCrystal[i]);
-            //    if(removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode)
-            //        return;
-            //}
-
+            // do nothing if trying to grab crystals/cannot grab crystals in non-developermode
+            int removePosID = World.Instance.GetVoxelState(removePos.position).id;
+            for (int i = 0; i < blockIDsProgression.Length; i++)
+            {
+                //Debug.Log(blockIDsCrystal[i]);
+                if (removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode && toolID < 4)
+                    return;
+            }
             holdingGrab = true;
             heldObjectIsBrick = false;
 
@@ -2236,15 +2253,18 @@ public class Controller : NetworkBehaviour
         Destroy(ob);
     }
 
-    void PlayBlockSound(byte blockID, float volume)
+    void PlayBlockSound(byte blockID, float volume, bool walkSound)
     {
-        if (World.Instance.blockTypes[blockID].blockProperties.blockSounds.Length < 1)
+        if (World.Instance.blockTypes[blockID].blockProperties.blockSounds.Length < 1 || World.Instance.blockTypes[blockID].blockProperties.blockWalkSounds.Length < 1)
             return;
 
         if (blockSoundNo >= World.Instance.blockTypes[blockID].blockProperties.blockSounds.Length - 1)
             blockSoundNo = 0;
 
-        brickAudioSource.clip = World.Instance.blockTypes[blockID].blockProperties.blockSounds[blockSoundNo];
+        if(walkSound)
+            brickAudioSource.clip = World.Instance.blockTypes[blockID].blockProperties.blockWalkSounds[blockSoundNo];
+        else
+            brickAudioSource.clip = World.Instance.blockTypes[blockID].blockProperties.blockSounds[blockSoundNo];
         blockSoundNo++;
 
         //brickAudioSource.Play();
@@ -3067,7 +3087,7 @@ public class Controller : NetworkBehaviour
 
     void EditVoxel(Vector3 position, byte id, bool remove)
     {
-        PlayBlockSound(blockID, 1f);
+        PlayBlockSound(blockID, 1f, false);
 
         byte oldBlockID = World.Instance.GetChunkFromVector3(position).GetVoxelFromGlobalVector3(position).id;
         if (oldBlockID == 1) // cannot use barrier blocks
@@ -3087,7 +3107,7 @@ public class Controller : NetworkBehaviour
             }
         }
 
-        //RequestSaveWorld(); // save the world after every time a block is placed/edited
+        RequestSaveWorld(); // save the world after every time a block is placed/edited
         gameMenu.GetComponent<GameMenu>().SaveSettings();
     }
 
@@ -3142,7 +3162,7 @@ public class Controller : NetworkBehaviour
             if (world.CheckForVoxel(pos, false))
             {
                 if (inputHandler.use && placePos.position != lastPos)
-                    brickPickUp.Play(); //PlayBlockSound(grabbedBlockID); // too loud to use block sound when moving on grid clips the audioclip, doesn't finish
+                    brickPickUp.Play(); //PlayBlockSound(grabbedBlockID, false); // too loud to use block sound when moving on grid clips the audioclip, doesn't finish
 
                 removePos.position = new Vector3(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
                 placePos.position = lastPos;
@@ -3170,8 +3190,8 @@ public class Controller : NetworkBehaviour
         Vector3 pos = ob.transform.position;
         Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
 
-        if (world.CheckForVoxel(pos, false))
-            return world.GetVoxel(posInt);
+        if (world.CheckForVoxel(pos, false) && World.Instance.GetVoxelState(posInt) != null)
+            return World.Instance.GetVoxelState(posInt).id;
         else
             return 0;
     }
@@ -3189,10 +3209,10 @@ public class Controller : NetworkBehaviour
         else
             isLanded = voxelCollider.landed; // use voxel collider definition for landed
 
-        if (testValue > 2f || isLanded) // when moving on voxels
+        if (testValue > 3f || isLanded) // when moving on voxels
         {
             //brickMove.PlayOneShot(brickPlaceDown.clip, 0.75f); // generic footstep sound
-            PlayBlockSound(blockIDStanding, 0.25f); // block dependent footstep sound
+            PlayBlockSound(blockIDStanding, 0.25f, true); // block dependent footstep sound
             lastStandPos = posInt;
         }
     }
@@ -3220,7 +3240,9 @@ public class Controller : NetworkBehaviour
     private bool PosTouchingBlockID(Vector3 pos, byte _blockID)
     {
         Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
-        blockIDAdjacent = world.GetVoxel(posInt); // BROKEN
+
+        if (world.CheckForVoxel(pos, false) && World.Instance.GetVoxelState(posInt) != null)
+            blockIDAdjacent = World.Instance.GetVoxelState(posInt).id;
         //Debug.Log(blockIDAdjacent);
         if (world.CheckForVoxel(pos, false) && blockIDAdjacent == _blockID)
             return true;
@@ -3829,7 +3851,7 @@ public class Controller : NetworkBehaviour
         return color;
     }
 
-    private int GetMaterialIndex(GameObject ob)
+    public int GetMaterialIndex(GameObject ob)
     {
         if (ob == null || ob.transform.GetComponentInChildren<MeshRenderer>() == null)
             return 0;

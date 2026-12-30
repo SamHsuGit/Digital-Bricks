@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Item VBO 1
   m_EditorClassIdentifier: Assembly-CSharp::BlockProperties
   stackMax: 1
+  hardness: 0
   isDrawn: 0
   isSolid: 1
   renderNeighborFaces: 1
@@ -21,6 +22,10 @@ MonoBehaviour:
   standardMeshData: {fileID: 11400000, guid: 8d770984d0db0f84d9032ce35fd6d89f, type: 2}
   studsMeshData: {fileID: 11400000, guid: dceeca66f46d5d74fafb1d623da1bcb0, type: 2}
   blockSounds:
+  - {fileID: 8300000, guid: 44361b2f35511294e8adda197494a42f, type: 3}
+  - {fileID: 8300000, guid: 44361b2f35511294e8adda197494a42f, type: 3}
+  - {fileID: 8300000, guid: 44361b2f35511294e8adda197494a42f, type: 3}
+  blockWalkSounds:
   - {fileID: 8300000, guid: 44361b2f35511294e8adda197494a42f, type: 3}
   - {fileID: 8300000, guid: 44361b2f35511294e8adda197494a42f, type: 3}
   - {fileID: 8300000, guid: 44361b2f35511294e8adda197494a42f, type: 3}

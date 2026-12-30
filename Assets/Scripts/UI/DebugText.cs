@@ -46,7 +46,7 @@ public class DebugText : MonoBehaviour
             grabDist = controller.grabDist;
         }
 
-        Vector3 playerPos = player.transform.position;
+        Vector3 playerPos = controller.standingPosPrefab.transform.position;
 
         RaycastHit hit;
         if (Physics.SphereCast(playerCamera.transform.position, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist))

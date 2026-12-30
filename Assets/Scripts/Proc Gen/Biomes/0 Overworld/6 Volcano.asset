@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
   m_Name: 6 Volcano
   m_EditorClassIdentifier: 
+  terrainGenAlgorithm: 0
   generateClouds: 1
   generateUpperLevelTerrain: 1
   peaksAndValleysMultiplier: 1
@@ -123,7 +124,7 @@ MonoBehaviour:
     minHeight: 1
     maxHeight: 9
     scale: 2
-    threshold: 0.64
+    threshold: 0.62
     noiseOffset: 17
   - nodeName: Lava
     blockID: 36

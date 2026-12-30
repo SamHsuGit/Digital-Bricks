@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
   m_Name: 101 Tundra
   m_EditorClassIdentifier: 
+  terrainGenAlgorithm: 0
   generateClouds: 0
   generateUpperLevelTerrain: 0
   peaksAndValleysMultiplier: 0
@@ -67,7 +68,7 @@ MonoBehaviour:
     floraIndex: 16
     blockID: 22
     floraPlacementScale: 15
-    floraPlacementThreshold: 0.89
+    floraPlacementThreshold: 0.98
     placementOffset: 32165
     minHeight: 2
     maxHeight: 5
@@ -103,7 +104,7 @@ MonoBehaviour:
     minHeight: 1
     maxHeight: 9
     scale: 2
-    threshold: 0.64
+    threshold: 0.62
     noiseOffset: 17
   - nodeName: Lava
     blockID: 36

@@ -25,4 +25,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: fbd49d0b946329646b11850af93234c8, type: 3}
   - {fileID: 8300000, guid: 3f9424b36e888b04686e2ca1dc7d66ca, type: 3}
   - {fileID: 8300000, guid: 6a5eb3982cd9e7941b69a89a8f22749e, type: 3}
+  blockWalkSounds:
+  - {fileID: 8300000, guid: fbd49d0b946329646b11850af93234c8, type: 3}
+  - {fileID: 8300000, guid: 3f9424b36e888b04686e2ca1dc7d66ca, type: 3}
+  - {fileID: 8300000, guid: 6a5eb3982cd9e7941b69a89a8f22749e, type: 3}
   pickupSound: {fileID: 8300000, guid: 44361b2f35511294e8adda197494a42f, type: 3}

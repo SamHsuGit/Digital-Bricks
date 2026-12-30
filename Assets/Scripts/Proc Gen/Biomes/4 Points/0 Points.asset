@@ -10,8 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
-  m_Name: 0 Grid
+  m_Name: 0 Points
   m_EditorClassIdentifier: 
+  terrainGenAlgorithm: 3
   generateClouds: 0
   generateUpperLevelTerrain: 0
   peaksAndValleysMultiplier: 1
@@ -20,15 +21,15 @@ MonoBehaviour:
   continentalnessMultiplier: 1
   highestLevelBlockID: 0
   cloudBlockID: 0
-  surfaceBlock: 13
-  subsurfaceBlockID: 13
-  soilBlock: 13
-  caveBlockID1: 13
-  caveBlockID2: 13
-  caveBlockID3: 13
-  sandBlockID: 13
-  coreLavaBlockID: 13
-  lowestLevelBlockID: 13
+  surfaceBlock: 2
+  subsurfaceBlockID: 2
+  soilBlock: 2
+  caveBlockID1: 2
+  caveBlockID2: 2
+  caveBlockID3: 2
+  sandBlockID: 2
+  coreLavaBlockID: 2
+  lowestLevelBlockID: 2
   underwaterStructures: []
   smallFlora: []
   largeFlora: []

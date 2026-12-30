@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f69705be6989cf419d3fe0b9e15725d, type: 3}
   m_Name: 1 Blue
   m_EditorClassIdentifier: 
+  terrainGenAlgorithm: 1
   generateClouds: 1
   generateUpperLevelTerrain: 1
   peaksAndValleysMultiplier: 1

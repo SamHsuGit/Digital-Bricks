@@ -15,5 +15,6 @@ public class BlockProperties : ScriptableObject
     public VoxelMeshData standardMeshData;
     public VoxelMeshData studsMeshData;
     public AudioClip[] blockSounds;
+    public AudioClip[] blockWalkSounds;
     public AudioClip pickupSound;
 }

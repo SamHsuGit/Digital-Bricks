@@ -186,7 +186,7 @@ public class SceneObject : NetworkBehaviour
                 placedBrickName = 3024;
 
                 if (!pickedUp) // try to avoid putting into inventory 2x for same object collision
-                    controller.PutAwayBrick((byte)typeVoxelBit, placedBrickName, false); // put item into player toolbar
+                    controller.PutAwayBrick((byte)typeVoxelBit, placedBrickName, false); // put item into player toolbar // bug where puts old blockID into toolbar
                 pickedUp = true;
                 Destroy(gameObject);
             }
