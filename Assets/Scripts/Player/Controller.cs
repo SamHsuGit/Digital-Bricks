@@ -2127,13 +2127,6 @@ public class Controller : NetworkBehaviour
         if (!World.Instance.IsGlobalPosInsideBorder(removePos.position)) // do not let player do this for blocks outside border of world (glitches)
             return;
 
-        //canGrab = true; // set to true by default (BROKEN FOR GRAB)
-        //for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
-        //{
-        //    if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
-        //        canGrab = false; // allow the next code to mine the block
-        //}
-
         // check if cursor aimed at previously spawned piece
         RaycastHit hit;
         if (camMode == 1 && Physics.SphereCast(playerCameraOrigin.transform.position + playerCamera.transform.forward * cc.radius * 2, sphereCastRadius, playerCamera.transform.forward, out hit, grabDist, 11))
@@ -2190,35 +2183,58 @@ public class Controller : NetworkBehaviour
             }
             else if (removePos.gameObject.activeSelf)// && canGrab) // in the case the world is using chunk Meshes, allows player to pickup voxels
             {
-                // do nothing if trying to grab crystals/cannot grab crystals in non-developermode and doesn't have toolID >= 4
-                int removePosID = World.Instance.GetVoxelState(removePos.position).id;
-                for (int i = 0; i < blockIDsProgression.Length; i++)
+                blockID = World.Instance.GetVoxelState(removePos.position).id;
+                canGrab = true; // set to true by default
+                for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
                 {
-                    if (removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode && toolID < 4)
-                        return;
+                    if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
+                        canGrab = false; // allow the next code to mine the block
                 }
-                holdingGrab = true;
-                heldObjectIsBrick = false;
 
-                PlayerRemoveVoxel(0);
+                //// do nothing if trying to grab crystals/cannot grab crystals in non-developermode and doesn't have toolID >= 4
+                //int removePosID = World.Instance.GetVoxelState(removePos.position).id;
+                //for (int i = 0; i < blockIDsProgression.Length; i++)
+                //{
+                //    if (removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode && toolID < 4)
+                //        return;
+                //}
+
+                if (canGrab)
+                {
+                    holdingGrab = true;
+                    heldObjectIsBrick = false;
+
+                    PlayerRemoveVoxel(0);
+                }
             }
             else
                 return; // do not spawn object if hit previously existing object
         }
         else if (removePos.gameObject.activeSelf)// && canGrab) // if removePos is active from detecting a voxel (doesn't work if chunk meshes enabled)
         {
-            // do nothing if trying to grab crystals/cannot grab crystals in non-developermode
-            int removePosID = World.Instance.GetVoxelState(removePos.position).id;
-            for (int i = 0; i < blockIDsProgression.Length; i++)
+            blockID = World.Instance.GetVoxelState(removePos.position).id;
+            canGrab = true; // set to true by default
+            for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
             {
-                //Debug.Log(blockIDsCrystal[i]);
-                if (removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode && toolID < 4)
-                    return;
+                if (cannotMineDropMatrix[toolID][i] == blockID) // if the current block matches an allowable mineable block
+                    canGrab = false; // allow the next code to mine the block
             }
-            holdingGrab = true;
-            heldObjectIsBrick = false;
 
-            PlayerRemoveVoxel(0);
+            //// do nothing if trying to grab crystals/cannot grab crystals in non-developermode and doesn't have toolID >= 4
+            //int removePosID = World.Instance.GetVoxelState(removePos.position).id;
+            //for (int i = 0; i < blockIDsProgression.Length; i++)
+            //{
+            //    if (removePosID == blockIDsProgression[i] && !SettingsStatic.LoadedSettings.developerMode && toolID < 4)
+            //        return;
+            //}
+
+            if(canGrab)
+            {
+                holdingGrab = true;
+                heldObjectIsBrick = false;
+
+                PlayerRemoveVoxel(0);
+            }
         }
         // if nothing targeted and brick in toolbar not placedbrick, pull brick from inventory
         else if (toolbar.slots[toolbar.slotIndex].itemSlot.stack != null && !toolbar.slots[toolbar.slotIndex].itemSlot.stack.isPlacedBrick)
