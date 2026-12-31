@@ -366,10 +366,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6ba685f8d04ccd428d634e1f52f7243, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  audioSource: {fileID: 8515854233035542475}
   audioClips:
-  - {fileID: 8515854233035542475}
-  - {fileID: 8515854233035542475}
-  - {fileID: 8515854233035542475}
+  - {fileID: 8300000, guid: cf146a71a95d95d4cadd0c34ede84d71, type: 3}
+  - {fileID: 8300000, guid: 11399be7c7434134ab0b0964686151a0, type: 3}
+  - {fileID: 8300000, guid: aefa3ddd80f55df439f0ed0131c2a4c5, type: 3}
+  - {fileID: 8300000, guid: 0b9ceae11a29e50428ed15c12dba4dd3, type: 3}
+  - {fileID: 8300000, guid: 4e77355619494074d89ea4251d1f03cb, type: 3}
+  - {fileID: 8300000, guid: a1c9591f886e9764a99bcbe55685154e, type: 3}
+  - {fileID: 8300000, guid: 5defa6704e4cd884fbe57c449e53ee2c, type: 3}
 --- !u!82 &8515854233035542475
 AudioSource:
   m_ObjectHideFlags: 0

@@ -17,6 +17,7 @@ public class UIItemSlot : MonoBehaviour
     public Image slotImage;
     public Image slotIcon;
     public Text slotAmount;
+    private PlacedBrick placedBrick;
 
     public bool HasItem
     {
@@ -48,15 +49,17 @@ public class UIItemSlot : MonoBehaviour
     {
         if(itemSlot != null && itemSlot.HasItem && itemSlot.stack.isPlacedBrick) // IF PLACEDBRICK
         {
-            int index = 0;
             for (int i = 0; i < World.Instance.placedBricks.Length; i++)
             {
-                if(World.Instance.placedBricks[i].name == itemSlot.stack.placedBrickID.ToString()) // if itemslot stringname matches a stringname in world list, return index
-                    index = i;
+                // if itemslot stringname matches a stringname in world list, return index for sprite and generate sprite (eventually get from imported list of bricknames)
+                if (World.Instance.placedBricks[i].name == itemSlot.stack.placedBrickID.ToString())
+                    placedBrick = World.Instance.placedBricks[i];
                 else if (World.Instance.placedBricks[i].name + ".dat" == itemSlot.stack.placedBrickID.ToString())
-                    index = i;
+                    placedBrick = World.Instance.placedBricks[i];
+
             }
-            slotIcon.sprite = World.Instance.placedBricks[index].icon;
+            slotIcon.sprite = placedBrick.icon;
+
             string hexValue = World.Instance.blockTypes[itemSlot.stack.id].colorHexValue;
             Color newColor = new Color(255, 255, 255, 255);
             ColorUtility.TryParseHtmlString(hexValue, out newColor);

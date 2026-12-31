@@ -2166,35 +2166,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: audioClips.Array.size
-      value: 3
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: m_EditorClassIdentifier
       value: Assembly-CSharp::SoundTrack
-      objectReference: {fileID: 0}
-    - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
-      propertyPath: 'audioClips.Array.data[0]'
-      value: 
-      objectReference: {fileID: 4140781559896762464}
-    - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
-      propertyPath: 'audioClips.Array.data[1]'
-      value: 
-      objectReference: {fileID: 4140781559896762464}
-    - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
-      propertyPath: 'audioClips.Array.data[2]'
-      value: 
-      objectReference: {fileID: 4140781559896762464}
-    - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
-      propertyPath: 'audioClips.Array.data[3]'
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
-      propertyPath: 'audioClips.Array.data[4]'
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8515854233035542472, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
-      propertyPath: 'audioClips.Array.data[5]'
-      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 8515854233035542481, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
       propertyPath: m_ClearFlags
@@ -2286,11 +2262,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
---- !u!82 &4140781559896762464 stripped
-AudioSource:
-  m_CorrespondingSourceObject: {fileID: 8515854233035542475, guid: e9e06324fabd7644c8567d0a0576b775, type: 3}
-  m_PrefabInstance: {fileID: 4140781559896762459}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4378316388154271984
 Transform:
   m_ObjectHideFlags: 0

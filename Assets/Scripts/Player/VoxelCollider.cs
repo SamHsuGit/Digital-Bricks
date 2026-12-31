@@ -6,6 +6,7 @@ public class VoxelCollider : MonoBehaviour
     [HideInInspector] public float maxWalkSpeed = 7;
     [HideInInspector] public float baseSprintSpeed;
     [HideInInspector] public float baseJumpForce = 15f;
+    [HideInInspector] public float jumpForce;
     [HideInInspector] public bool isMoving = false;
     [HideInInspector] public bool isGrounded = false;
     [HideInInspector] public bool wasGrounded = false;
@@ -13,13 +14,16 @@ public class VoxelCollider : MonoBehaviour
     [HideInInspector] public int maxJumps;
     [HideInInspector] public int currentJumps;
 
-    public World world;
-    public Controller controller;
-    public Rigidbody rb;
-    public Vector3 center;
+    // Assigned in script
+    [HideInInspector] public World world; // Set in Controller.Awake
+    [HideInInspector] public int jumpSoundsArrayLength; // Set in Controller.Awake
+    private Controller controller;
+    private Rigidbody rb;
+
+    [HideInInspector] public Vector3 center;
     [HideInInspector] public float halfColliderHeight;
     [HideInInspector] public int stepHeight;
-    public Vector3 stepUpOffset;
+    [HideInInspector] public Vector3 stepUpOffset;
     [HideInInspector] public float colliderOffset = 1;
 
     [HideInInspector] public bool isPlayer = false;
@@ -30,17 +34,22 @@ public class VoxelCollider : MonoBehaviour
     private CapsuleCollider cc;
     private float gravity = -9.8f * 3; // multiply to account for scaled geometry
     private float verticalMomentum = 0;
-    public float width;
-    public float length;
-    public float height;
-    public bool playerChunkIsActive;
-    public int jumpSoundsArrayLength;
+    [HideInInspector] public float width;
+    [HideInInspector] public float length;
+    [HideInInspector] public float height;
+    [HideInInspector] public bool playerChunkIsActive;
 
     private Vector3 originalPos;
     private Transform childTransform;
     private byte[] adjacentVoxelIDs;
-    private byte waterBlockID = 37;
+    //private byte waterBlockID = 37;
     private byte roadBlockID = 3;
+    private byte plantBlockID = 68;
+
+    void Awake()
+    {
+        controller = GetComponent<Controller>();
+    }
 
     // Start is called before the first frame update
     void Start()
@@ -113,7 +122,7 @@ public class VoxelCollider : MonoBehaviour
         if (Settings.WebGL || !SettingsStatic.LoadedSettings.developerMode)
         {
             // reset jumps when grounded
-            if (isGrounded || (isPlayer && controller.isGrounded) || controller.PlayerTouchingBlockID(waterBlockID))
+            if (isGrounded || (isPlayer && controller.isGrounded))// || controller.blockIDAdjacent == waterBlockID) // allow to jump out of water
                 currentJumps = 0;
 
             //sets unlimited jumps for jumpboost
@@ -123,13 +132,19 @@ public class VoxelCollider : MonoBehaviour
             // apply jump force
             if (jumpRequest && currentJumps < maxJumps)
             {
-                verticalMomentum = baseJumpForce;
+                if (controller.blockIDStanding == plantBlockID)
+                    jumpForce = baseJumpForce * 2.5f;
+                else
+                    jumpForce = baseJumpForce;
+
+                verticalMomentum = jumpForce;
                 currentJumps++;
 
                 int randSoundint = Mathf.FloorToInt(UnityEngine.Random.value * jumpSoundsArrayLength);
                 //if (jumpSoundIndex > jumpSoundsArrayLength - 1)
                 //    jumpSoundIndex = 0;
-                controller.jumps[randSoundint].Play();
+                controller.audioSourcePlayerJumps.clip = controller.jumpAudioClips[randSoundint];
+                controller.audioSourcePlayerJumps.Play();
             }
 
             // Affect vertical momentum with gravity if flight not enabled

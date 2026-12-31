@@ -5,18 +5,17 @@ using System;
 
 public class Mining : NetworkBehaviour
 {
-    public float fireRate = 6f;
-    public float impactForce = 0.01f;
+    private float fireRate = 4f;
+    //private float impactForce = 0.01f;
     private int damage = 1;
-    public float nextTimeToFire = 0f;
-    public float sphereCastRadius = 0.1f;
-
+    [HideInInspector] public float nextTimeToFire; // assigned in controller
+    private float sphereCastRadius = 0.1f;
     public Camera fpsCam;
-    public AudioSource pewpew;
-    public AudioSource hitSound;
     public GameObject reticleChangeColor;
     public GameObject backgroundMask;
-    public Health target;
+
+    // Assigned in Script
+    [HideInInspector]public Health target;
 
     InputHandler inputHandler;
     Controller controller;
@@ -62,7 +61,9 @@ public class Mining : NetworkBehaviour
             if (inputHandler.mine || inputHandler.use || inputHandler.drop)
             {
                 nextTimeToFire = Time.time + 1f / fireRate;
-                //pewpew.Play();
+
+                //controller.audioSourcePlayer.clip = controller.audioClips[5];
+                //controller.audioSourcePlayer.Play();
                 //Shoot();
             }
         }
@@ -104,7 +105,8 @@ public class Mining : NetworkBehaviour
     {
         if (hit.transform != null && hit.transform.tag == "BaseObPiece") // hit base object
         {
-            hitSound.Play();
+            //controller.audioSourcePlayer.clip = controller.audioClips[5]; // hit
+            //controller.audioSourcePlayer.Play();
 
             for (int i = 0; i < World.Instance.baseObPieces.Count; i++)
             {
@@ -131,7 +133,8 @@ public class Mining : NetworkBehaviour
         }
         else if (target != null) // if target was found
         {
-            hitSound.Play();
+            //controller.audioSourcePlayer.clip = controller.audioClips[5];
+            //controller.audioSourcePlayer.Play();
 
             if (Settings.OnlinePlay)
                 CmdDamage(target);

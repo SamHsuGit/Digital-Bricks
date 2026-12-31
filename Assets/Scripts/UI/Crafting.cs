@@ -241,7 +241,8 @@ public class Crafting : MonoBehaviour
         ItemStack stack = new ItemStack(_stackID, _stackPlacedBrickID, _isPlacedBrick, _stackQty);
         //Debug.Log("_stackPlacedBrickID = " + _stackPlacedBrickID);
         outputSlot.itemSlot.InsertStack(stack);
-        gameMenu.controller.brickPlaceDown.Play(); // eventually change to unique crafting sound
+        gameMenu.controller.audioSourcePlayer.clip = gameMenu.controller.audioClips[1]; // placedown
+        gameMenu.controller.audioSourcePlayer.Play(); // eventually change to unique crafting sound
     }
 
     public void ClickedOutputSlot()

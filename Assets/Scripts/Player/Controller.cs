@@ -82,11 +82,11 @@ public class Controller : NetworkBehaviour
     [HideInInspector] public bool invertY = false;
     [HideInInspector] public bool mined = false;
     [HideInInspector] public byte orientation;
-    public bool canGrab = false;
-    public bool canMine = false;
-    public int blockDamageGrab = 0;
-    public int blockDamageMine = 0;
-    public int toolID = 0;
+    [HideInInspector] public bool canGrab = false;
+    [HideInInspector] public bool canMine = false;
+    [HideInInspector] public int blockDamageGrab = 0;
+    [HideInInspector] public int blockDamageMine = 0;
+    [HideInInspector] public int toolID = 0;
     [HideInInspector] public int toolIDRight = 0;
 
     [Header("GameObject References")]
@@ -97,17 +97,12 @@ public class Controller : NetworkBehaviour
     public DragAndDropHandler dragAndDropHandler;
     public GameObject nametag;
     public GameObject backgroundMask;
-    public AudioSource brickPickUp;
-    public AudioSource brickPlaceDown;
-    public AudioSource eat;
-    public AudioSource brickAudioSource;
-    public AudioSource shootBricks;
-    public AudioSource brickHit;
-    public AudioSource brickMove;
-    public AudioSource pop;
-    public AudioSource pickupSoundPlayer;
-    public AudioSource[] jumps;
-    public AudioSource studioLogoAnimBrickSound;
+    public AudioSource audioSourcePlayer;
+    public AudioSource audioSourcePlayerJumps;
+    public AudioSource audioSourcePlayerHurt;
+    public AudioSource audioSourcePlayerEat;
+    public AudioClip[] audioClips;
+    public AudioClip[] jumpAudioClips;
     public GameObject playerCamera;
     public GameObject removePosPrefab;
     public GameObject shootPosPrefab;
@@ -124,12 +119,14 @@ public class Controller : NetworkBehaviour
     public GameObject reticle;
     public GameObject projectile;
     public GameObject sceneObjectPrefab;
-    public GameObject charObIdle;
-    public GameObject charObRun;
-    public World world;
+
+    // Assigned in Script
+    [HideInInspector] public GameObject charObIdle;
+    [HideInInspector] public GameObject charObRun;
+    [HideInInspector] public World world;
     [HideInInspector] public GameMenu gameMenuComponent;
     // used to lookup a brick material when selecting a previously placed brick, derive from world not in Controller prefab
-    public Material[] brickMaterials;
+    [HideInInspector] public Material[] brickMaterials;
 
     private int[] ores = new int[]
     {
@@ -159,7 +156,7 @@ public class Controller : NetworkBehaviour
     {
         // 2 = blackstone, 3 = stone, 19 = steel ore, 16/22 = crystal light green, 23/24 = crystal dark green, 25/26 = crystal blue, 27/28 = crystal orange, 29/30 = crystal red
         // defines blocks that the given tool cannot create a drop for
-        new int[] {2, 3,                                       16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 0 = punch (cannot create drop for blackstone, stone, crystal, or steel)
+        new int[] {2,                                          16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 0 = punch (cannot create drop for blackstone, stone, crystal, or steel)
         new int[] {2,                                          16,         19,        22, 23, 24, 25, 26, 27, 28, 29, 30, 31,}, // tool ID 1 = wood (allows to mine stone)
         new int[] {2,                                          16,                    22, 23, 24, 25, 26, 27, 28, 29, 30,    }, // tool ID 2 = stone (allows to mine steel)
         new int[] {2,                                                                     23, 24, 25, 26, 27, 28, 29, 30,    }, // tool ID 3 = steel (allows to mine crystal)
@@ -171,7 +168,7 @@ public class Controller : NetworkBehaviour
     };
 
     // needed to load and export placedBricks, derived from blockTypes defined in world prefab
-    public int[] ldrawHexValues = new int[]{};
+    [HideInInspector] public int[] ldrawHexValues = new int[]{};
 
     [HideInInspector] public GameObject placedBrick;
 
@@ -196,14 +193,14 @@ public class Controller : NetworkBehaviour
     private VoxelCollider voxelCollider;
     private Animator animator;
     private PlayerInput playerInput;
-    public InputHandler inputHandler;
+    [HideInInspector] public InputHandler inputHandler;
     private Health health;
     private Mining mining;
     private CanvasGroup backgroundMaskCanvasGroup;
     private Crafting craftingComponent;
     private BoxCollider playerCameraBoxCollider;
     private VoxelCollider playerCameraVoxelCollider;
-    public PPFXSetValues worldPPFXSetValues;
+    [HideInInspector] public PPFXSetValues worldPPFXSetValues;
     private CharacterController charController;
     private PhysicsMaterial physicMaterial;
     private CustomNetworkManager customNetworkManager;
@@ -216,7 +213,7 @@ public class Controller : NetworkBehaviour
     //Initializers & Constants
     private int blockIDprocGen = 1; // leftover, was 11, now set as barrier
     private int blockIDbase = 12;
-    public int[] blockIDsProgression;
+    private int[] blockIDsProgression = new int[] {2, 31};
     private int blockIDmushroom = 18;
     private float colliderHeight;
     private float colliderRadius;
@@ -267,7 +264,7 @@ public class Controller : NetworkBehaviour
             world.baseOb = LDrawImportRuntime.Instance.baseOb;
 
         voxelCollider = GetComponent<VoxelCollider>();
-        voxelCollider.jumpSoundsArrayLength = jumps.Length;
+        voxelCollider.jumpSoundsArrayLength = jumpAudioClips.Length;
         voxelCollider.world = world;
         physicMaterial = world.physicMaterial;
         worldPPFXSetValues = world.GetComponent<PPFXSetValues>();
@@ -466,7 +463,8 @@ public class Controller : NetworkBehaviour
             child.gameObject.SetActive(true);
         }
         world.drawVBO = true;
-        studioLogoAnimBrickSound.Play();
+        audioSourcePlayer.clip = audioClips[9]; // studio logo animation brick clicks
+        audioSourcePlayer.Play();
     }
 
     private string[] LoadBrickTypeFilenames()
@@ -1422,7 +1420,8 @@ public class Controller : NetworkBehaviour
         heldObjectIsBrick = true;
         reticle.SetActive(false);
         holdingBuild = true;
-        brickPickUp.Play();
+        audioSourcePlayer.clip = audioClips[0]; // pickup
+        audioSourcePlayer.Play();
         bricksPlaced++;
         int brickMaterialIndex = System.Convert.ToInt32(blockID);
         SetCurrentBrickMaterialIndex(brickMaterialIndex, brickMaterialIndex);
@@ -1568,7 +1567,7 @@ public class Controller : NetworkBehaviour
             {
                 // remove qty 1 from stack
                 health.RequestEditSelfHealth(1);
-                eat.Play();
+                audioSourcePlayerEat.Play();
                 TakeFromCurrentSlot(1);
             }
         }
@@ -1602,17 +1601,16 @@ public class Controller : NetworkBehaviour
         // }
         if (shootPos.gameObject.activeSelf && camMode != 3) // IF MINE WORLD/VOXEL (cannot destroy world in free cam mode)
         {
-            //brickHit.Play(); // if block detected, play sound of hitting block
-            PlayBlockSound(blockID, 1f, false);
-
-
             Vector3 position = shootPos.position;
             blockID = World.Instance.GetVoxelState(position).id; // need current blockID to test if can mine
 
+            //brickHit.Play(); // if block detected, play sound of hitting block
+            PlayBlockSound(blockID, 1f, false);
+
             // spawn some particles as visual feedback and to convert to plates
             Vector3 spawnPos = new Vector3(shootPos.transform.position.x, shootPos.transform.position.y + 1, shootPos.transform.position.z);
-            CmdSpawnObject(6, blockID, spawnPos);
-            CmdSpawnObject(6, blockID, spawnPos);
+            CmdSpawnObject(3, blockID, spawnPos);
+            CmdSpawnObject(3, blockID, spawnPos);
         }
         //    canMine = true; // set to true by default
         //    for (int i = 0; i < cannotMineDropMatrix[toolID].Length; i++) // for every block in matrix for given toolID
@@ -1668,10 +1666,10 @@ public class Controller : NetworkBehaviour
         //            }
 
         //            // spawn some particles when mining
-        //            // CmdSpawnObject(6, blockID, shootPos.transform.position);
-        //            // CmdSpawnObject(6, blockID, shootPos.transform.position);
-        //            //CmdSpawnObject(6, blockID, shootPos.transform.position);
-        //            //CmdSpawnObject(6, blockID, shootPos.transform.position);
+        //            // CmdSpawnObject(3, blockID, shootPos.transform.position);
+        //            // CmdSpawnObject(3, blockID, shootPos.transform.position);
+        //            //CmdSpawnObject(3, blockID, shootPos.transform.position);
+        //            //CmdSpawnObject(3, blockID, shootPos.transform.position);
 
         //            mined = true; // used to stop turning off all chunks but first chunk
         //        }
@@ -1684,7 +1682,8 @@ public class Controller : NetworkBehaviour
         {
             if (blockDamageMine >= 30) // must press for time duration to prevent accidentally breaking builds
             {
-                brickHit.Play(); // if brick detected, play sound of hitting brick
+                //audioSourcePlayer.clip = audioClips[5]; // brick hit
+                //audioSourcePlayer.Play(); // if brick detected, play sound of hitting brick
 
                 //if(miningCounter >= toolMiningSpeeds[toolID])
                 //if (!toolbar.slots[toolbar.slotIndex].HasItem)
@@ -1734,8 +1733,11 @@ public class Controller : NetworkBehaviour
                     for (int i = 0; i < dropCount; i++)
                         PutAwayBrick(blockID, 3024, false);
 
-                    shootBricks.Play();
-                    pop.Play();
+                    audioSourcePlayer.clip = audioClips[4]; // shoot bricks (brick fall)
+                    audioSourcePlayer.Play();
+
+                    audioSourcePlayer.clip = audioClips[7]; // pop
+                    audioSourcePlayer.Play();
                     Destroy(hit.transform.gameObject);
                 }
 
@@ -1962,7 +1964,8 @@ public class Controller : NetworkBehaviour
         //}
 
         // when released, change material to voxelID from slot and stop moving part
-        brickPlaceDown.Play();
+        audioSourcePlayer.clip = audioClips[1]; // brick place down
+        audioSourcePlayer.Play();
         ResetPlacedBrickMaterialsAndBoxColliders(currentBrickMaterialIndex); // bug, does not reset material after rotating... so don't turn rotated brick Blue
 
         if (heldObjectIsBrick && placedBrick != null && placedBrickName == 9999)
@@ -2139,7 +2142,8 @@ public class Controller : NetworkBehaviour
 
                 if (blockDamageGrab >= 60) // must grab for time duration to prevent accidentally breaking builds
                 {
-                    pop.Play();
+                    audioSourcePlayer.clip = audioClips[7]; // pop
+                    audioSourcePlayer.Play();
                     // if (Settings.OnlinePlay) // disabled for multiplayer
                     //     return;
 
@@ -2278,19 +2282,19 @@ public class Controller : NetworkBehaviour
             blockSoundNo = 0;
 
         if(walkSound)
-            brickAudioSource.clip = World.Instance.blockTypes[blockID].blockProperties.blockWalkSounds[blockSoundNo];
+            audioSourcePlayer.clip = World.Instance.blockTypes[blockID].blockProperties.blockWalkSounds[blockSoundNo];
         else
-            brickAudioSource.clip = World.Instance.blockTypes[blockID].blockProperties.blockSounds[blockSoundNo];
+            audioSourcePlayer.clip = World.Instance.blockTypes[blockID].blockProperties.blockSounds[blockSoundNo];
         blockSoundNo++;
 
         //brickAudioSource.Play();
-        float lengthOfOriginalSound = brickAudioSource.clip.length;
+        float lengthOfOriginalSound = audioSourcePlayer.clip.length;
         StartCoroutine(delayedPlay(lengthOfOriginalSound, volume));
     }
 
     IEnumerator delayedPlay(float timeToWait, float volume)
     {
-        brickAudioSource.PlayOneShot(brickAudioSource.clip, volume);
+        audioSourcePlayer.PlayOneShot(audioSourcePlayer.clip, volume);
         yield return new WaitForSeconds(timeToWait);
     }
 
@@ -2509,7 +2513,8 @@ public class Controller : NetworkBehaviour
 
             holdingGrab = false;
             reticle.SetActive(true);
-            brickPlaceDown.Play();
+            audioSourcePlayer.clip = audioClips[1]; // place down
+            audioSourcePlayer.Play();
             PutAwayBrick((byte)currentBrickMaterialIndex, placedBrickName, false);
             Destroy(placedBrick);
 
@@ -2529,12 +2534,13 @@ public class Controller : NetworkBehaviour
                 {
                     Vector3 position = holdPos.position;
 
-                    shootBricks.Play();
+                    audioSourcePlayer.clip = audioClips[4]; // shoot bricks (brick fall)
+                    audioSourcePlayer.Play();
                     // get blockID from held object
                     SpawnVoxelRbFromWorld(position, grabbedBlockID);
                     // also spawn a few particles
-                    CmdSpawnObject(6, grabbedBlockID, position);
-                    CmdSpawnObject(6, grabbedBlockID, position);
+                    CmdSpawnObject(3, grabbedBlockID, position);
+                    CmdSpawnObject(3, grabbedBlockID, position);
 
                     UpdateGrabObject(blockID);
                 }
@@ -2566,11 +2572,14 @@ public class Controller : NetworkBehaviour
 
         if (fromPickup)
         {
-            pickupSoundPlayer.clip = world.blockTypes[_blockID].blockProperties.pickupSound;
-            pickupSoundPlayer.Play();
+            audioSourcePlayer.clip = world.blockTypes[_blockID].blockProperties.pickupSound;
+            audioSourcePlayer.Play();
         }
         else
-            brickPickUp.Play();
+        {
+            audioSourcePlayer.clip = audioClips[0]; // pickup
+            audioSourcePlayer.Play();
+        }
 
         for(int iteration = 0; iteration < 2; iteration++) // run code 2X, once for toolbar, then again for slots
         {
@@ -2979,16 +2988,16 @@ public class Controller : NetworkBehaviour
                     voxelBitBc.material = physicMaterial;
                     voxelBitBc.center = new Vector3(0, -.047f, 0);
                     voxelBitBc.size = new Vector3(0.5f, 0.3f, 0.5f);
-                    voxelBitBc.isTrigger = true; // if is trigger cannot collide with world but more easily picked up by player
+                    voxelBitBc.isTrigger = false; // if is trigger cannot collide with world but more easily picked up by player
                     rb = ob.GetComponent<Rigidbody>();
-                    rb.useGravity = false;
+                    rb.useGravity = true;
                     rb.isKinematic = false;
-                    //rb.linearVelocity = Vector3.up * 2f; // give some velocity up
-                    VoxelCollider vc = ob.GetComponentInChildren<VoxelCollider>();
-                        vc.isItem = true; // set true to spin object
-                    ob.transform.rotation = Quaternion.Euler(0, 0, 0); //zero rotation
-                    ob.transform.localScale = new Vector3(1, 1, 1) * 1.0f; // scale
-                    ob.transform.position += new Vector3(1, 1, 1) * 0.25f; // move to center of voxel position
+                    rb.linearVelocity = Vector3.up; // give some velocity up
+                    // VoxelCollider vc = ob.GetComponentInChildren<VoxelCollider>();
+                    //     vc.isItem = true; // set true to spin object
+                    // ob.transform.rotation = Quaternion.Euler(0, 0, 0); //zero rotation
+                    // ob.transform.localScale = new Vector3(1, 1, 1) * 1.0f; // scale
+                    // ob.transform.position += new Vector3(1, 1, 1) * 0.25f; // move to center of voxel position
                     ob.tag = "voxelBit";
                     sceneObject.controller = this;
                     break;
@@ -3036,29 +3045,6 @@ public class Controller : NetworkBehaviour
                             sceneObBc.material = physicMaterial;
                         }
                     }
-                    break;
-                }
-            case 6: // IF BREAK BLOCK PARTICLE
-                {
-                    byte dropID = World.Instance.blockTypes[id].dropID;
-                    sceneObject.SetEquippedItem(3, dropID); // set the child object on the server
-                    sceneObject.typeVoxelBit = dropID;
-                    BoxCollider voxelBitBc = ob.AddComponent<BoxCollider>();
-                    voxelBitBc.material = physicMaterial;
-                    voxelBitBc.center = new Vector3(0, -.047f, 0);
-                    voxelBitBc.size = new Vector3(0.5f, 0.3f, 0.5f);
-                    voxelBitBc.isTrigger = false; // if is trigger cannot collide with world but more easily picked up by player
-                    rb = ob.GetComponent<Rigidbody>();
-                    rb.useGravity = true;
-                    rb.isKinematic = false;
-                    rb.linearVelocity = Vector3.up; // give some velocity up
-                    // VoxelCollider vc = ob.GetComponentInChildren<VoxelCollider>();
-                    //     vc.isItem = true; // set true to spin object
-                    // ob.transform.rotation = Quaternion.Euler(0, 0, 0); //zero rotation
-                    // ob.transform.localScale = new Vector3(1, 1, 1) * 1.0f; // scale
-                    // ob.transform.position += new Vector3(1, 1, 1) * 0.25f; // move to center of voxel position
-                    ob.tag = "voxelBit";
-                    sceneObject.controller = this;
                     break;
                 }
         }
@@ -3178,7 +3164,10 @@ public class Controller : NetworkBehaviour
             if (world.CheckForVoxel(pos, false))
             {
                 if (inputHandler.use && placePos.position != lastPos)
-                    brickPickUp.Play(); //PlayBlockSound(grabbedBlockID, false); // too loud to use block sound when moving on grid clips the audioclip, doesn't finish
+                {
+                    audioSourcePlayer.clip = audioClips[0]; // pickup
+                    audioSourcePlayer.Play(); //PlayBlockSound(grabbedBlockID, false); // too loud to use block sound when moving on grid clips the audioclip, doesn't finish
+                }
 
                 removePos.position = new Vector3(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
                 placePos.position = lastPos;

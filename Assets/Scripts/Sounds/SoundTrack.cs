@@ -3,7 +3,9 @@ using UnityEngine;
 
 public class SoundTrack : MonoBehaviour
 {
-    public AudioSource[] audioClips;
+    public AudioSource audioSource;
+    public AudioClip[] audioClips;
+    private AudioClip currentAudioClip;
     int trackNumber;
     int previousTrackNumber;
 
@@ -19,7 +21,7 @@ public class SoundTrack : MonoBehaviour
         while (true) // loop forever
         {
             PlayRandomTrack();
-            yield return new WaitWhile(() => audioClips[trackNumber - 1].isPlaying);
+            yield return new WaitWhile(() => audioSource.isPlaying);
         }
     }
 
@@ -30,7 +32,10 @@ public class SoundTrack : MonoBehaviour
             trackNumber = Random.Range(0, audioClips.Length) + 1; // pick a new track number randomly
         previousTrackNumber = trackNumber; // save the track number for future use to compare to next random track number
 
+        currentAudioClip = audioClips[trackNumber - 1];
+
         //Debug.Log(trackNumber + " out of " + audioClips.Length);
-        audioClips[trackNumber - 1].Play();
+        audioSource.clip = currentAudioClip;
+        audioSource.Play();
     }
 }

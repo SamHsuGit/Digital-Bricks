@@ -13,10 +13,8 @@ public class SceneObject : NetworkBehaviour
     [SyncVar(hook = nameof(SetUndefinedPrfab))] public int typeUndefinedPrefab;
     [SyncVar] bool pickedUp = false;
 
-    public GameObject[] voxel;
     public GameObject[] tool;
     public GameObject[] projectile;
-    public GameObject[] voxelBit;
     public GameObject[] placedBrick;
     public GameObject[] undefinedPrefab;
     public Controller controller;
@@ -78,43 +76,46 @@ public class SceneObject : NetworkBehaviour
     {
         sceneObjectType = type;
         //GameObject[] array = controller.world.voxelPrefabs;  // tried to get from World but could not
-        GameObject[] array = voxel;
+        GameObject[] array = projectile;
+        GameObject ob = null;
         switch (type)
         {
-            case 0:
+            case 0: // voxel prefabs
                 {
-                    //array = controller.world.voxelPrefabs; // tried to get from World but could not
-                    array = voxel;
+                    ob = Instantiate(World.Instance.blockTypes[typeItem].voxelPrefab, transform.position, Quaternion.identity);
                     break;
                 }
-            case 1:
+            case 1: // not currently used
                 {
-                    array = tool; // not currently used
+                    array = tool;
+                    ob = Instantiate(array[typeItem], transform.position, Quaternion.identity);
                     break;
                 }
-            case 2:
+            case 2: // not currently used
                 {
                     array = projectile;
+                    ob = Instantiate(array[typeItem], transform.position, Quaternion.identity);
                     break;
                 }
-            case 3:
+            case 3: // voxel Bit prefabs
                 {
-                    //array = controller.world.voxelBitPrefabs;  // tried to get from World but could not
-                    array = voxelBit;
+                    ob = Instantiate(World.Instance.blockTypes[typeItem].voxelBitPrefab, transform.position, Quaternion.identity);
                     break;
                 }
-            case 4:
+            case 4: // not currently used
                 {
                     array = placedBrick;
+                    ob = Instantiate(array[typeItem], transform.position, Quaternion.identity);
                     break;
                 }
             case 5: // not used right now since gameobjects cannot be passed into server commands
                 {
                     array = undefinedPrefab;
+                    ob = Instantiate(array[typeItem], transform.position, Quaternion.identity);
                     break;
                 }
         }
-        GameObject ob = Instantiate(array[typeItem], transform.position, Quaternion.identity);
+            
 
         // manually remove any unwanted -submodel objects (messy, need to improve by preventing submodel from spawning in first place)
         if (Settings.OnlinePlay)

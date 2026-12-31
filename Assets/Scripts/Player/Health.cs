@@ -3,7 +3,6 @@ using UnityEngine;
 using Mirror;
 public class Health : NetworkBehaviour
 {
-    public AudioSource death;
     public PhysicsMaterial physicMaterial;
 
     [HideInInspector] public int minPieces = 1; // chars must have at least 1 piece
@@ -223,7 +222,7 @@ public class Health : NetworkBehaviour
         damageCounter++;
         if (damageCounter > damageTimer)
         {
-            death.Play();
+            controller.audioSourcePlayerHurt.Play();
             if (Settings.OnlinePlay && hasAuthority)
                 CmdEditSelfHealth(-1);
             if (!Settings.OnlinePlay)
@@ -304,7 +303,7 @@ public class Health : NetworkBehaviour
 
     public void PlayHurtSound()
     {
-        death.Play();
+        controller.audioSourcePlayerHurt.Play();
     }
 
     void SetModelPieceVisibility(List<GameObject> modelPartsList)
@@ -355,7 +354,7 @@ public class Health : NetworkBehaviour
 
     public void Respawn()
     {
-        death.Play();
+        controller.audioSourcePlayerHurt.Play();
 
         // Drop items out of toolbar slot
         Toolbar toolbar = controller.toolbar;

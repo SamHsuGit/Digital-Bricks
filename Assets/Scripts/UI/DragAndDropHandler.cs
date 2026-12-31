@@ -169,7 +169,8 @@ public class DragAndDropHandler : MonoBehaviour {
             clickedSlot.itemSlot.InsertStack(newStack);
             if(cursorSlot.itemSlot.stack.amount <= 0)
                 cursorSlot.itemSlot.EmptySlot();
-            controller.brickPlaceDown.Play();
+            controller.audioSourcePlayer.clip = controller.audioClips[1]; // placedown
+            controller.audioSourcePlayer.Play();
         }
         // if right clicked stack of items with more than 1 item
         else if (!cursorSlot.itemSlot.HasItem && clickedSlot.HasItem && clickedSlot.itemSlot.stack.amount > 1)
@@ -182,7 +183,8 @@ public class DragAndDropHandler : MonoBehaviour {
             clickedSlot.itemSlot.Take(originalAmount - amount + makeUpAmount);
             ItemStack newStack = new ItemStack(clickedSlot.itemSlot.stack.id, clickedSlot.itemSlot.stack.placedBrickID, clickedSlot.itemSlot.stack.isPlacedBrick, amount);
             cursorSlot.itemSlot.InsertStack(newStack);
-            controller.brickPickUp.Play();
+            controller.audioSourcePlayer.clip = controller.audioClips[0]; // pickup
+            controller.audioSourcePlayer.Play();
         }
         // right clicking a slot with item while holding item
         else if (cursorSlot.itemSlot.HasItem && clickedSlot.HasItem)
@@ -196,7 +198,8 @@ public class DragAndDropHandler : MonoBehaviour {
                 clickedSlot.itemSlot.Give(1);
                 if(cursorSlot.itemSlot.HasItem && cursorSlot.itemSlot.stack.amount <= 0)
                     cursorSlot.itemSlot.EmptySlot();
-                controller.brickPlaceDown.Play();
+                controller.audioSourcePlayer.clip = controller.audioClips[1]; // placedown
+                controller.audioSourcePlayer.Play();
             }
         }
 
@@ -213,14 +216,16 @@ public class DragAndDropHandler : MonoBehaviour {
         if(!clickedSlot.HasItem)
             return;
 
-        controller.brickPickUp.Play();
-        controller.brickPlaceDown.Play();
+        controller.audioSourcePlayer.clip = controller.audioClips[0]; // pickup
+        controller.audioSourcePlayer.Play();
+        controller.audioSourcePlayer.clip = controller.audioClips[1]; // placedown
+        controller.audioSourcePlayer.Play();
 
         // // trigger event that checks crafting slots to convert item (commented out, cannot quick move into crafting slots)
         // if(clickedSlot.isOutput)
         //     crafting.CheckCraftingSlots(controller.inventoryUIMode);
 
-        if(clickedSlot != null && clickedSlot.HasItem && clickedSlot.isOutput)
+        if (clickedSlot != null && clickedSlot.HasItem && clickedSlot.isOutput)
             crafting.ClickedOutputSlot();
         
         ItemStack clickedStack = clickedSlot.itemSlot.stack;
@@ -310,14 +315,16 @@ public class DragAndDropHandler : MonoBehaviour {
         if (clickedSlot != null && !cursorSlot.HasItem && clickedSlot.HasItem) // pickup stack
         {
             cursorItemSlot.InsertStack(clickedSlot.itemSlot.TakeAll());
-            controller.brickPickUp.Play();
+            controller.audioSourcePlayer.clip = controller.audioClips[0]; // pickup
+            controller.audioSourcePlayer.Play();
             return;
         }
 
         if (clickedSlot != null && cursorSlot.HasItem && !clickedSlot.HasItem) // if holding item and empty slot, put items in empty slot
         {
             clickedSlot.itemSlot.InsertStack(cursorItemSlot.TakeAll());
-            controller.brickPlaceDown.Play();
+            controller.audioSourcePlayer.clip = controller.audioClips[1]; // placedown
+            controller.audioSourcePlayer.Play();
             return;
         }
 
@@ -356,7 +363,8 @@ public class DragAndDropHandler : MonoBehaviour {
                 if(cursorSlot.itemSlot.HasItem && cursorSlot.itemSlot.stack.amount <= 0)
                     cursorSlot.itemSlot.EmptySlot();
 
-                controller.brickPlaceDown.Play();
+                controller.audioSourcePlayer.clip = controller.audioClips[1]; // placedown
+                controller.audioSourcePlayer.Play();
             }
             else // switch cursor and clicked slot items if blockID does not match
             {
