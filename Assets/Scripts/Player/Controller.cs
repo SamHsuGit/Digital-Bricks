@@ -175,7 +175,8 @@ public class Controller : NetworkBehaviour
     private Dictionary<Vector3, GameObject> voxelBoundObjects = new Dictionary<Vector3, GameObject>();
 
     private Vector3 velocityPlayer;
-    private Transform removePos;
+    [HideInInspector] public Transform removePos;
+    [HideInInspector] public Vector3 chestPos;
     private Transform shootPos;
     private Transform placePos;
     private Transform holdPos;
@@ -937,7 +938,7 @@ public class Controller : NetworkBehaviour
         else if (!options)
             gameMenuComponent.ReturnToGame();
         
-        if(inventoryUIMode != 0)
+        if(inventoryUIMode != 0 && !dragAndDropHandler.inventory.gameObject.activeSelf)
             dragAndDropHandler.OnInventory();
         else if (inventoryUIMode == 0 && !options)
             dragAndDropHandler.ReturnToGame();
@@ -1604,6 +1605,27 @@ public class Controller : NetworkBehaviour
             Vector3 position = shootPos.position;
             blockID = World.Instance.GetVoxelState(position).id; // need current blockID to test if can mine
 
+            // If pressed mine while looking at certain voxel id's enter crafting/furnace UI and exit this function, do not continue with other code
+            switch(blockID)
+            {
+                case 67: // chest
+                    {
+                        inventoryUIMode = 5; // enter chest ui
+                        chestPos = removePos.position;
+                        return;
+                    }
+                // case x: // crafting table
+                //     {
+                //         inventoryUIMode = 2; //enter crafting table UI
+                //         return;
+                //     }
+                // case x: // furnace
+                //     {
+                //         inventoryUIMode = 3; //enter furnace UI
+                //         return;
+                //     }
+            }
+
             //brickHit.Play(); // if block detected, play sound of hitting block
             PlayBlockSound(blockID, 1f, false);
 
@@ -1780,22 +1802,6 @@ public class Controller : NetworkBehaviour
     {
         if (Time.time < mining.nextTimeToFire) // limit how fast can use this to prevent spamming
             return;
-
-        // IF Pressed place block while looking at certain voxel id's enter crafting/furnace UI and exit this function, do not continue with placing block code
-        blockID = World.Instance.GetVoxelState(shootPos.position).id;
-        // switch(blockID)
-        // {
-        //     case 21: // crafting table
-        //         {
-        //             inventoryUIMode = 2; //enter crafting table UI
-        //             return;
-        //         }
-        //     case 22: // furnace
-        //         {
-        //             inventoryUIMode = 3; //enter furnace UI
-        //             return;
-        //         }
-        // }
 
         // cannot place block if no item in slot
         if (!toolbar.slots[toolbar.slotIndex].HasItem)

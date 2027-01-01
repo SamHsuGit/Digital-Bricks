@@ -43,8 +43,9 @@ public static class SaveSystem
 
         // Sharing Violation Error caused by multiple threads accessing same chunk file?
         // Do not recall seing this error prior to 2026 commits
-        Thread thread = new Thread(() => SaveChunks(worldData));
-        thread.Start();
+        // Thread thread = new Thread(() => SaveChunks(worldData));
+        // thread.Start();
+        SaveChunks(worldData);
     }
 
     private static string EncodeWorldDataString(WorldData _worldData)
@@ -101,6 +102,48 @@ public static class SaveSystem
             _worldData.singleChunk = false;
         
         return _worldData;
+    }
+
+    public static void SaveChest(WorldData worldData, Vector3Int pos, int[] chestStats)
+    {
+        // Set our save location and make sure we have a saves folder ready to go.
+        string savePath = Settings.AppSaveDataPath + "/saves/" + worldData.seed + "/" + worldData.dimensionID + "/" + "chests/";
+
+        if (!Directory.Exists(savePath))
+            Directory.CreateDirectory(savePath);
+
+        string fileName = savePath + pos + ".chest";
+        string jsonString = chestStats.ToString();
+        jsonString = JsonSerializer.Serialize(jsonString);
+        File.WriteAllText(fileName, jsonString);
+    }
+
+    public static int[] LoadChest(WorldData worldData, Vector3Int pos)
+    {
+        string loadPath = Settings.AppSaveDataPath + "/saves/" + worldData.seed + "/" + worldData.dimensionID + "/" + "chests/";
+        string path = loadPath + pos + ".chest";
+
+        if (File.Exists(path)) // IF CHEST FOUND
+        {
+
+            string jsonString = File.ReadAllText(path);
+            int[] chestStats = JsonSerializer.Deserialize<int[]>(jsonString)!;
+
+            // // Debug to show loaded values in slots for toolbar and inventory
+            // for(int i = 4; i < playerStats.Length; i++)
+            // {
+            //     if(playerStats[i] != 1 && playerStats[i] != 0)
+            //         Debug.Log("Loaded value at " + i + " = " + playerStats[i]);
+            // }
+
+            return chestStats;
+        }
+        else // SET PLAYER STATS TO DEFAULT VALUES
+        {
+            int[] chestStats = new int[54];
+            return chestStats;
+            //return null;
+        }
     }
 
     public static void SavePlayerStats(World world, string savePath)

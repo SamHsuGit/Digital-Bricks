@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bd285b3bd0c4f024c8fc4bbbd15d276f, type: 3}
-  m_Name: 067 Barrel (VBO)
+  m_Name: 067 Chest (VBO)
   m_EditorClassIdentifier: 
-  blockName: Barrel
+  blockName: Chest
   blockProperties: {fileID: 11400000, guid: a88b69688ca4fce42b5525ecd7a3db8e, type: 2}
   uses: 
   id: 67

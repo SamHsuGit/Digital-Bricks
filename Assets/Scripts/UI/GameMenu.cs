@@ -17,8 +17,8 @@ public class GameMenu : MonoBehaviour
     public Dropdown graphicsQualityDropdown;
     public Toggle fullScreenToggle;
     public Toggle invertYToggle;
-    public GameObject player;
-    public GameObject playerCamera;
+    public GameObject player; // set in Player prefab
+    public GameObject playerCamera; // set in Player prefab
     public AudioMixer masterAudioMixer;
     public GameObject GameMenuCanvas;
     public GameObject backgroundMask;
@@ -39,7 +39,7 @@ public class GameMenu : MonoBehaviour
     CanvasGroup playerHUDCanvasGroup;
     CanvasGroup optionsMenuCanvasGroup;
     Lighting lighting;
-    public Controller controller;
+    [HideInInspector]public Controller controller; // set in Awake script
     Canvas canvas;
     Health health;
     CustomNetworkManager customNetworkManager;

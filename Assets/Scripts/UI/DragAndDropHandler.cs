@@ -93,13 +93,95 @@ public class DragAndDropHandler : MonoBehaviour {
             return;
 
         inventory.gameObject.SetActive(true);
+
+        // turn all menus off
+        for(int i = 0; i < crafting.uiMenus.Length; i++)
+            crafting.uiMenus[i].SetActive(false);
+        inventory.ShowChestInventory(false);
+
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         
-        crafting.uiMenus[0].SetActive(true); // show output slot
-        crafting.uiMenus[4].SetActive(true); // show destroy slot
-        crafting.uiMenus[controller.inventoryUIMode].SetActive(true); // turn on ui menu with associated inventoryUIMode
-        
+        // ui visibilities
+        switch(controller.inventoryUIMode)
+        {
+            case 1: // 2x2 crafting
+                {
+                    crafting.uiMenus[0].SetActive(true); // show output slot
+                    crafting.uiMenus[1].SetActive(true); // (2x2 crafting slot)
+                    crafting.uiMenus[4].SetActive(true); // show destroy slot
+                    break;
+                }
+            case 2: // 3x3 crafting table
+                {
+                    crafting.uiMenus[0].SetActive(true); // show output slot
+                    crafting.uiMenus[2].SetActive(true); // (3x3 crafting slot)
+                    crafting.uiMenus[4].SetActive(true); // show destroy slot
+                    break;
+                }
+            case 3: // furnace
+                {
+                    crafting.uiMenus[0].SetActive(true); // show output slot
+                    crafting.uiMenus[3].SetActive(true); // (show processing slot)
+                    crafting.uiMenus[4].SetActive(true); // show destroy slot
+                    break;
+                }
+            case 4: // unused (destroy slot)
+                {
+
+                    break;
+                }
+            case 5: // chest
+                {
+                    inventory.ShowChestInventory(true);
+                    OpenChest();
+                    break;
+                }
+        }
+    }
+
+    private void OpenChest()
+    {
+        // populate chest with items from save file via save system
+        Vector3 pos = controller.removePos.transform.position;
+        Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
+        if(SaveSystem.LoadChest(World.Instance.worldData, posInt) == null)
+            return;
+
+        // set inventory of chest, but clears blocks placed
+        int[] chestStats = SaveSystem.LoadChest(World.Instance.worldData, posInt);
+        int _startPos = 0;
+        int _types = 2;
+        for(int i = _startPos; i < inventory.inventorySlotsChest.Length * _types; i += _types)
+        {
+            int _slotIndex = (i - _startPos) / _types;
+            byte id = (byte)chestStats[i];
+            int qty = chestStats[i + 1];
+            ItemStack stack = new ItemStack(id, 0, false, qty);
+            inventory.inventorySlotsChest[_slotIndex].itemSlot.InsertStack(stack);
+        }
+    }
+
+    public void CloseChest(Vector3 pos)
+    {
+        Vector3Int posInt = new Vector3Int(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y), Mathf.FloorToInt(pos.z));
+
+        // save chest inventory to file via save system
+        int[] chestStats = new int[inventory.inventorySlotsChest.Length * 2];
+
+        int _startPos = 0;
+        int _types = 2;
+        for(int i = _startPos; i < inventory.inventorySlotsChest.Length * _types; i += _types)
+        {
+            int _slotIndex = (i - _startPos) / _types;
+            if(inventory.inventorySlotsChest[_slotIndex].HasItem)
+            {
+                chestStats[i] = inventory.inventorySlotsChest[_slotIndex].itemSlot.stack.id;
+                chestStats[i + 1] = inventory.inventorySlotsChest[_slotIndex].itemSlot.stack.amount;
+            }
+        }
+
+        SaveSystem.SaveChest(World.Instance.worldData, posInt, chestStats);
     }
 
     public void ReturnToGame()
@@ -133,6 +215,8 @@ public class DragAndDropHandler : MonoBehaviour {
         // hide all crafting slots (output slots, 2x2 crafting, 3x3 crafting, furnace)
         for(int i = 0; i < crafting.uiMenus.Length; i++)
             crafting.uiMenus[i].SetActive(false);
+
+        CloseChest(controller.chestPos); // save chest at last chest Position
 
         inventory.gameObject.SetActive(false);
         Cursor.visible = false;
